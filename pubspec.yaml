@@ -15,6 +15,7 @@ dependencies:
   provider: ^6.1.2
   google_fonts: ^6.2.1
   string_scanner: ^1.2.0
+  rxdart: ^0.28.0
 
 dev_dependencies:
   flutter_test:

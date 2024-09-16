@@ -1,8 +1,4 @@
-import 'dart:convert';
-
-import 'package:bible/data/book_parser.dart';
 import 'package:bible/data/verse_parser.dart';
-import 'package:flutter/services.dart';
 
 class Book {
   final List<Chapter> chapters;

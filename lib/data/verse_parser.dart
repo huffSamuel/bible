@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:string_scanner/string_scanner.dart';
 
@@ -81,7 +80,7 @@ class VerseParser {
           spans.add(TextSpan(text: match));
         } else if (scanner.scan(Pattern.wordlist)) {
           final word = scanner.lastMatch![1]!;
-          final directives = scanner.lastMatch![2]!;
+          // final directives = scanner.lastMatch![2]!;
           spans.add(TextSpan(text: word));
         } else if (scanner.scan(Pattern.add)) {
           final word = scanner.lastMatch![1]!;

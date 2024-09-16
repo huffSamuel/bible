@@ -1,10 +1,9 @@
 import 'dart:convert';
 
-import 'package:bible/data/lazy_book.dart';
-import 'package:bible/data/matcher.dart';
+import 'lazy_book.dart';
+import 'matcher.dart';
 
 import 'lazy_chapter.dart';
-import 'usfm_parser.dart';
 
 final _id = RegExp(r'^\\id (\w*)(.*)$');
 final _header = RegExp(r'^\\h (.*)$');
