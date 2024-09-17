@@ -2,21 +2,38 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/bible/meta.dart';
-import '../reader/bible_page.dart';
 import '../reader/reading_state_provider.dart';
 import 'book_provider.dart';
+import 'chapters_grid.dart';
 
-class BookSelectView extends StatelessWidget {
+const _scrollDelay = Duration(milliseconds: 100);
+const _scrollDuration = Duration(milliseconds: 200);
+
+class BookSelectView extends StatefulWidget {
   final List<MetaBook> books;
 
   const BookSelectView({super.key, required this.books});
 
+  @override
+  State<BookSelectView> createState() => _BookSelectViewState();
+}
+
+class _BookSelectViewState extends State<BookSelectView> {
+  String? _initiallyExpanded;
+
   void _scrollToSelectedContent(GlobalKey expansionTileKey) {
     final keyContext = expansionTileKey.currentContext;
     if (keyContext != null) {
-      Future.delayed(Duration(milliseconds: 200)).then((value) {
-        Scrollable.ensureVisible(keyContext,
-            duration: Duration(milliseconds: 200));
+      Future.delayed(_scrollDelay).then((value) {
+        if (!keyContext.mounted) {
+          return;
+        }
+
+        Scrollable.ensureVisible(
+          keyContext,
+          duration: _scrollDuration,
+          curve: Curves.easeInOut,
+        );
       });
     }
   }
@@ -26,32 +43,31 @@ class BookSelectView extends StatelessWidget {
     final bookProvider = context.read<BookProvider>();
     final readingState = context.read<ReadingStateProvider>();
 
-    final tapTargetWidth = 76;
-    final spacing = 6;
-
-    final width = MediaQuery.of(context).size.width;
-    final count = ((width - spacing) / (tapTargetWidth + spacing)).floor();
-
-    return ListView.builder(
-        shrinkWrap: true,
-        itemCount: books.length,
-        itemBuilder: (context, index) {
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
           final key = GlobalKey();
 
+          // TODO: Only allow 1 to be expanded
           return ExpansionTile(
+            shape: Border.all(color: Colors.transparent, width: 0),
+            collapsedShape: Border.all(color: Colors.transparent, width: 0),
             key: key,
+            initiallyExpanded: _initiallyExpanded == widget.books[index].id,
             onExpansionChanged: (expanded) {
-              // TODO: This expands the tile first, then scrolls to content
-              // I would like this to do both at the same time over the same
-              // duration.
-              _scrollToSelectedContent(key);
               if (expanded) {
-                readingState.setBook(books[index]);
+                readingState.setBook(widget.books[index].file);
+                _initiallyExpanded = widget.books[index].id;
+                _scrollToSelectedContent(key);
               }
             },
             showTrailingIcon: false,
             title: Text(
-              books[index].title,
+              widget.books[index].title,
+              style: const TextStyle(
+                fontWeight: FontWeight.w500,
+                letterSpacing: 1.1,
+              ),
             ),
             children: [
               Padding(
@@ -59,42 +75,20 @@ class BookSelectView extends StatelessWidget {
                   horizontal: 16.0,
                   vertical: 8.0,
                 ),
-                child: GridView.count(
-                  physics: NeverScrollableScrollPhysics(),
-                  crossAxisSpacing: 6.0,
-                  mainAxisSpacing: 6.0,
-                  crossAxisCount: count,
-                  shrinkWrap: true,
-                  children: [
-                    for (var i = 0; i < books[index].chapters.length; ++i)
-                      AspectRatio(
-                        aspectRatio: 1,
-                        child: FilledButton.tonal(
-                          style: FilledButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.0),
-                            ),
-                          ),
-                          onPressed: () {
-                            bookProvider.selectBook(books[index].id);
-                            readingState.setChapter(i);
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (c) => BiblePage(),
-                              ),
-                            );
-                          },
-                          child: Text(
-                            (i + 1).toString(),
-                          ),
-                        ),
-                      ),
-                  ],
+                child: ChapterGrid(
+                  chapters: widget.books[index].chapters.length,
+                  onChapterSelected: (i) {
+                    bookProvider.selectBook(widget.books[index].id);
+                    readingState.setChapter(i);
+                    Navigator.of(context).pop();
+                  },
                 ),
-              )
+              ),
             ],
           );
-        });
+        },
+        childCount: widget.books.length,
+      ),
+    );
   }
 }

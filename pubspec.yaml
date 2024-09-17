@@ -27,3 +27,14 @@ flutter:
   uses-material-design: true
   assets:
     - assets/eng/
+  fonts:
+    - family: OpenDyslexic
+      fonts:
+        - asset: fonts/OpenDyslexic-Regular.otf
+        - asset: fonts/OpenDyslexic-Italic.otf
+          style: italic
+        - asset: fonts/OpenDyslexic-Bold.otf
+          weight: 700
+        - asset: fonts/OpenDyslexic-Bold-Italic.otf
+          style: italic
+          weight: 700

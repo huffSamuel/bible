@@ -1,7 +1,16 @@
-import 'package:bible/data/bible/meta.dart';
-import 'package:bible/presentation/bible/table_of_contents/books_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
 import 'package:rxdart/rxdart.dart';
+
+import '../../../data/bible/meta.dart';
+import 'books_provider.dart';
+
+SingleChildWidget get filteredBooksProvider =>
+    ChangeNotifierProxyProvider<BooksProvider, FilteredBooksProvider>(
+      create: (c) => FilteredBooksProvider(provider: null),
+      update: (c, b, p) => FilteredBooksProvider(provider: b),
+    );
 
 class FilteredBooksProvider with ChangeNotifier {
   final _filter = BehaviorSubject.seeded('');
