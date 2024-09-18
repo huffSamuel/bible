@@ -1,14 +1,15 @@
-import 'package:bible/presentation/bible/reader/bible_page.dart';
-import 'package:bible/presentation/bible/reader/reading_state_provider.dart';
-import 'package:bible/presentation/bible/reader/reading_theme_provider.dart';
-import 'package:bible/presentation/bible/routes.dart';
-import 'package:bible/presentation/bible/table_of_contents/book_provider.dart';
-import 'package:bible/presentation/bible/table_of_contents/books_provider.dart';
-import 'package:bible/presentation/bible/table_of_contents/chapter_provider.dart';
-import 'package:bible/presentation/bible/table_of_contents/filtered_books_provider.dart';
-import 'package:bible/presentation/bible/table_of_contents/table_of_contents.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import 'reader/bible_page.dart';
+import 'reader/reading_state_provider.dart';
+import 'reader/reading_theme_provider.dart';
+import 'routes.dart';
+import 'table_of_contents/book_provider.dart';
+import 'table_of_contents/books_provider.dart';
+import 'table_of_contents/chapter_provider.dart';
+import 'table_of_contents/filtered_books_provider.dart';
+import 'table_of_contents/table_of_contents.dart';
 
 class BibleView extends StatelessWidget {
   @override
@@ -23,6 +24,7 @@ class BibleView extends StatelessWidget {
         readingThemeProvider,
       ],
       child: const Scaffold(
+        // TODO: Bottom navigation bar
         body: Navigator(
           onGenerateRoute: onGenerateRoute,
           initialRoute: 'reader',
@@ -31,8 +33,6 @@ class BibleView extends StatelessWidget {
     );
   }
 }
-
-
 
 Route<dynamic> onGenerateRoute(RouteSettings settings) {
   Widget view;

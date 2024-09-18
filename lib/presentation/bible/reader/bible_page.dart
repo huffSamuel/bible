@@ -56,17 +56,33 @@ class _BiblePageState extends State<BiblePage> {
       ) {
         return AnimatedTheme(
           curve: Curves.easeIn,
+          // TODO: There HAS to be a better way :D But this works except for icons
           data: Theme.of(c).copyWith(
+            brightness: theme.theme?.brightness,
+            canvasColor: Colors.yellow,
+            iconTheme: Theme.of(c).iconTheme.copyWith(
+                  color: theme.theme?.fontColor,
+                ),
+            colorScheme: Theme.of(c).colorScheme.copyWith(
+                  surface: theme.theme?.paperColor,
+                  onSurface: theme.theme?.fontColor,
+                ),
+            scaffoldBackgroundColor: theme.theme?.paperColor,
             textTheme: Theme.of(c).textTheme.apply(
                   fontFamily: theme.fontFamily,
+                  bodyColor: theme.theme?.fontColor,
+                  displayColor: theme.theme?.fontColor,
+                  decorationColor: theme.theme?.fontColor,
                 ),
           ),
           child: child!,
         );
       },
-      child: ReadingView(
-        controller: _scrollController,
-        onShowBottomSheet: () => _showBottomSheet(context),
+      child: Scaffold(
+        body: ReadingView(
+          controller: _scrollController,
+          onShowBottomSheet: () => _showBottomSheet(context),
+        ),
       ),
     );
   }

@@ -19,6 +19,7 @@ class BottomSheetContent extends StatelessWidget {
         top: 16.0,
         left: 12,
         right: 12,
+        bottom: 8.0,
       ),
       decoration: _decoration,
       child: child,

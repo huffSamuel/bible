@@ -1,4 +1,6 @@
+import 'package:bible/presentation/bible/reader/reader_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
@@ -8,6 +10,7 @@ SingleChildWidget get readingThemeProvider =>
     ChangeNotifierProvider(create: (_) => ReadingThemeProvider());
 
 class ReadingThemeProvider with ChangeNotifier {
+  ReaderTheme? _theme;
   double scale = 1.0;
   String _fontFamily = 'Montserrat';
   Color color = Colors.black;
@@ -22,6 +25,7 @@ class ReadingThemeProvider with ChangeNotifier {
         fontFamily: _fontFamily,
       );
   String get fontFamily => _fontFamily;
+  ReaderTheme? get theme => _theme;
 
   void setFontFamily(String family) {
     _fontFamily = family;
@@ -35,6 +39,20 @@ class ReadingThemeProvider with ChangeNotifier {
 
   void scaleDown() {
     scale = scale - _scaleStep;
+    notifyListeners();
+  }
+
+  void setTheme(ReaderTheme theme) {
+    if (theme == _theme) {
+      return;
+    }
+
+    _theme = theme;
+    // SystemChrome.setSystemUIOverlayStyle(
+    //   theme.brightness == Brightness.dark
+    //       ? SystemUiOverlayStyle.dark
+    //       : SystemUiOverlayStyle.light,
+    // );
     notifyListeners();
   }
 }

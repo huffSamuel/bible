@@ -1,3 +1,4 @@
+import 'package:bible/presentation/bible/reader/theme_select_view.dart';
 import 'package:flutter/material.dart';
 
 import '../../shared/bottom_sheet_content.dart';
@@ -24,7 +25,7 @@ class _ReaderBottomSheetState extends State<ReaderBottomSheet>
   @override
   void initState() {
     _controller = TabController(
-      length: 2,
+      length: 3,
       vsync: this,
     );
     super.initState();
@@ -38,10 +39,16 @@ class _ReaderBottomSheetState extends State<ReaderBottomSheet>
         BottomSheetContent(
           child: ReaderBottomSheetRootView(
             openFontTab: () => _controller.animateTo(1),
+            openThemeTab: () => _controller.animateTo(2),
           ),
         ),
         BottomSheetContent(
           child: FontSelectView(
+            onBackTapped: () => _controller.animateTo(0),
+          ),
+        ),
+        BottomSheetContent(
+          child: ThemeSelectView(
             onBackTapped: () => _controller.animateTo(0),
           ),
         ),

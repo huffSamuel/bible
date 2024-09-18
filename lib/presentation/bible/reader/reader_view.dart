@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../routes.dart';
@@ -12,7 +13,8 @@ class ReadingView extends StatelessWidget {
   final ScrollController controller;
   final VoidCallback onShowBottomSheet;
 
-  const ReadingView({super.key, required this.controller, required this.onShowBottomSheet});
+  const ReadingView(
+      {super.key, required this.controller, required this.onShowBottomSheet});
 
   @override
   Widget build(BuildContext context) {
@@ -47,24 +49,37 @@ class ReadingView extends StatelessWidget {
           ),
         ],
       ),
-      child: SliverAppBar(
-        surfaceTintColor: null,
-        snap: true,
-        floating: true,
-        leading: IconButton(
-          icon: Icon(Icons.menu),
-          onPressed: () {
-            Navigator.of(context).pushNamed(
-              BibleRoutes.tableOfContents,
-            );
-          },
+      child: Consumer<ReadingThemeProvider>(
+        builder: (context, theme, child) => SliverAppBar(
+          forceMaterialTransparency: true,
+          backgroundColor: Colors.transparent,
+          systemOverlayStyle: theme.theme?.brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
+          surfaceTintColor: null,
+          snap: true,
+          floating: true,
+          leading: IconButton(
+            icon: Icon(
+              Icons.menu,
+              color: theme.theme?.fontColor,
+            ),
+            onPressed: () {
+              Navigator.of(context).pushNamed(
+                BibleRoutes.tableOfContents,
+              );
+            },
+          ),
+          actions: [
+            IconButton(
+              onPressed: onShowBottomSheet,
+              icon: Icon(
+                Icons.text_fields_rounded,
+                color: theme.theme?.fontColor,
+              ),
+            ),
+          ],
         ),
-        actions: [
-          IconButton(
-            onPressed: onShowBottomSheet,
-            icon: const Icon(Icons.text_fields_rounded),
-          )
-        ],
       ),
     );
   }
