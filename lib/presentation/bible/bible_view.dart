@@ -8,7 +8,6 @@ import 'routes.dart';
 import 'table_of_contents/book_provider.dart';
 import 'table_of_contents/books_provider.dart';
 import 'table_of_contents/chapter_provider.dart';
-import 'table_of_contents/filtered_books_provider.dart';
 import 'table_of_contents/table_of_contents.dart';
 
 class BibleView extends StatelessWidget {
@@ -20,7 +19,6 @@ class BibleView extends StatelessWidget {
         bookProvider,
         chapterProvider,
         readingStateProvider,
-        filteredBooksProvider,
         readingThemeProvider,
       ],
       child: const Scaffold(

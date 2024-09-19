@@ -126,6 +126,8 @@ class BookParser {
       }
     }
 
+    pb.chapters.add(pc!);
+
     final lb = pb.toLazyBook();
 
     return lb;

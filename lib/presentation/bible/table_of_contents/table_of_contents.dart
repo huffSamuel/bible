@@ -1,15 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../data/bible/meta.dart';
 import 'book_select_view.dart';
-import 'filtered_books_provider.dart';
+import 'books_provider.dart';
 
-class TableOfContents extends StatelessWidget {
+class TableOfContents extends StatefulWidget {
   const TableOfContents({super.key});
 
   @override
+  State<TableOfContents> createState() => _TableOfContentsState();
+}
+
+class _TableOfContentsState extends State<TableOfContents> {
+  String _filterText = '';
+
+  bool _filter(MetaBook book) =>
+      book.title.toLowerCase().contains(_filterText.toLowerCase());
+
+  @override
   Widget build(BuildContext context) {
-    final books = context.watch<FilteredBooksProvider>();
+    final books = context.watch<BooksProvider>();
 
     return Scaffold(
       appBar: AppBar(
@@ -23,11 +34,13 @@ class TableOfContents extends StatelessWidget {
             SliverPersistentHeader(
               pinned: true,
               delegate: SearchSliverPersistentHeader(
-                onChanged: (s) => books.setFilter(s),
+                onChanged: (s) => setState(() {
+                  _filterText = s;
+                }),
               ),
             ),
             BookSelectView(
-              books: books.books,
+              books: books.books!.where(_filter).toList(),
             ),
           ],
         ),
