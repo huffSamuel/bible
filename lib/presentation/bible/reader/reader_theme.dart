@@ -1,9 +1,36 @@
 import 'package:flutter/material.dart';
 
-// TODO: Named factories for predefined themes
 // TODO: Switching brightness should change app brightness
-// TODO: Adapt to system brightness automatically
-// TODO: Name (default, ice, verdant, etc...)
+
+class ReaderThemes {
+  static const all = [
+    ReaderTheme(
+      paperColor: Color(0xffedfef6),
+      fontColor: Color(0xff032214),
+      brightness: Brightness.light,
+    ),
+    ReaderTheme(
+      paperColor: Color(0xffeef0fe),
+      fontColor: Color(0xff02061e),
+      brightness: Brightness.light,
+    ),
+    ReaderTheme(
+      paperColor: Color(0xfffbe8d6),
+      fontColor: Color(0xff0e0a06),
+      brightness: Brightness.light,
+    ),
+    ReaderTheme(
+      paperColor: Color(0xff09040d),
+      fontColor: Color(0xffece4f4),
+      brightness: Brightness.dark,
+    ),
+    ReaderTheme(
+      paperColor: Color(0xff18080a),
+      fontColor: Color(0xfff4dcde),
+      brightness: Brightness.dark,
+    )
+  ];
+}
 
 @immutable
 class ReaderTheme extends ThemeExtension<ReaderTheme> {
@@ -25,16 +52,24 @@ class ReaderTheme extends ThemeExtension<ReaderTheme> {
     );
   }
 
+  bool equals(ReaderTheme? other) {
+    if (other == null) {
+      return false;
+    }
+    
+    return other.paperColor == paperColor && other.fontColor == fontColor && other.brightness == brightness;
+  }
+
   @override
   ThemeExtension<ReaderTheme> copyWith({
     Color? paperColor,
     Color? fontColor,
-    Brightness? themeMode,
+    Brightness? brightness,
   }) {
     return ReaderTheme(
       paperColor: paperColor ?? this.paperColor,
       fontColor: fontColor ?? this.fontColor,
-      brightness: themeMode ?? this.brightness,
+      brightness: brightness ?? this.brightness,
     );
   }
 

@@ -1,7 +1,9 @@
-import 'reader_theme.dart';
-import 'reading_theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import 'reader_theme.dart';
+import 'reader_theme_preview.dart';
+import 'reading_theme_provider.dart';
 
 class ReaderBottomSheetRootView extends StatelessWidget {
   final VoidCallback openFontTab;
@@ -75,12 +77,31 @@ class ReaderBottomSheetRootView extends StatelessWidget {
             onTap: () => openFontTab(),
           ),
         ),
-        ListTile(
-          title: const Text('Color Scheme'),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => openThemeTab(),
+        Consumer<ReadingThemeProvider>(
+          builder: (c, t, _) => Padding(
+            padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Builder(builder: (context) {
+                  final theme = ReaderTheme.fromTheme(Theme.of(context));
+
+                  return ReaderThemePreview(
+                    theme: theme,
+                    selected: t.theme == null || theme.equals(t.theme),
+                  );
+                }),
+                ...ReaderThemes.all.map(
+                  (x) => ReaderThemePreview(
+                    theme: x,
+                    selected: x.equals(t.theme),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        Spacer(),
+        const Spacer(),
         Align(
           alignment: Alignment.bottomRight,
           child: FilledButton.tonalIcon(
@@ -92,67 +113,5 @@ class ReaderBottomSheetRootView extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class ReaderThemePreview extends StatelessWidget {
-  final ReaderTheme theme;
-
-  const ReaderThemePreview({super.key, required this.theme});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.transparent,
-        border: Border.all(color: Colors.black, width: 1),
-      ),
-      height: 42, 
-      width: 42,
-      child: GestureDetector(
-        onTap: () => context.read<ReadingThemeProvider>().setTheme(theme),
-        child: Stack(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: theme.fontColor,
-              ),
-              height: 42,
-              width: 42,
-            ),
-            ClipPath(
-              clipper: HalfCircleClipper(),
-              child: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: theme.paperColor,
-                ),
-                height: 42,
-                width: 42,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class HalfCircleClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    final path = Path();
-    path.moveTo(size.width, 0.0);
-    path.lineTo(size.width, size.height);
-    path.lineTo(0.0, size.height);
-    path.close();
-    return path;
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) {
-    return false;
   }
 }
