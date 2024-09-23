@@ -1,9 +1,8 @@
 import 'dart:convert';
 
+import 'package:bible/package/usfm/usfm.dart';
+
 import 'meta.dart';
-import '../book_parser.dart';
-import '../lazy_book.dart';
-import '../usfm_parser.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -28,9 +27,7 @@ class BibleProvider with ChangeNotifier {
 
   BibleProvider({required this.service});
 
-  void getChapter(int index) {
-    
-  }
+  void getChapter(int index) {}
 
   void getBook(String id) async {
     final t = await service.getTranslation();
@@ -38,11 +35,11 @@ class BibleProvider with ChangeNotifier {
 
     final c = await rootBundle.loadString('assets/eng/${b.file}');
 
-    final book = BookParser().parse(c);
+    final book = parseLazy(c);
 
     _state = BibleState(
       book: book,
-      chapter: book.chapters[0].evaluate(),
+      chapter: book.chapters[0],
     );
 
     notifyListeners();

@@ -3,18 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
-import '../../../data/book_parser.dart';
-import '../../../data/lazy_book.dart';
-import '../../../data/usfm_parser.dart';
+import '../../../package/usfm/usfm.dart';
 
 SingleChildWidget get readingStateProvider =>
     ChangeNotifierProvider(create: (_) => ReadingStateProvider());
 
 class ReadingStateProvider with ChangeNotifier {
-  Chapter? _chapter;
+  Chapter<LazyParagraph>? _chapter;
   LazyBook? _book;
 
-  Chapter? get chapter => _chapter;
+  Chapter<LazyParagraph>? get chapter => _chapter;
   String? get header => _book?.header;
 
   ReadingStateProvider() {
@@ -23,13 +21,13 @@ class ReadingStateProvider with ChangeNotifier {
 
   void setBook(String file) {
     rootBundle.loadString('assets/eng/' + file).then((b) {
-      _book = BookParser().parse(b);
+      _book = parseLazy(b);
       setChapter(0);
     });
   }
 
   void setChapter(int index) {
-    _chapter = _book!.chapters[index].evaluate();
+    _chapter = _book!.chapters[index];
     notifyListeners();
   }
 }
