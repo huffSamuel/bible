@@ -1,5 +1,5 @@
-import 'package:bible/package/usfm/usfm.dart';
-import 'package:bible/package/usfm_flutter/book_style.dart';
+import '../../../package/usfm/usfm.dart';
+import '../../../package/usfm_flutter/book_style.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -53,27 +53,6 @@ class ChapterView extends StatelessWidget {
   }
 }
 
-class ParagraphList extends StatelessWidget {
-  final Chapter chapter;
-
-  const ParagraphList({super.key, required this.chapter});
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          print('building paragraph $index');
-          final paragraph = chapter.paragraphs[index];
-
-          return _Paragraph(paragraph: paragraph);
-        },
-        childCount: chapter.paragraphs.length,
-      ),
-    );
-  }
-}
-
 class _Paragraph extends StatelessWidget {
   final usfmTheme = const BookStyleData();
 
@@ -89,6 +68,7 @@ class _Paragraph extends StatelessWidget {
       style: TextStyle(
         color: t?.color,
         decoration: t?.decoration,
+        fontStyle: t?.fontStyle,
       ),
       children: s.children?.map((x) => _createSpan(x)).toList(),
     );
@@ -96,73 +76,58 @@ class _Paragraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // var density = VisualDensity.comfortable;
+    List<InlineSpan> children = [];
 
-    // if (density == VisualDensity.comfortable) {
-    List<Widget> children = [];
+    for (int i = 0; i < paragraph.lines.length; ++i) {
+      final verse = parseVerse(paragraph.lines[i]);
 
-    for (int i = 0; i < paragraph.verses.length; ++i) {
-      final verse = parseVerse(paragraph.verses[i]);
+      if (paragraph.marker == 'p') {
+        children.add(
+          TextSpan(
+            text: '${verse.number} ',
+            style: const TextStyle(
+              fontFeatures: [
+                FontFeature.superscripts(),
+              ],
+            ),
+          ),
+        );
+      } else {
+        children.add(
+          TextSpan(
+            text: '${verse.number} ',
+          ),
+        );
+      }
 
       children.add(
-        Text.rich(
-          TextSpan(
-            text: '${verse.number}   ',
-            style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                  fontWeight: FontWeight.w300,
-                ),
-            children: [
-              ...verse.spans.map((v) => _createSpan(v)),
-            ],
-          ),
+        TextSpan(
+          children: [
+            ...verse.spans.map((v) => _createSpan(v)),
+          ],
         ),
       );
     }
 
+    final theme = usfmTheme.forMarker(paragraph.marker);
+
+    var insets = const EdgeInsets.all(8);
+
+    if (theme?.edgeInsets != null) {
+      insets = insets + theme!.edgeInsets!;
+    }
+
     return Padding(
-      padding: const EdgeInsets.all(8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: children,
+      padding: insets,
+      child: Text.rich(
+        TextSpan(
+          children: children,
+          style: TextStyle(
+            fontStyle: theme?.fontStyle,
+          ),
+        ),
+        textAlign: theme?.textAlign,
       ),
     );
-    // }
-
-    // List<InlineSpan> spans = [
-    //   TextSpan(text: '    '),
-    // ];
-
-    // for (int i = 0; i < paragraph.verses.length; ++i) {
-    //   spans.add(TextSpan(text: '${paragraph.verses[i].number} '));
-    //   spans.addAll(verseParser.parse(paragraph.verses[i]));
-    // }
-
-    // return Padding(
-    //   padding: const EdgeInsets.all(8.0),
-    //   child: Text.rich(
-    //     TextSpan(
-    //       children: spans,
-    //     ),
-    //   ),
-    // );
-
-// Comfortable
-    // return Padding(
-    //   padding: const EdgeInsets.all(8.0),
-    //   child: Column(
-    //     children: paragraph.verses
-    //         .map((x) => Text.rich(VerseSpan(
-    //               verse: x,
-    //               verseNumberStyle: Theme.of(context).textTheme.labelSmall!,
-    //             )))
-    //         .toList(),
-    //   ),
-    // );
-
-// Compact
-    // return Padding(
-    //   padding: const EdgeInsets.all(8.0),
-    //   child: Text.rich(TextSpan(children: spans)),
-    // );
   }
 }

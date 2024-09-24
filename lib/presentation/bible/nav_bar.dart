@@ -40,6 +40,9 @@ class _MyBottomNavigationBarState extends State<MyBottomNavigationBar>
       //    This needs to collapse the widget smoothly over the course of 76 pixels
       //    OR snap down if scrolling stops
       if (widget.controller.position.outOfRange) {
+        setState(() {
+          _size = 1;
+        });
         return;
       }
 

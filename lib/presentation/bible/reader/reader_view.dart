@@ -1,3 +1,4 @@
+import 'package:bible/presentation/bible/nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -13,8 +14,11 @@ class ReadingView extends StatelessWidget {
   final ScrollController controller;
   final VoidCallback onShowBottomSheet;
 
-  const ReadingView(
-      {super.key, required this.controller, required this.onShowBottomSheet});
+  const ReadingView({
+    super.key,
+    required this.controller,
+    required this.onShowBottomSheet,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -47,15 +51,16 @@ class ReadingView extends StatelessWidget {
             duration: _fadeInDuration,
             sliver: ChapterView(chapter: state.chapter),
           ),
+          SliverToBoxAdapter(
+            child: SizedBox(height: 120.0),
+          )
         ],
       ),
       child: Consumer<ReadingThemeProvider>(
         builder: (context, theme, child) => SliverAppBar(
           forceMaterialTransparency: true,
-          backgroundColor: Colors.transparent,
-          systemOverlayStyle: theme.theme?.brightness == Brightness.dark
-              ? SystemUiOverlayStyle.light
-              : SystemUiOverlayStyle.dark,
+          backgroundColor: theme.theme?.paperColor,
+          systemOverlayStyle: theme.overlayStyle,
           surfaceTintColor: null,
           snap: true,
           floating: true,

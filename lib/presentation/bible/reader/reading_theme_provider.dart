@@ -1,8 +1,9 @@
-import 'package:bible/presentation/bible/reader/reader_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
+
+import 'options/reader_theme.dart';
 
 const _scaleStep = 0.05;
 
@@ -15,6 +16,9 @@ class ReadingThemeProvider with ChangeNotifier {
   String _fontFamily = 'Montserrat';
   Color color = Colors.black;
 
+  SystemUiOverlayStyle get overlayStyle => theme?.brightness == Brightness.dark
+      ? SystemUiOverlayStyle.light
+      : SystemUiOverlayStyle.dark;
   List<String> fontFamilies = [
     'Montserrat',
     'OpenDyslexic',

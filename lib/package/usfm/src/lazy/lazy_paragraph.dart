@@ -1,12 +1,15 @@
 import '../verse.dart';
 
 class LazyParagraph {
-  final List<String> verses = [];
+  final String marker;
+  final List<String> lines = [];
+
+  LazyParagraph({required this.marker});
 
   List<Verse> evaluate() {
     final spans = <Verse>[];
 
-    for(var verse in verses) {
+    for(var verse in lines) {
       spans.add(parseVerse(verse));
     }
 

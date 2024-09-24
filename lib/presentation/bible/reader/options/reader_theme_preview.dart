@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'reader_theme.dart';
-import 'reading_theme_provider.dart';
+import '../reading_theme_provider.dart';
 
 class ReaderThemePreview extends StatelessWidget {
   final ReaderTheme theme;

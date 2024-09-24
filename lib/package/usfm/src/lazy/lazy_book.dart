@@ -41,21 +41,23 @@ LazyBook parseLazy(String contents) {
 
       switch (match[1]) {
         case 'v':
-          currentParagraph!.verses.add(match[2]!);
+          currentParagraph!.lines.add(match[2]!);
           break;
         case 'p':
           if (currentParagraph != null) {
             currentChapter!.paragraphs.add(currentParagraph);
           }
 
-          currentParagraph = LazyParagraph();
+          currentParagraph = LazyParagraph(marker: 'p');
           break;
         case 'q':
           if (currentParagraph != null) {
             currentChapter!.paragraphs.add(currentParagraph);
           }
 
-          currentParagraph = LazyParagraph();
+          currentParagraph = LazyParagraph(
+            marker: 'q',
+          );
           break;
         case 'c':
           if (currentChapter != null) {
@@ -66,13 +68,17 @@ LazyBook parseLazy(String contents) {
             book.chapters.add(currentChapter);
           }
 
-          currentChapter = Chapter.lazy();
+          currentChapter = Chapter.lazy()..number = match[2]!;
           break;
         case 'b':
           // TODO: Add a blank line to the chapte via style.
           break;
         case 'd':
-          currentChapter!.title = match[2]!;
+          if (currentParagraph != null) {
+            currentChapter!.paragraphs.add(currentParagraph);
+          }
+
+          currentParagraph = LazyParagraph(marker: 'd')..lines.add(match[2]!);
           break;
         case 'mt':
           // TODO: Set main title. groups[2] has the level

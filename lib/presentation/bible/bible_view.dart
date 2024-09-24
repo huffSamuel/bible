@@ -39,7 +39,9 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
     case BibleRoutes.reader:
       view = const BiblePage();
     case BibleRoutes.tableOfContents:
-      view = const TableOfContents();
+      view = const TableOfContents(
+        key: GlobalObjectKey('toc')
+      );
     default:
       throw Error();
   }

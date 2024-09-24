@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'reader_theme.dart';
 import 'reader_theme_preview.dart';
-import 'reading_theme_provider.dart';
+import '../reading_theme_provider.dart';
 
 class ReaderBottomSheetRootView extends StatelessWidget {
   final VoidCallback openFontTab;

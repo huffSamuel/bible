@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'font_select_list_tile.dart';
-import 'reading_theme_provider.dart';
+import '../reading_theme_provider.dart';
 
 class FontSelectView extends StatelessWidget {
   final VoidCallback onBackTapped;

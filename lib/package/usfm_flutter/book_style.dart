@@ -25,12 +25,42 @@ class BookStyleData with Diagnosticable {
     decoration: TextDecoration.underline,
   );
 
+  final MarkerStyle tl = const MarkerStyle(
+    fontSize: 12.0,
+    fontStyle: FontStyle.italic,
+  );
+
+  final MarkerStyle p = const MarkerStyle(
+    fontSize: 12.0,
+    firstLineIndent: 4.0,
+  );
+
+  final MarkerStyle qs = const MarkerStyle(
+    fontSize: 12.0,
+    fontStyle: FontStyle.italic,
+  );
+
+  final MarkerStyle d = const MarkerStyle(
+    fontSize: 12.0,
+    fontStyle: FontStyle.italic,
+    textAlign: TextAlign.center,
+    edgeInsets: const EdgeInsets.symmetric(horizontal: 4.0),
+  );
+
   MarkerStyle? forMarker(String str) {
     switch (str) {
       case 'wj':
         return wj;
       case 'nd':
         return nd;
+      case 'tl':
+        return tl;
+      case 'qs':
+        return qs;
+      case 'p':
+        return p;
+      case 'd':
+        return d;
     }
 
     return null;
@@ -47,39 +77,26 @@ class BookStyleData with Diagnosticable {
 }
 
 class MarkerStyle {
+  // Verse
   final double fontSize;
   final Color? color;
   final TextDecoration? decoration;
+  final FontStyle? fontStyle;
+
+  // Paragraph
+  final double? firstLineIndent;
+  final TextAlign? textAlign;
+  final EdgeInsets? edgeInsets;
 
   const MarkerStyle({
     required this.fontSize,
     this.color,
     this.decoration,
+    this.fontStyle,
+    this.firstLineIndent,
+    this.textAlign,
+    this.edgeInsets,
   });
-
-  MarkerStyle copyWith({
-    double? fontSize,
-    Color? color,
-    TextDecoration? decoration,
-  }) {
-    return MarkerStyle(
-      fontSize: fontSize ?? this.fontSize,
-      color: color ?? this.color,
-      decoration: decoration ?? this.decoration,
-    );
-  }
-
-  MarkerStyle merge(MarkerStyle? other) {
-    if (other == null) {
-      return this;
-    }
-
-    return copyWith(
-      fontSize: other.fontSize,
-      color: other.color,
-      decoration: other.decoration,
-    );
-  }
 }
 
 /*
