@@ -1,3 +1,4 @@
+import 'package:bible/presentation/bible/reader/chapters_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -33,10 +34,14 @@ class ReadingView extends StatelessWidget {
               opacity: state.chapters == null ? 0 : 1,
               curve: Curves.easeIn,
               duration: _fadeInDuration,
-              sliver: ChapterView(
+              sliver: ChaptersView(
                 book: state.header ?? '',
-                chapter: state.chapters?[state.chapterIndex],
+                chapters: state.chapters ?? [],
               ),
+              // sliver: ChapterView(
+              //   book: state.header ?? '',
+              //   chapter: state.chapters?[state.chapterIndex],
+              // ),
             )
           ],
         ),
