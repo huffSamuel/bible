@@ -4,12 +4,6 @@ import '../../../shared/bottom_sheet_content.dart';
 import 'font_select_view.dart';
 import 'reader_bottom_sheet_root_view.dart';
 
-// colors
-// screen brightness
-// continuous scrolling
-// spacing
-//
-
 class ReaderBottomSheet extends StatefulWidget {
   const ReaderBottomSheet({super.key});
 

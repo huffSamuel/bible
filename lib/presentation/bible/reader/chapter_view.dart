@@ -1,8 +1,8 @@
-import '../../../package/usfm/usfm.dart';
-import '../../../package/usfm_flutter/book_style.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../package/usfm/usfm.dart';
+import '../../../package/usfm_flutter/book_style.dart';
 import 'reading_theme_provider.dart';
 
 class ChapterView extends StatelessWidget {
@@ -15,39 +15,38 @@ class ChapterView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.watch<ReadingThemeProvider>();
-
-    return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          if (index == 0 && chapter == null) {
-            return Container();
-          }
-
-          if (index == 0) {
-            return Align(
-              alignment: Alignment.topCenter,
-              child: Text(
-                'Chapter ${chapter!.number}'.trim(),
-                style: Theme.of(context).textTheme.bodyLarge!,
+    return Consumer<ReadingThemeProvider>(
+      builder: (innerContext, theme, child) => MediaQuery(
+        data: MediaQueryData(
+          textScaler: theme.textScaler,
+        ),
+        child: AnimatedDefaultTextStyle(
+          style: Theme.of(innerContext).textTheme.bodyMedium!.copyWith(
+                wordSpacing: 0.75,
+                height: 1.55,
+                fontSize: 16.0,
+                fontFamily: theme.fontFamily,
               ),
-            );
-          }
+          duration: Duration(milliseconds: 250),
+          child: child!,
+        ),
+      ),
+      child: SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 12.0),
+        sliver: SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              if (chapter == null) {
+                return Container();
+              }
 
-          return MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: theme.textScaler,
-            ),
-            child: AnimatedDefaultTextStyle(
-              duration: Duration(milliseconds: 250),
-              style: Theme.of(context).textTheme.bodyMedium!,
-              child: _Paragraph(
-                paragraph: chapter!.paragraphs[index - 1],
-              ),
-            ),
-          );
-        },
-        childCount: chapter == null ? 1 : chapter!.paragraphs.length + 1,
+              return _Paragraph(
+                paragraph: chapter!.paragraphs[index],
+              );
+            },
+            childCount: chapter == null ? 1 : chapter!.paragraphs.length,
+          ),
+        ),
       ),
     );
   }
@@ -58,7 +57,10 @@ class _Paragraph extends StatelessWidget {
 
   final LazyParagraph paragraph;
 
-  const _Paragraph({super.key, required this.paragraph});
+  const _Paragraph({
+    super.key,
+    required this.paragraph,
+  });
 
   InlineSpan _createSpan(Span s) {
     final t = usfmTheme.forMarker(s.marker);
@@ -85,8 +87,9 @@ class _Paragraph extends StatelessWidget {
         children.add(
           TextSpan(
             text: '${verse.number} ',
-            style: const TextStyle(
-              fontFeatures: [
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontFeatures: const [
                 FontFeature.superscripts(),
               ],
             ),
@@ -104,6 +107,7 @@ class _Paragraph extends StatelessWidget {
         TextSpan(
           children: [
             ...verse.spans.map((v) => _createSpan(v)),
+            const TextSpan(text: ' '),
           ],
         ),
       );

@@ -1,21 +1,13 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../nav_bar.dart';
+import '../routes.dart';
 import 'options/reader_bottom_sheet.dart';
 import 'reader_view.dart';
+import 'reading_state_provider.dart';
 import 'reading_theme_provider.dart';
-
-class LineParser {
-  Future<List<String>> parseSpans() async {
-    final file =
-        await rootBundle.loadString('assets/eng/02-GENeng-kjv2006.usfm');
-    return LineSplitter.split(file).toList();
-  }
-}
 
 class BiblePage extends StatefulWidget {
   const BiblePage({super.key});
@@ -26,6 +18,7 @@ class BiblePage extends StatefulWidget {
 
 class _BiblePageState extends State<BiblePage> {
   late final ScrollController _scrollController;
+  final _duration = const Duration(milliseconds: 200);
 
   bool _expanded = true;
 
@@ -50,7 +43,7 @@ class _BiblePageState extends State<BiblePage> {
   }
 
   bool _onNotification(UserScrollNotification not) {
-    if(not.direction == ScrollDirection.reverse && _expanded) {
+    if (not.direction == ScrollDirection.reverse && _expanded) {
       setState(() {
         _expanded = false;
       });
@@ -63,60 +56,115 @@ class _BiblePageState extends State<BiblePage> {
     return true;
   }
 
+  double get _bottomContainerHeight => _expanded ? 108 : kToolbarHeight;
+
   @override
   Widget build(BuildContext context) {
     return NotificationListener<UserScrollNotification>(
+      onNotification: _onNotification,
       child: Consumer<ReadingThemeProvider>(
-        builder: (
-          c,
-          theme,
-          child,
-        ) {
-          final t = Theme.of(c);
-
-          return AnimatedTheme(
-            curve: Curves.easeIn,
-            // TODO: There HAS to be a better way :D But this works... except for icons
-            data: t.copyWith(
-              brightness: theme.theme?.brightness,
-              canvasColor: Colors.yellow,
-              iconTheme: t.iconTheme.copyWith(
-                color: theme.theme?.fontColor,
-              ),
-              colorScheme: t.colorScheme.copyWith(
-                surface: theme.theme?.paperColor,
-                onSurface: theme.theme?.fontColor,
-              ),
-              scaffoldBackgroundColor: theme.theme?.paperColor,
-              textTheme: t.textTheme.apply(
-                fontFamily: theme.fontFamily,
-                bodyColor: theme.theme?.fontColor,
-                displayColor: theme.theme?.fontColor,
-                decorationColor: theme.theme?.fontColor,
-              ),
-            ),
-            child: child!,
-          );
-        },
-        child: Scaffold(
-          body: Column(
-            children: [
-              ConstrainedBox(
-                constraints: BoxConstraints.tightFor(height: MediaQuery.of(context).size.height - (_expanded ? 76 : 20),),
-                child: ReadingView(
-                  controller: _scrollController,
-                  onShowBottomSheet: () => _showBottomSheet(context),
+        builder: (innerContext, themeProvider, child) => Theme(
+          data: ThemeData.from(
+            colorScheme: themeProvider.colorScheme,
+          ),
+          child: Scaffold(
+            body: Column(
+              children: [
+                AnimatedContainer(
+                  duration: _duration,
+                  constraints: BoxConstraints.tightFor(
+                    height: MediaQuery.of(context).size.height -
+                        _bottomContainerHeight,
+                  ),
+                  child: ReadingView(
+                    controller: _scrollController,
+                    onShowBottomSheet: () => _showBottomSheet(context),
+                  ),
                 ),
-              ),
-              Container(
-                height: _expanded ? 76 : 20,
-                color: _expanded ? Colors.blue : Colors.red,
-              )
-            ],
+                AnimatedContainer(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: Theme.of(context).focusColor,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                  duration: _duration,
+                  height: _bottomContainerHeight,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: ElevatedButton(
+                                child: Consumer<ReadingStateProvider>(
+                                  builder: (innerContext, state, _) => Text(
+                                    state.header ?? '',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyLarge!
+                                        .copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 16.0,
+                                          color: Theme.of(innerContext)
+                                              .colorScheme
+                                              .onSurface,
+                                        ),
+                                  ),
+                                ),
+                                onPressed: () =>
+                                    Navigator.of(context).pushNamed(
+                                  BibleRoutes.tableOfContents,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8.0),
+                            AnimatedContainer(
+                              width: _expanded ? 85 : 0,
+                              duration: _duration,
+                              child: ElevatedButton(
+                                child: Icon(
+                                  Icons.text_fields,
+                                  color:
+                                      Theme.of(context).colorScheme.onSurface,
+                                ),
+                                onPressed: () => _showBottomSheet(context),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      AnimatedContainer(
+                        height: _expanded ? 58 : 0,
+                        duration: _duration,
+                        child: MyBottomNavigationBar(),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-      onNotification: _onNotification,
     );
   }
 }
+
+// Consider putting this into a custom constrainedsliverlist widget
+// that can coordinate the behavior between the header and the footer
+
+// Sticky footer
+// [ ] Collapses when scroll velocity is -(n) where n > x
+// [ ] Expands with scroll when at max extent
+// [ ] Snaps up when scrolling up (like floating app bar but in reverse)
+//   [ ] Scrolls with viewport when scrolling up
+// [ ] Flexible space (for the bottom navigation bar)
+//
+// Reference material:
+// https://github.com/MayLau-CbL/sticky-footer-scrollview
+// https://github.com/flutter/flutter/blob/master/packages/flutter/lib/src/material/app_bar.dart (sliverappbar)

@@ -1,12 +1,9 @@
-import 'package:bible/presentation/bible/nav_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../routes.dart';
 import 'chapter_view.dart';
+import 'options/reader_theme.dart';
 import 'reading_state_provider.dart';
-import 'reading_theme_provider.dart';
 
 const _fadeInDuration = Duration(milliseconds: 275);
 
@@ -22,70 +19,76 @@ class ReadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ReadingStateProvider>(
-      builder: (context, state, child) => CustomScrollView(
-        controller: controller,
-        slivers: [
-          child!,
-          SliverAnimatedOpacity(
-            opacity: state.chapter == null ? 0 : 1,
-            curve: Curves.easeIn,
-            duration: _fadeInDuration,
-            sliver: SliverToBoxAdapter(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: state.header == null
-                    ? Container()
-                    : Consumer<ReadingThemeProvider>(
-                        builder: (context, theme, _) => Text(
-                          (state.header ?? '').trim(),
-                          style: Theme.of(context).textTheme.displaySmall,
+    return ReaderTextTheme(
+      child: Consumer<ReadingStateProvider>(
+        builder: (innerContext, state, _) => CustomScrollView(
+          controller: controller,
+          slivers: [
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: MediaQuery.viewPaddingOf(innerContext).top,
+              ),
+            ),
+            SliverAnimatedOpacity(
+              opacity: state.chapter == null ? 0 : 1,
+              duration: _fadeInDuration,
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) => switch (index) {
+                    0 => Center(
+                        child: _BookHeading(
+                          label: state.header ?? '',
                         ),
                       ),
+                    _ => Center(
+                        child: _ChapterHeading(
+                          label: state.chapter?.number ?? '',
+                        ),
+                      ),
+                  },
+                  childCount: 2,
+                ),
               ),
             ),
-          ),
-          SliverAnimatedOpacity(
-            opacity: state.chapter == null ? 0 : 1,
-            curve: Curves.easeIn,
-            duration: _fadeInDuration,
-            sliver: ChapterView(chapter: state.chapter),
-          ),
-          SliverToBoxAdapter(
-            child: SizedBox(height: 120.0),
-          )
-        ],
-      ),
-      child: Consumer<ReadingThemeProvider>(
-        builder: (context, theme, child) => SliverAppBar(
-          forceMaterialTransparency: true,
-          backgroundColor: theme.theme?.paperColor,
-          systemOverlayStyle: theme.overlayStyle,
-          surfaceTintColor: null,
-          snap: true,
-          floating: true,
-          leading: IconButton(
-            icon: Icon(
-              Icons.menu,
-              color: theme.theme?.fontColor,
-            ),
-            onPressed: () {
-              Navigator.of(context).pushNamed(
-                BibleRoutes.tableOfContents,
-              );
-            },
-          ),
-          actions: [
-            IconButton(
-              onPressed: onShowBottomSheet,
-              icon: Icon(
-                Icons.text_fields_rounded,
-                color: theme.theme?.fontColor,
-              ),
-            ),
+            SliverAnimatedOpacity(
+              opacity: state.chapter == null ? 0 : 1,
+              curve: Curves.easeIn,
+              duration: _fadeInDuration,
+              sliver: ChapterView(chapter: state.chapter),
+            )
           ],
         ),
       ),
     );
   }
+}
+
+class _BookHeading extends StatelessWidget {
+  final String label;
+
+  const _BookHeading({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) => Text(
+        label.trim(),
+        style: Theme.of(context).textTheme.titleLarge!.copyWith(
+              fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+              color: const Color.fromARGB(255, 104, 103, 103),
+              fontWeight: FontWeight.w600,
+            ),
+      );
+}
+
+class _ChapterHeading extends StatelessWidget {
+  final String label;
+
+  const _ChapterHeading({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) => Text(
+        label,
+        style: Theme.of(context).textTheme.displayMedium!.copyWith(
+              fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+            ),
+      );
 }

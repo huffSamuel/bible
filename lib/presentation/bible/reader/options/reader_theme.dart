@@ -1,91 +1,56 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-// TODO: Switching brightness should change app brightness
+import '../../../theme/colors.dart';
+import '../reading_theme_provider.dart';
 
 class ReaderThemes {
-  static const all = [
-    ReaderTheme(
-      paperColor: Color(0xffedfef6),
-      fontColor: Color(0xff032214),
-      brightness: Brightness.light,
+  static final all = [
+    lightScheme,
+    create(
+      seedColor: const Color.fromARGB(255, 49, 1, 6),
     ),
-    ReaderTheme(
-      paperColor: Color(0xffeef0fe),
-      fontColor: Color(0xff02061e),
-      brightness: Brightness.light,
+    create(
+      seedColor: const Color(0xfff5edd6),
     ),
-    ReaderTheme(
-      paperColor: Color(0xfffbe8d6),
-      fontColor: Color(0xff0e0a06),
-      brightness: Brightness.light,
-    ),
-    ReaderTheme(
-      paperColor: Color(0xff09040d),
-      fontColor: Color(0xffece4f4),
+    darkScheme,
+    create(
+      seedColor: const Color.fromARGB(255, 9, 9, 13),
       brightness: Brightness.dark,
+      variant: DynamicSchemeVariant.fruitSalad
     ),
-    ReaderTheme(
-      paperColor: Color(0xff18080a),
-      fontColor: Color(0xfff4dcde),
-      brightness: Brightness.dark,
-    )
+    // ReaderTheme(
+    //   color: notQuiteWhite,
+    // ),
+    // ReaderTheme(
+    //   color: Colors.blue,
+    // ),
+    // ReaderTheme(
+    //   color: Colors.yellow[100]!,
+    // ),
+    // ReaderTheme(
+    //   color: Colors.blueGrey[900]!,
+    //   brightness: Brightness.dark,
+    // ),
+    // ReaderTheme(
+    //   color: const Color.fromARGB(255, 43, 9, 7),
+    //   brightness: Brightness.dark,
+    // ),
   ];
 }
 
-@immutable
-class ReaderTheme extends ThemeExtension<ReaderTheme> {
-  final Color? paperColor;
-  final Color? fontColor;
-  final Brightness brightness;
+class ReaderTextTheme extends StatelessWidget {
+  final Widget child;
 
-  const ReaderTheme({
-    this.paperColor,
-    this.fontColor,
-    required this.brightness,
-  });
-
-  factory ReaderTheme.fromTheme(ThemeData theme) {
-    return ReaderTheme(
-      fontColor: theme.colorScheme.onSurface,
-      paperColor: theme.colorScheme.surface,
-      brightness: theme.brightness,
-    );
-  }
-
-  bool equals(ReaderTheme? other) {
-    if (other == null) {
-      return false;
-    }
-    
-    return other.paperColor == paperColor && other.fontColor == fontColor && other.brightness == brightness;
-  }
+  const ReaderTextTheme({super.key, required this.child});
 
   @override
-  ThemeExtension<ReaderTheme> copyWith({
-    Color? paperColor,
-    Color? fontColor,
-    Brightness? brightness,
-  }) {
-    return ReaderTheme(
-      paperColor: paperColor ?? this.paperColor,
-      fontColor: fontColor ?? this.fontColor,
-      brightness: brightness ?? this.brightness,
-    );
-  }
-
-  @override
-  ThemeExtension<ReaderTheme> lerp(
-    covariant ThemeExtension<ReaderTheme>? other,
-    double t,
-  ) {
-    if (other is! ReaderTheme) {
-      return this;
-    }
-
-    return ReaderTheme(
-      fontColor: Color.lerp(fontColor, other.fontColor, t),
-      paperColor: Color.lerp(paperColor, other.paperColor, t),
-      brightness: other.brightness,
+  Widget build(BuildContext context) {
+    return Consumer<ReadingThemeProvider>(
+      builder: (innerContext, themeProvider, _) => DefaultTextStyle(
+        style: themeProvider.textStyle,
+        child: child,
+      ),
     );
   }
 }

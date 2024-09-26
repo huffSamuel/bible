@@ -1,12 +1,20 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
-class Counter with ChangeNotifier, DiagnosticableTreeMixin {
+class AppStateProvider with ChangeNotifier, DiagnosticableTreeMixin {
   int _tab = 1;
+  ThemeMode _themeMode = ThemeMode.light;
 
   int get tab => _tab;
+  ThemeMode get themeMode => _themeMode;
 
   void selectTab(int tab) {
     _tab = tab;
+    notifyListeners();
+  }
+
+  void setThemeMode(ThemeMode themeMode) {
+    _themeMode = themeMode;
     notifyListeners();
   }
 

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../data/extensions/navigator_extension.dart';
+import '../../../settings/settings_page.dart';
+import '../reading_theme_provider.dart';
 import 'reader_theme.dart';
 import 'reader_theme_preview.dart';
-import '../reading_theme_provider.dart';
 
 class ReaderBottomSheetRootView extends StatelessWidget {
   final VoidCallback openFontTab;
@@ -83,18 +85,10 @@ class ReaderBottomSheetRootView extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Builder(builder: (context) {
-                  final theme = ReaderTheme.fromTheme(Theme.of(context));
-
-                  return ReaderThemePreview(
-                    theme: theme,
-                    selected: t.theme == null || theme.equals(t.theme),
-                  );
-                }),
                 ...ReaderThemes.all.map(
                   (x) => ReaderThemePreview(
-                    theme: x,
-                    selected: x.equals(t.theme),
+                    colorScheme: x,
+                    selected: x == t.colorScheme,
                   ),
                 ),
               ],
@@ -102,16 +96,27 @@ class ReaderBottomSheetRootView extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        Align(
+        const Align(
           alignment: Alignment.bottomRight,
-          child: FilledButton.tonalIcon(
-            onPressed: () {},
-            icon: Icon(Icons.chevron_right),
-            iconAlignment: IconAlignment.end,
-            label: Text('More Settings'),
-          ),
+          child: _MoreSettingsButton(),
         ),
       ],
     );
   }
+}
+
+class _MoreSettingsButton extends StatelessWidget {
+  const _MoreSettingsButton();
+
+  @override
+  Widget build(BuildContext context) => FilledButton.tonalIcon(
+        onPressed: () {
+          Navigator.of(context)
+              .parent!
+              .push(MaterialPageRoute(builder: (c) => SettingsPage()));
+        },
+        icon: const Icon(Icons.chevron_right),
+        iconAlignment: IconAlignment.end,
+        label: const Text('More Settings'),
+      );
 }

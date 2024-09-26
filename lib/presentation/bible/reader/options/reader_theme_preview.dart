@@ -1,38 +1,35 @@
+import 'package:bible/data/extensions/brightness_extension.dart';
+import 'package:bible/presentation/theme/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'reader_theme.dart';
 import '../reading_theme_provider.dart';
 
 class ReaderThemePreview extends StatelessWidget {
-  final ReaderTheme theme;
+  final ColorScheme colorScheme;
   final bool selected;
 
   const ReaderThemePreview({
     super.key,
-    required this.theme,
+    required this.colorScheme,
     required this.selected,
   });
 
-  double _borderWidth() => selected ? 3 : 1;
+  double get _borderWidth => selected ? 3 : 1;
+
   Color _borderColor(ThemeData themeData) {
     if (!selected) {
       return themeData.colorScheme.onSurface;
     }
 
-    switch (theme.brightness) {
-      case Brightness.dark:
-        return themeData.colorScheme.primary;
-      case Brightness.light:
-        return themeData.colorScheme.primary;
-    }
+    return themeData.colorScheme.primary;
   }
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        context.read<ReadingThemeProvider>().setTheme(theme);
+        context.read<ReadingThemeProvider>().setTheme(colorScheme);
       },
       child: Column(
         children: [
@@ -41,9 +38,9 @@ class ReaderThemePreview extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.rectangle,
               borderRadius: BorderRadius.circular(4.0),
-              color: theme.paperColor,
+              color: colorScheme.surface,
               border: Border.all(
-                width: _borderWidth(),
+                width: _borderWidth,
                 color: _borderColor(Theme.of(context)),
               ),
             ),
@@ -53,7 +50,10 @@ class ReaderThemePreview extends StatelessWidget {
               child: Text(
                 'Aa',
                 style: TextStyle(
-                  color: theme.fontColor,
+                  color: colorScheme.brightness.map(
+                    dark: notQuiteWhite,
+                    light: notQuiteBlack,
+                  ),
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
                 ),

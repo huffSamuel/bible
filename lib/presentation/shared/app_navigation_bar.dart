@@ -21,9 +21,9 @@ class AppNavigationBar extends StatelessWidget {
     return Hero(
       tag: 'bottom_navigation_bar',
       child: BottomNavigationBar(
-        currentIndex: context.watch<Counter>().tab,
+        currentIndex: context.watch<AppStateProvider>().tab,
         onTap: (i) {
-          context.read<Counter>().selectTab(i);
+          context.read<AppStateProvider>().selectTab(i);
 
           Navigator.of(context)
               .push(MaterialPageRoute(builder: (context) => _routes[i]));

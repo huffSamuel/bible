@@ -38,3 +38,13 @@ flutter:
         - asset: fonts/OpenDyslexic-Bold-Italic.otf
           style: italic
           weight: 700
+    - family: Arvo
+      fonts:
+        - asset: fonts/Arvo-Regular.ttf
+        - asset: fonts/Arvo-Italic.ttf
+          style: italic
+        - asset: fonts/Arvo-Bold.ttf
+          weight: 700
+        - asset: fonts/Arvo-BoldItalic.ttf
+          style: italic
+          weight: 700
