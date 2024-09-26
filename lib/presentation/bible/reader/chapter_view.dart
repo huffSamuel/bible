@@ -6,10 +6,12 @@ import '../../../package/usfm_flutter/book_style.dart';
 import 'reading_theme_provider.dart';
 
 class ChapterView extends StatelessWidget {
+  final String? book;
   final Chapter<LazyParagraph>? chapter;
 
   const ChapterView({
     super.key,
+    required this.book,
     required this.chapter,
   });
 
@@ -40,11 +42,21 @@ class ChapterView extends StatelessWidget {
                 return Container();
               }
 
-              return _Paragraph(
-                paragraph: chapter!.paragraphs[index],
-              );
+              return switch (index) {
+                0 => Center(
+                    child: _BookHeading(
+                      label: book ?? '',
+                    ),
+                  ),
+                1 => Center(
+                    child: _ChapterHeading(
+                      label: chapter!.number,
+                    ),
+                  ),
+                _ => _Paragraph(paragraph: chapter!.paragraphs[index - 2]),
+              };
             },
-            childCount: chapter == null ? 1 : chapter!.paragraphs.length,
+            childCount: chapter == null ? 1 : chapter!.paragraphs.length + 2,
           ),
         ),
       ),
@@ -134,4 +146,35 @@ class _Paragraph extends StatelessWidget {
       ),
     );
   }
+}
+
+
+class _BookHeading extends StatelessWidget {
+  final String label;
+
+  const _BookHeading({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) => Text(
+        label.trim(),
+        style: Theme.of(context).textTheme.titleLarge!.copyWith(
+              fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+              color: const Color.fromARGB(255, 104, 103, 103),
+              fontWeight: FontWeight.w600,
+            ),
+      );
+}
+
+class _ChapterHeading extends StatelessWidget {
+  final String label;
+
+  const _ChapterHeading({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) => Text(
+        label,
+        style: Theme.of(context).textTheme.displayMedium!.copyWith(
+              fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+            ),
+      );
 }

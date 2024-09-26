@@ -95,6 +95,15 @@ class ReaderBottomSheetRootView extends StatelessWidget {
             ),
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.only(top: 8.0),
+          child: SwitchListTile(
+            value: false,
+            onChanged: (v) {},
+            title: Text('Continuous scrolling'),
+            subtitle: Text('Scroll vertically to read'),
+          ),
+        ),
         const Spacer(),
         const Align(
           alignment: Alignment.bottomRight,

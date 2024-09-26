@@ -9,11 +9,12 @@ SingleChildWidget get readingStateProvider =>
     ChangeNotifierProvider(create: (_) => ReadingStateProvider());
 
 class ReadingStateProvider with ChangeNotifier {
-  Chapter<LazyParagraph>? _chapter;
+  int _chapterIndex = 0;
   LazyBook? _book;
 
-  Chapter<LazyParagraph>? get chapter => _chapter;
+  int get chapterIndex => _chapterIndex;
   String? get header => _book?.header;
+  List<Chapter<LazyParagraph>>? get chapters => _book?.chapters;
 
   ReadingStateProvider() {
     setBook('02-GENeng-kjv2006.usfm');
@@ -27,7 +28,7 @@ class ReadingStateProvider with ChangeNotifier {
   }
 
   void setChapter(int index) {
-    _chapter = _book!.chapters[index];
+    _chapterIndex = index;
     notifyListeners();
   }
 }

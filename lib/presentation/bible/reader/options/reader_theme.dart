@@ -19,23 +19,6 @@ class ReaderThemes {
       brightness: Brightness.dark,
       variant: DynamicSchemeVariant.fruitSalad
     ),
-    // ReaderTheme(
-    //   color: notQuiteWhite,
-    // ),
-    // ReaderTheme(
-    //   color: Colors.blue,
-    // ),
-    // ReaderTheme(
-    //   color: Colors.yellow[100]!,
-    // ),
-    // ReaderTheme(
-    //   color: Colors.blueGrey[900]!,
-    //   brightness: Brightness.dark,
-    // ),
-    // ReaderTheme(
-    //   color: const Color.fromARGB(255, 43, 9, 7),
-    //   brightness: Brightness.dark,
-    // ),
   ];
 }
 

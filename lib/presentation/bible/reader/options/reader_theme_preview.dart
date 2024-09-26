@@ -1,8 +1,8 @@
-import 'package:bible/data/extensions/brightness_extension.dart';
-import 'package:bible/presentation/theme/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../data/extensions/brightness_extension.dart';
+import '../../../theme/colors.dart';
 import '../reading_theme_provider.dart';
 
 class ReaderThemePreview extends StatelessWidget {
