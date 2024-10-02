@@ -2,12 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 
-import '../nav_bar.dart';
+import '../../../package/usfm/src/chapter.dart';
+import '../../../package/usfm/src/lazy/lazy_paragraph.dart';
+import '../../../package/usfm/src/span.dart';
+import '../../../package/usfm/src/verse.dart';
+import '../../../package/usfm_flutter/book_style.dart';
+import '../../shared/separated_row.dart';
 import '../routes.dart';
 import 'options/reader_bottom_sheet.dart';
-import 'reader_view.dart';
 import 'reading_state_provider.dart';
 import 'reading_theme_provider.dart';
+
+const _fadeInDuration = Duration(milliseconds: 275);
 
 class BiblePage extends StatefulWidget {
   const BiblePage({super.key});
@@ -18,7 +24,7 @@ class BiblePage extends StatefulWidget {
 
 class _BiblePageState extends State<BiblePage> {
   late final ScrollController _scrollController;
-  final _duration = const Duration(milliseconds: 200);
+  final _duration = const Duration(milliseconds: 275);
 
   bool _expanded = true;
 
@@ -56,7 +62,15 @@ class _BiblePageState extends State<BiblePage> {
     return true;
   }
 
-  double get _bottomContainerHeight => _expanded ? 108 : kToolbarHeight;
+  double get _bottomContainerHeight => _expanded ? 112 : kToolbarHeight;
+
+  String _chapterIndex(int? index) {
+    if (index == null) {
+      return '';
+    }
+
+    return (index + 1).toString();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,9 +90,40 @@ class _BiblePageState extends State<BiblePage> {
                     height: MediaQuery.of(context).size.height -
                         _bottomContainerHeight,
                   ),
-                  child: ReadingView(
-                    controller: _scrollController,
-                    onShowBottomSheet: () => _showBottomSheet(context),
+                  child: AnimatedReaderTheme(
+                    child: Consumer<ReadingStateProvider>(
+                      builder: (innerContext, state, _) => CustomScrollView(
+                        controller: _scrollController,
+                        slivers: [
+                          SliverAppBar(
+                            elevation: 0,
+                            scrolledUnderElevation: 0,
+                            forceMaterialTransparency: true,
+                            surfaceTintColor: Colors.transparent,
+                            actions: [
+                              IconButton.filledTonal(
+                                onPressed: () => _showBottomSheet(context),
+                                icon: const Icon(
+                                  Icons.text_fields_rounded,
+                                ),
+                              ),
+                            ],
+                            floating: true,
+                          ),
+                          SliverAnimatedOpacity(
+                            opacity: state.chapters == null ? 0 : 1,
+                            curve: Curves.easeIn,
+                            duration: _fadeInDuration,
+                            sliver: ChapterView(
+                              key: UniqueKey(),
+                              book: state.header ?? '',
+                              chapter: state.chapters?[state.chapterIndex],
+                              chapterIndex: _chapterIndex(state.chapterIndex),
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 AnimatedContainer(
@@ -94,55 +139,22 @@ class _BiblePageState extends State<BiblePage> {
                   height: _bottomContainerHeight,
                   child: Column(
                     children: [
+                      const SizedBox(height: 4.0),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: ElevatedButton(
-                                child: Consumer<ReadingStateProvider>(
-                                  builder: (innerContext, state, _) => Text(
-                                    state.header ?? '',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge!
-                                        .copyWith(
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 16.0,
-                                          color: Theme.of(innerContext)
-                                              .colorScheme
-                                              .onSurface,
-                                        ),
-                                  ),
-                                ),
-                                onPressed: () =>
-                                    Navigator.of(context).pushNamed(
-                                  BibleRoutes.tableOfContents,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8.0),
-                            AnimatedContainer(
-                              width: _expanded ? 85 : 0,
-                              duration: _duration,
-                              child: ElevatedButton(
-                                child: Icon(
-                                  Icons.text_fields,
-                                  color:
-                                      Theme.of(context).colorScheme.onSurface,
-                                ),
-                                onPressed: () => _showBottomSheet(context),
-                              ),
-                            ),
-                          ],
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8.0,
+                        ),
+                        child: ReadingControlsView(
+                          scrollController: _scrollController,
+                          duration: _duration,
+                          expanded: _expanded,
                         ),
                       ),
-                      AnimatedContainer(
-                        height: _expanded ? 58 : 0,
-                        duration: _duration,
-                        child: MyBottomNavigationBar(),
-                      ),
+                      // AnimatedContainer(
+                      //   height: _expanded ? 58 : 0,
+                      //   duration: _duration,
+                      //   child: MyBottomNavigationBar(),
+                      // ),
                     ],
                   ),
                 ),
@@ -155,16 +167,298 @@ class _BiblePageState extends State<BiblePage> {
   }
 }
 
-// Consider putting this into a custom constrainedsliverlist widget
-// that can coordinate the behavior between the header and the footer
+class ReadingControlsView extends StatelessWidget {
+  final bool expanded;
+  final Duration duration;
+  final ScrollController scrollController;
 
-// Sticky footer
-// [ ] Collapses when scroll velocity is -(n) where n > x
-// [ ] Expands with scroll when at max extent
-// [ ] Snaps up when scrolling up (like floating app bar but in reverse)
-//   [ ] Scrolls with viewport when scrolling up
-// [ ] Flexible space (for the bottom navigation bar)
-//
-// Reference material:
-// https://github.com/MayLau-CbL/sticky-footer-scrollview
-// https://github.com/flutter/flutter/blob/master/packages/flutter/lib/src/material/app_bar.dart (sliverappbar)
+  const ReadingControlsView({
+    super.key,
+    required this.expanded,
+    required this.duration,
+    required this.scrollController,
+  });
+
+  String _location(ReadingStateProvider p) {
+    if (p.header == null) {
+      return '';
+    }
+
+    return '${p.header} ${p.chapterIndex + 1}';
+  }
+
+  VoidCallback? _next(ReadingStateProvider s) {
+    return s.chapterIndex < ((s.chapters?.length ?? 0) - 1)
+        ? () {
+            _animateToTop();
+            s.nextChapter();
+          }
+        : null;
+  }
+
+  void _animateToTop() {
+    scrollController.animateTo(
+      0,
+      duration: duration,
+      curve: Curves.decelerate,
+    );
+  }
+
+  VoidCallback? _previous(ReadingStateProvider s) {
+    return s.chapterIndex > 0
+        ? () {
+            _animateToTop();
+            s.previousChapter();
+          }
+        : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ReadingStateProvider>(
+      builder: (innerContext, state, _) => SeparatedBuilder(
+        builder: (context, children) => Row(
+          children: children,
+        ),
+        separatorBuilder: (_) => SizedBox(width: expanded ? 8 : 0),
+        children: [
+          Expanded(
+            child: TextButton(
+              child: Text(
+                _location(state),
+                style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 18.0,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+              ),
+              onPressed: () => Navigator.of(context).pushNamed(
+                BibleRoutes.tableOfContents,
+              ),
+            ),
+          ),
+          AnimatedOpacity(
+            duration: duration,
+            opacity: expanded ? 1 : 0,
+            child: AnimatedContainer(
+              width: expanded ? 42 : 0,
+              duration: duration,
+              child: IconButton(
+                icon: const Icon(
+                  Icons.chevron_left_rounded,
+                ),
+                onPressed: _previous(state),
+              ),
+            ),
+          ),
+          AnimatedOpacity(
+            duration: duration,
+            opacity: expanded ? 1 : 0,
+            child: AnimatedContainer(
+              width: expanded ? 42 : 0,
+              duration: duration,
+              child: IconButton(
+                icon: const Icon(
+                  Icons.chevron_right_rounded,
+                ),
+                onPressed: _next(state),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<ScrollController>(
+        'scrollController', scrollController));
+  }
+}
+
+class ChapterView extends StatelessWidget {
+  final String? book;
+  final String? chapterIndex;
+  final Chapter<LazyParagraph>? chapter;
+
+  const ChapterView({
+    super.key,
+    required this.book,
+    required this.chapter,
+    required this.chapterIndex,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedReaderTheme(
+      child: SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 12.0),
+        sliver: SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              if (chapter == null) {
+                return Container();
+              }
+
+              return switch (index) {
+                0 => Center(
+                    child: _BookHeading(
+                      label: book ?? '',
+                    ),
+                  ),
+                1 => Center(
+                    child: _ChapterHeading(
+                      label: chapterIndex ?? '',
+                    ),
+                  ),
+                _ => _Paragraph(paragraph: chapter!.paragraphs[index - 2]),
+              };
+            },
+            childCount: chapter == null ? 1 : chapter!.paragraphs.length + 2,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AnimatedReaderTheme extends StatelessWidget {
+  final Widget child;
+
+  const AnimatedReaderTheme({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ReadingThemeProvider>(
+      builder: (innerContext, theme, child) => MediaQuery(
+        data: MediaQueryData(
+          textScaler: TextScaler.linear(theme.scale),
+        ),
+        child: AnimatedDefaultTextStyle(
+          style: theme.textTheme.merge(
+            Theme.of(innerContext).textTheme.bodyMedium!,
+          ),
+          duration: Duration(milliseconds: 250),
+          child: child!,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _Paragraph extends StatelessWidget {
+  final usfmTheme = const BookStyleData();
+
+  final LazyParagraph paragraph;
+
+  const _Paragraph({
+    super.key,
+    required this.paragraph,
+  });
+
+  InlineSpan _createSpan(Span s) {
+    final t = usfmTheme.forMarker(s.marker);
+
+    return TextSpan(
+      text: s.string,
+      style: TextStyle(
+        color: t?.color,
+        decoration: t?.decoration,
+        fontStyle: t?.fontStyle,
+      ),
+      children: s.children?.map((x) => _createSpan(x)).toList(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    List<InlineSpan> children = [];
+
+    for (int i = 0; i < paragraph.lines.length; ++i) {
+      final verse = parseVerse(paragraph.lines[i]);
+
+      if (paragraph.marker == 'p') {
+        children.add(
+          TextSpan(
+            text: '${verse.number} ',
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontFeatures: const [
+                FontFeature.superscripts(),
+              ],
+            ),
+          ),
+        );
+      } else {
+        children.add(
+          TextSpan(
+            text: '${verse.number} ',
+          ),
+        );
+      }
+
+      children.add(
+        TextSpan(
+          children: [
+            ...verse.spans.map((v) => _createSpan(v)),
+            const TextSpan(text: ' '),
+          ],
+        ),
+      );
+    }
+
+    final theme = usfmTheme.forMarker(paragraph.marker);
+
+    var insets = const EdgeInsets.all(8);
+
+    if (theme?.edgeInsets != null) {
+      insets = insets + theme!.edgeInsets!;
+    }
+
+    return Padding(
+      padding: insets,
+      child: Text.rich(
+        TextSpan(
+          children: children,
+          style: TextStyle(
+            fontStyle: theme?.fontStyle,
+          ),
+        ),
+        textAlign: theme?.textAlign,
+      ),
+    );
+  }
+}
+
+class _BookHeading extends StatelessWidget {
+  final String label;
+
+  const _BookHeading({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) => Text(
+        label.trim(),
+        style: Theme.of(context).textTheme.titleLarge!.copyWith(
+              fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+              color: const Color.fromARGB(255, 104, 103, 103),
+              fontWeight: FontWeight.w600,
+            ),
+      );
+}
+
+class _ChapterHeading extends StatelessWidget {
+  final String label;
+
+  const _ChapterHeading({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) => Text(
+        label,
+        style: Theme.of(context).textTheme.displayMedium!.copyWith(
+              fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+            ),
+      );
+}

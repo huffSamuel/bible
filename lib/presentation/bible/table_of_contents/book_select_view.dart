@@ -12,7 +12,10 @@ const _scrollDuration = Duration(milliseconds: 200);
 class BookSelectView extends StatefulWidget {
   final List<MetaBook> books;
 
-  const BookSelectView({super.key, required this.books});
+  const BookSelectView({
+    super.key,
+    required this.books,
+  });
 
   @override
   State<BookSelectView> createState() => _BookSelectViewState();
@@ -48,10 +51,15 @@ class _BookSelectViewState extends State<BookSelectView> {
         (context, index) {
           final key = GlobalKey();
 
-          // TODO: Only allow 1 to be expanded
           return ExpansionTile(
-            shape: Border.all(color: Colors.transparent, width: 0),
-            collapsedShape: Border.all(color: Colors.transparent, width: 0),
+            shape: Border.all(
+              color: Colors.transparent,
+              width: 0,
+            ),
+            collapsedShape: Border.all(
+              color: Colors.transparent,
+              width: 0,
+            ),
             key: key,
             initiallyExpanded: _initiallyExpanded == widget.books[index].id,
             onExpansionChanged: (expanded) {
@@ -66,6 +74,7 @@ class _BookSelectViewState extends State<BookSelectView> {
               widget.books[index].title,
               style: const TextStyle(
                 fontWeight: FontWeight.w500,
+                fontSize: 18,
                 letterSpacing: 1.1,
               ),
             ),

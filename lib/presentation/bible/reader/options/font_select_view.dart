@@ -21,7 +21,7 @@ class FontSelectView extends StatelessWidget {
           (x) => FontSelectListTile(
             fontFamily: x,
             onTap: () => theme.setFontFamily(x),
-            selected: theme.fontFamily == x,
+            selected: theme.textTheme.fontFamily == x,
           ),
         ),
         FontSelectListTile(

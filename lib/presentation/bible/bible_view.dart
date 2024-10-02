@@ -1,3 +1,5 @@
+import 'package:bible/providers/bible_provider.dart';
+import 'package:bible/providers/bible_repository_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -15,6 +17,8 @@ class BibleView extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        bibleRepositoryProvider,
+        translationMetadataProvider,
         booksProvider,
         bookProvider,
         chapterProvider,

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../../../theme/colors.dart';
-import '../reading_theme_provider.dart';
 
 class ReaderThemes {
   static final all = [
@@ -20,20 +18,4 @@ class ReaderThemes {
       variant: DynamicSchemeVariant.fruitSalad
     ),
   ];
-}
-
-class ReaderTextTheme extends StatelessWidget {
-  final Widget child;
-
-  const ReaderTextTheme({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<ReadingThemeProvider>(
-      builder: (innerContext, themeProvider, _) => DefaultTextStyle(
-        style: themeProvider.textStyle,
-        child: child,
-      ),
-    );
-  }
 }

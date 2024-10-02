@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../data/extensions/brightness_extension.dart';
+import '../../../theme/colors.dart';
+
 class FontSelectListTile extends StatelessWidget {
   final String fontFamily;
   final bool selected;
@@ -23,14 +26,7 @@ class FontSelectListTile extends StatelessWidget {
       return null;
     }
 
-    // TODO: Download fonts and apply them
-    return IconButton.filled(
-      icon: const Icon(Icons.download),
-      onPressed: () {},
-      style: FilledButton.styleFrom(
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-      ),
-    );
+    return Icon(Icons.download);
   }
 
   Widget? _subtitle() {
@@ -51,6 +47,10 @@ class FontSelectListTile extends StatelessWidget {
       title: Text(fontFamily),
       subtitleTextStyle: DefaultTextStyle.of(context).style.copyWith(
             fontFamily: fontFamily,
+            color: Theme.of(context).brightness.map(
+                  dark: notQuiteWhite,
+                  light: notQuiteBlack,
+                ),
           ),
       onTap: onTap,
       subtitle: _subtitle(),

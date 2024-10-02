@@ -1,3 +1,4 @@
+import 'package:bible/providers/bible_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -20,7 +21,7 @@ class _TableOfContentsState extends State<TableOfContents> {
 
   @override
   Widget build(BuildContext context) {
-    final books = context.watch<BooksProvider>();
+    final books = context.watch<TranslationMetadataProvider>();
 
     return Scaffold(
       appBar: AppBar(
@@ -39,8 +40,19 @@ class _TableOfContentsState extends State<TableOfContents> {
                 }),
               ),
             ),
-            BookSelectView(
-              books: books.books!.where(_filter).toList(),
+            Consumer<TranslationMetadataProvider>(
+              builder: (BuildContext context, TranslationMetadataProvider value,
+                  Widget? child) {
+                final translation = value.translation;
+
+                if (translation == null) {
+                  return CircularProgressIndicator();
+                }
+
+                return BookSelectView(
+                  books: translation.books.where(_filter).toList(),
+                );
+              },
             ),
           ],
         ),

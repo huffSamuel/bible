@@ -74,7 +74,7 @@ class ReaderBottomSheetRootView extends StatelessWidget {
         Consumer<ReadingThemeProvider>(
           builder: (context, theme, child) => ListTile(
             title: const Text('Font'),
-            subtitle: Text(theme.fontFamily),
+            subtitle: Text(theme.textTheme.fontFamily),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => openFontTab(),
           ),
@@ -93,15 +93,6 @@ class ReaderBottomSheetRootView extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 8.0),
-          child: SwitchListTile(
-            value: false,
-            onChanged: (v) {},
-            title: Text('Continuous scrolling'),
-            subtitle: Text('Scroll vertically to read'),
           ),
         ),
         const Spacer(),

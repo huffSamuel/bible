@@ -1,8 +1,8 @@
-import 'package:bible/data/extensions/theme_mode_extension.dart';
-import 'package:bible/presentation/theme/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import '../../data/extensions/theme_mode_extension.dart';
+import '../theme/colors.dart';
 
 class ThemeProvider with ChangeNotifier {
   ThemeData get light => lightTheme;

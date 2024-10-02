@@ -21,7 +21,7 @@ class ReadingStateProvider with ChangeNotifier {
   }
 
   void setBook(String file) {
-    rootBundle.loadString('assets/eng/' + file).then((b) {
+    rootBundle.loadString('assets/kjv/' + file).then((b) {
       _book = parseLazy(b);
       setChapter(0);
     });
@@ -30,5 +30,21 @@ class ReadingStateProvider with ChangeNotifier {
   void setChapter(int index) {
     _chapterIndex = index;
     notifyListeners();
+  }
+
+  void previousChapter() {
+    if (_chapterIndex == 0) {
+      return;
+    } 
+    
+    setChapter(_chapterIndex - 1);
+  }
+
+  void nextChapter() {
+    if (_chapterIndex == chapters!.length - 1) {
+      return;
+    }
+
+    setChapter(_chapterIndex + 1);
   }
 }
