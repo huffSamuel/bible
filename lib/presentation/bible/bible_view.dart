@@ -6,7 +6,7 @@ import '../../providers/meta_book_provider.dart';
 import '../../providers/meta_translation_provider.dart';
 import '../../providers/reading_state_provider.dart';
 import '../../providers/reading_theme_provider.dart';
-import 'reader/bible_page.dart';
+import 'bible_page.dart';
 import 'routes.dart';
 import 'table_of_contents.dart';
 

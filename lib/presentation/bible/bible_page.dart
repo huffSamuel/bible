@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 
-import '../../../package/usfm/src/chapter.dart';
-import '../../../package/usfm/src/lazy/lazy_paragraph.dart';
-import '../../../package/usfm/src/span.dart';
-import '../../../package/usfm/src/verse.dart';
-import '../../../package/usfm_flutter/book_style.dart';
-import '../../../providers/reading_state_provider.dart';
-import '../../../providers/reading_theme_provider.dart';
-import '../../shared/separated_row.dart';
-import '../routes.dart';
-import 'options/reader_bottom_sheet.dart';
+import '../../package/usfm/src/chapter.dart';
+import '../../package/usfm/src/lazy/lazy_paragraph.dart';
+import '../../package/usfm/src/span.dart';
+import '../../package/usfm/src/verse.dart';
+import '../../package/usfm_flutter/book_style.dart';
+import '../../providers/reading_state_provider.dart';
+import '../../providers/reading_theme_provider.dart';
+import '../shared/separated_row.dart';
+import 'routes.dart';
+import 'reader/options/reader_bottom_sheet.dart';
 
 const _fadeInDuration = Duration(milliseconds: 275);
 

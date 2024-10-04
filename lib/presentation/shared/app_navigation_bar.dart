@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../bible/reader/bible_page.dart';
+import '../bible/bible_page.dart';
 import '../home_page.dart';
 import 'app_state_provider.dart';
 

@@ -1,13 +1,12 @@
-import 'dart:math';
-
 import 'package:bible/providers/meta_translation_provider.dart';
 
-import '../../providers/meta_book_provider.dart';
 import '../../providers/reading_state_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/bible/meta.dart';
+
+// TODO: Persist scroll state
 
 const _scrollDelay = Duration(milliseconds: 100);
 const _scrollDuration = Duration(milliseconds: 200);
