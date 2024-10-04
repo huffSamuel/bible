@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../data/extensions/brightness_extension.dart';
-import '../../shared/theme_provider.dart';
-import 'options/reader_theme.dart';
+import '../data/extensions/brightness_extension.dart';
+import '../presentation/shared/theme_provider.dart';
+import '../presentation/bible/reader/options/reader_theme.dart';
 
 const _scaleStep = 0.05;
 

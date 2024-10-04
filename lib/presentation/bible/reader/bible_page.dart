@@ -7,11 +7,11 @@ import '../../../package/usfm/src/lazy/lazy_paragraph.dart';
 import '../../../package/usfm/src/span.dart';
 import '../../../package/usfm/src/verse.dart';
 import '../../../package/usfm_flutter/book_style.dart';
+import '../../../providers/reading_state_provider.dart';
+import '../../../providers/reading_theme_provider.dart';
 import '../../shared/separated_row.dart';
 import '../routes.dart';
 import 'options/reader_bottom_sheet.dart';
-import 'reading_state_provider.dart';
-import 'reading_theme_provider.dart';
 
 const _fadeInDuration = Duration(milliseconds: 275);
 
@@ -24,29 +24,42 @@ class BiblePage extends StatefulWidget {
 
 class _BiblePageState extends State<BiblePage> {
   late final ScrollController _scrollController;
+  late final ReadingStateProvider _readingState;
+
   final _duration = const Duration(milliseconds: 275);
 
   bool _expanded = true;
+  String? _header;
 
   @override
   void initState() {
     _scrollController = ScrollController();
+    _readingState = context.read<ReadingStateProvider>();
+
+    _readingState.addListener(_onReadingStateChanged);
+
     super.initState();
   }
 
   @override
   void deactivate() {
     _scrollController.dispose();
+    _readingState.removeListener(_onReadingStateChanged);
 
     super.deactivate();
   }
 
-  void _showBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) => const ReaderBottomSheet(),
-    );
+  void _onReadingStateChanged() {
+    if (_header != _readingState.header) {
+      _scrollToTop();
+    }
   }
+
+  void _scrollToTop() => _scrollController.animateTo(
+        0,
+        duration: _duration,
+        curve: Curves.easeInOut,
+      );
 
   bool _onNotification(UserScrollNotification not) {
     if (not.direction == ScrollDirection.reverse && _expanded) {
@@ -63,14 +76,6 @@ class _BiblePageState extends State<BiblePage> {
   }
 
   double get _bottomContainerHeight => _expanded ? 112 : kToolbarHeight;
-
-  String _chapterIndex(int? index) {
-    if (index == null) {
-      return '';
-    }
-
-    return (index + 1).toString();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,72 +96,25 @@ class _BiblePageState extends State<BiblePage> {
                         _bottomContainerHeight,
                   ),
                   child: AnimatedReaderTheme(
-                    child: Consumer<ReadingStateProvider>(
-                      builder: (innerContext, state, _) => CustomScrollView(
-                        controller: _scrollController,
-                        slivers: [
-                          SliverAppBar(
-                            elevation: 0,
-                            scrolledUnderElevation: 0,
-                            forceMaterialTransparency: true,
-                            surfaceTintColor: Colors.transparent,
-                            actions: [
-                              IconButton.filledTonal(
-                                onPressed: () => _showBottomSheet(context),
-                                icon: const Icon(
-                                  Icons.text_fields_rounded,
-                                ),
-                              ),
-                            ],
-                            floating: true,
+                    child: CustomScrollView(
+                      controller: _scrollController,
+                      slivers: [
+                        _ReaderAppBar(
+                          showBottomSheet: () => showModalBottomSheet(
+                            context: context,
+                            builder: (context) => const ReaderBottomSheet(),
                           ),
-                          SliverAnimatedOpacity(
-                            opacity: state.chapters == null ? 0 : 1,
-                            curve: Curves.easeIn,
-                            duration: _fadeInDuration,
-                            sliver: ChapterView(
-                              key: UniqueKey(),
-                              book: state.header ?? '',
-                              chapter: state.chapters?[state.chapterIndex],
-                              chapterIndex: _chapterIndex(state.chapterIndex),
-                            ),
-                          )
-                        ],
-                      ),
+                        ),
+                        const _ReaderChapterView(),
+                      ],
                     ),
                   ),
                 ),
-                AnimatedContainer(
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(
-                        color: Theme.of(context).focusColor,
-                        width: 2,
-                      ),
-                    ),
-                  ),
+                _ReaderBottomBar(
+                  scrollController: _scrollController,
                   duration: _duration,
+                  expanded: _expanded,
                   height: _bottomContainerHeight,
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 4.0),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8.0,
-                        ),
-                        child: ReadingControlsView(
-                          scrollController: _scrollController,
-                          duration: _duration,
-                          expanded: _expanded,
-                        ),
-                      ),
-                      // AnimatedContainer(
-                      //   height: _expanded ? 58 : 0,
-                      //   duration: _duration,
-                      //   child: MyBottomNavigationBar(),
-                      // ),
-                    ],
-                  ),
                 ),
               ],
             ),
@@ -167,16 +125,125 @@ class _BiblePageState extends State<BiblePage> {
   }
 }
 
+class _ReaderBottomBar extends StatelessWidget {
+  final ScrollController scrollController;
+  final Duration duration;
+  final bool expanded;
+  final double height;
+
+  const _ReaderBottomBar({
+    required this.scrollController,
+    required this.duration,
+    required this.expanded,
+    required this.height,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: Theme.of(context).focusColor,
+            width: 2,
+          ),
+        ),
+      ),
+      duration: duration,
+      height: height,
+      child: Column(
+        children: [
+          const SizedBox(height: 4.0),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 8.0,
+            ),
+            child: ReadingControlsView(
+              duration: duration,
+              expanded: expanded,
+              onScrollToTop: () => {
+                scrollController.animateTo(
+                  0,
+                  duration: duration,
+                  curve: Curves.decelerate,
+                ),
+              },
+            ),
+          ),
+          // AnimatedContainer(
+          //   height: _expanded ? 58 : 0,
+          //   duration: _duration,
+          //   child: MyBottomNavigationBar(),
+          // ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReaderAppBar extends StatelessWidget {
+  final VoidCallback showBottomSheet;
+
+  const _ReaderAppBar({required this.showBottomSheet});
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverAppBar(
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      forceMaterialTransparency: true,
+      surfaceTintColor: Colors.transparent,
+      actions: [
+        IconButton.filledTonal(
+          onPressed: showBottomSheet,
+          icon: const Icon(
+            Icons.text_fields_rounded,
+          ),
+        ),
+      ],
+      floating: true,
+    );
+  }
+}
+
+class _ReaderChapterView extends StatelessWidget {
+  const _ReaderChapterView();
+
+  String _chapterIndex(int? index) {
+    if (index == null) {
+      return '';
+    }
+
+    return (index + 1).toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ReadingStateProvider>(
+      builder: (innerContext, state, _) => SliverAnimatedOpacity(
+        opacity: state.chapters == null ? 0 : 1,
+        curve: Curves.easeIn,
+        duration: _fadeInDuration,
+        sliver: ChapterView(
+          book: state.header ?? '',
+          chapter: state.chapters?[state.chapterIndex],
+          chapterIndex: _chapterIndex(state.chapterIndex),
+        ),
+      ),
+    );
+  }
+}
+
 class ReadingControlsView extends StatelessWidget {
   final bool expanded;
   final Duration duration;
-  final ScrollController scrollController;
+  final VoidCallback onScrollToTop;
 
   const ReadingControlsView({
     super.key,
     required this.expanded,
     required this.duration,
-    required this.scrollController,
+    required this.onScrollToTop,
   });
 
   String _location(ReadingStateProvider p) {
@@ -190,24 +257,16 @@ class ReadingControlsView extends StatelessWidget {
   VoidCallback? _next(ReadingStateProvider s) {
     return s.chapterIndex < ((s.chapters?.length ?? 0) - 1)
         ? () {
-            _animateToTop();
+            onScrollToTop();
             s.nextChapter();
           }
         : null;
   }
 
-  void _animateToTop() {
-    scrollController.animateTo(
-      0,
-      duration: duration,
-      curve: Curves.decelerate,
-    );
-  }
-
   VoidCallback? _previous(ReadingStateProvider s) {
     return s.chapterIndex > 0
         ? () {
-            _animateToTop();
+            onScrollToTop();
             s.previousChapter();
           }
         : null;
@@ -269,13 +328,6 @@ class ReadingControlsView extends StatelessWidget {
       ),
     );
   }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<ScrollController>(
-        'scrollController', scrollController));
-  }
 }
 
 class ChapterView extends StatelessWidget {
@@ -333,7 +385,7 @@ class AnimatedReaderTheme extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<ReadingThemeProvider>(
       builder: (innerContext, theme, child) => MediaQuery(
-        data: MediaQueryData(
+        data: MediaQuery.of(innerContext).copyWith(
           textScaler: TextScaler.linear(theme.scale),
         ),
         child: AnimatedDefaultTextStyle(

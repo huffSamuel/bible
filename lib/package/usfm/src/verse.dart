@@ -24,9 +24,20 @@ class Verse {
 }
 
 Verse parseVerse(String verse) {
-  final firstSpace = verse.indexOf(' ');
-  final number = verse.substring(0, firstSpace);
-  var scanner = StringScanner(verse.substring(firstSpace + 1));
+  final verseMatch = verseMatcher.firstMatch(verse);
+  String source;
+  String number;
+
+  if (verseMatch != null) {
+    final firstSpace = verse.indexOf(' ');
+    number = verse.substring(0, firstSpace);
+    source = verse.substring(firstSpace + 1);
+  } else {
+    number = '';
+    source = verse;
+  }
+
+  var scanner = StringScanner(source);
 
   final subVerseMatchers = [
     ...subVerseTextMatchers,

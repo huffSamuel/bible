@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:provider/single_child_widget.dart';
 
-import '../../../package/usfm/usfm.dart';
+import '../package/usfm/usfm.dart';
 
-SingleChildWidget get readingStateProvider =>
+final readingStateProvider =
     ChangeNotifierProvider(create: (_) => ReadingStateProvider());
 
 class ReadingStateProvider with ChangeNotifier {
@@ -35,8 +34,8 @@ class ReadingStateProvider with ChangeNotifier {
   void previousChapter() {
     if (_chapterIndex == 0) {
       return;
-    } 
-    
+    }
+
     setChapter(_chapterIndex - 1);
   }
 

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../../data/extensions/theme_mode_extension.dart';
 import '../theme/colors.dart';
+
+final themeProvider = ChangeNotifierProvider(create: (_) => ThemeProvider());
 
 class ThemeProvider with ChangeNotifier {
   ThemeData get light => lightTheme;

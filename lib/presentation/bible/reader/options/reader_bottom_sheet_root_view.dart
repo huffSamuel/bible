@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../data/extensions/navigator_extension.dart';
 import '../../../settings/settings_page.dart';
-import '../reading_theme_provider.dart';
+import '../../../../providers/reading_theme_provider.dart';
 import 'reader_theme.dart';
 import 'reader_theme_preview.dart';
 

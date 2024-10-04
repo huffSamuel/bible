@@ -17,13 +17,13 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
-      child: Builder(builder: (context) {
+    return MultiProvider(
+      providers: [themeProvider],
+      child: Consumer<ThemeProvider>(builder: (context, state, _) {
         return MaterialApp(
           title: 'Flutter Demo',
           debugShowCheckedModeBanner: false,
-          themeMode: context.watch<ThemeProvider>().themeMode,
+          themeMode: state.themeMode,
           theme: lightTheme,
           darkTheme: darkTheme,
           home: BibleView(),

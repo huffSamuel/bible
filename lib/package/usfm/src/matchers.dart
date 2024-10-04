@@ -23,8 +23,10 @@ final paragraphMatchers = [
   RegExp(r'^\\(p)(?: (.*))?$'),
 ];
 
+final verseMatcher = RegExp(r'^\\(v) (\d+ .*)$');
+
 final subChapterMatchers = [
-  RegExp(r'^\\(v) (\d+ .*)$'),
+  verseMatcher,
   RegExp(r'^\\(q)(\d)?( .*)?$'),
   RegExp(r'^\\(b)$'),
   RegExp(r'^\\(d) (.*)$'),
