@@ -433,17 +433,17 @@ class _Paragraph extends StatelessWidget {
       final verse = parseVerse(paragraph.lines[i]);
 
       if (paragraph.marker == 'p') {
-        children.add(
-          TextSpan(
-            text: '${verse.number} ',
-            style: TextStyle(
-              color: Colors.grey[600],
-              fontFeatures: const [
-                FontFeature.superscripts(),
-              ],
-            ),
+        final span = TextSpan(
+          text: '${verse.number} ',
+          style: TextStyle(
+            color: Colors.grey[600],
+            fontFeatures: [
+              FontFeature.superscripts(),
+            ],
           ),
         );
+
+        children.add(span);
       } else {
         children.add(
           TextSpan(
