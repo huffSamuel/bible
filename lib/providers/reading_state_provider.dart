@@ -20,7 +20,7 @@ class ReadingStateProvider with ChangeNotifier {
   }
 
   void setBook(String file) {
-    rootBundle.loadString('assets/kjv/' + file).then((b) {
+    rootBundle.loadString('assets/kjv/$file').then((b) {
       _book = parseLazy(b);
       setChapter(0);
     });

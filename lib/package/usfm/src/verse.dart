@@ -42,6 +42,7 @@ Verse parseVerse(String verse) {
   final subVerseMatchers = [
     ...subVerseTextMatchers,
     footnoteMatcher,
+    ...specialTextMatchers,
     unmarkedTextMatcher,
   ];
 
@@ -86,6 +87,8 @@ Verse parseVerse(String verse) {
 
           footnote = createFootnote(scanner.lastMatch![4]!);
           break;
+        case 'tl':
+          spans.add(createSpan(scanner.lastMatch![1]!, scanner.lastMatch![2]!));
         default:
           throw UnhandledMarkerError(marker: scanner.lastMatch![1]!);
       }

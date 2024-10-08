@@ -10,7 +10,7 @@ const nativeFonts = [
 
 
 class FontService {
-  List<String> _fontFamilies = [
+  final List<String> _fontFamilies = [
     ...nativeFonts,
   ];
 

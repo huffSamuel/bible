@@ -1,9 +1,11 @@
 /// Metadata about a translation
 class MetaTranslation {
   /// The name of this translation.
+  /// Example: King James Version
   final String translation;
 
   /// The abbreviation of this translation.
+  /// Example: KJV
   final String abbreviation;
 
   /// A list of books in this translation.

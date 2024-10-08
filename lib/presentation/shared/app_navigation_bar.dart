@@ -10,10 +10,10 @@ class AppNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final _routes = [
+    final routes = [
       BiblePage(),
       HomePage(),
-      Container(
+      Center(
         child: AppNavigationBar(),
       )
     ];
@@ -26,7 +26,7 @@ class AppNavigationBar extends StatelessWidget {
           context.read<AppStateProvider>().selectTab(i);
 
           Navigator.of(context)
-              .push(MaterialPageRoute(builder: (context) => _routes[i]));
+              .push(MaterialPageRoute(builder: (context) => routes[i]));
         },
         items: const [
           BottomNavigationBarItem(

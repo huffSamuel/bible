@@ -44,7 +44,7 @@ class BookStyleData with Diagnosticable {
     fontSize: 12.0,
     fontStyle: FontStyle.italic,
     textAlign: TextAlign.center,
-    edgeInsets: const EdgeInsets.symmetric(horizontal: 4.0),
+    edgeInsets: EdgeInsets.symmetric(horizontal: 4.0),
   );
 
   MarkerStyle? forMarker(String str) {

@@ -10,3 +10,4 @@
     - Favorite
     - Share
     - Make notes
+[ ] Refactor parsing paragraph components (like \d)

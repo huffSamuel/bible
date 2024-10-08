@@ -1,4 +1,4 @@
-library usfm;
+library;
 
 export 'src/eager/eager.dart';
 export 'src/error/errors.dart';

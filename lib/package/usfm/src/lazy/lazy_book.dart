@@ -78,7 +78,10 @@ LazyBook parseLazy(String contents) {
             currentChapter!.paragraphs.add(currentParagraph);
           }
 
-          currentParagraph = LazyParagraph(marker: 'd')..lines.add(match[2]!);
+          currentChapter!.paragraphs.add(
+            LazyParagraph(marker: 'd')..lines.add(match[2]!),
+          );
+          currentParagraph = null;
           break;
         case 'mt':
           // TODO: Set main title. groups[2] has the level
@@ -95,13 +98,12 @@ LazyBook parseLazy(String contents) {
           break;
 
         case 's':
-          currentChapter!.sectionHeading = Span(
-            match[1]!,
-            '',
-            children: parseSpans(match[3]!),
-          );
-          // groups[2] has the level
-          // TODO: Section heading
+          if (currentParagraph != null) {
+            currentChapter!.paragraphs.add(currentParagraph);
+            currentParagraph = null;
+          }
+          
+          currentChapter!.paragraphs.add(LazyParagraph(marker: 's')..lines.add(match[3]!));
           break;
         default:
           throw UnhandledMarkerError(marker: match[1]!);

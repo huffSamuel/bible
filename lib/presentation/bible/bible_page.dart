@@ -407,7 +407,6 @@ class _Paragraph extends StatelessWidget {
   final LazyParagraph paragraph;
 
   const _Paragraph({
-    super.key,
     required this.paragraph,
   });
 
@@ -488,7 +487,7 @@ class _Paragraph extends StatelessWidget {
 class _BookHeading extends StatelessWidget {
   final String label;
 
-  const _BookHeading({super.key, required this.label});
+  const _BookHeading({required this.label});
 
   @override
   Widget build(BuildContext context) => Text(
@@ -504,7 +503,7 @@ class _BookHeading extends StatelessWidget {
 class _ChapterHeading extends StatelessWidget {
   final String label;
 
-  const _ChapterHeading({super.key, required this.label});
+  const _ChapterHeading({required this.label});
 
   @override
   Widget build(BuildContext context) => Text(
