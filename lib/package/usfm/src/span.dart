@@ -39,9 +39,9 @@ List<Span> parseSpans(String text) {
   var scanner = StringScanner(text);
 
   final matchers = [
-    ...subVerseTextMatchers,
-    ...specialTextMatchers,
-    unmarkedTextMatcher,
+    ...subVersePatterns,
+    ...specialTextPatterns,
+    unmarkedTextPattern,
   ];
 
   List<Span> spans = [];

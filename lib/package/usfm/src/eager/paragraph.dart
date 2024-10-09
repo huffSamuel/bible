@@ -2,7 +2,7 @@ import '../verse.dart';
 
 class Paragraph {
   final String? style;
-  final List<Verse> verses = [];
+  final List<Line> verses = [];
 
   Paragraph({this.style});
 

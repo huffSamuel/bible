@@ -419,6 +419,7 @@ class _Paragraph extends StatelessWidget {
         color: t?.color,
         decoration: t?.decoration,
         fontStyle: t?.fontStyle,
+        fontWeight: t?.fontWeight,
       ),
       children: s.children?.map((x) => _createSpan(x)).toList(),
     );
@@ -429,24 +430,18 @@ class _Paragraph extends StatelessWidget {
     List<InlineSpan> children = [];
 
     for (int i = 0; i < paragraph.lines.length; ++i) {
-      final verse = parseVerse(paragraph.lines[i]);
+      final line = parseLine(paragraph.lines[i]);
 
-      if (paragraph.marker == 'p') {
-        final span = TextSpan(
-          text: '${verse.number} ',
-          style: TextStyle(
-            color: Colors.grey[600],
-            fontFeatures: [
-              FontFeature.superscripts(),
-            ],
-          ),
-        );
-
-        children.add(span);
-      } else {
+      if (line.verseNumber != null) {
         children.add(
           TextSpan(
-            text: '${verse.number} ',
+            text: '${line.verseNumber} ',
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontFeatures: [
+                FontFeature.superscripts(),
+              ],
+            ),
           ),
         );
       }
@@ -454,19 +449,19 @@ class _Paragraph extends StatelessWidget {
       children.add(
         TextSpan(
           children: [
-            ...verse.spans.map((v) => _createSpan(v)),
+            ...line.spans.map((v) => _createSpan(v)),
             const TextSpan(text: ' '),
           ],
         ),
       );
     }
 
-    final theme = usfmTheme.forMarker(paragraph.marker);
+    final t = usfmTheme.forMarker(paragraph.marker);
 
     var insets = const EdgeInsets.all(8);
 
-    if (theme?.edgeInsets != null) {
-      insets = insets + theme!.edgeInsets!;
+    if (t?.edgeInsets != null) {
+      insets = insets + t!.edgeInsets!;
     }
 
     return Padding(
@@ -475,10 +470,13 @@ class _Paragraph extends StatelessWidget {
         TextSpan(
           children: children,
           style: TextStyle(
-            fontStyle: theme?.fontStyle,
+            color: t?.color,
+            decoration: t?.decoration,
+            fontStyle: t?.fontStyle,
+            fontWeight: t?.fontWeight,
           ),
         ),
-        textAlign: theme?.textAlign,
+        textAlign: t?.textAlign,
       ),
     );
   }

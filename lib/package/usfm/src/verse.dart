@@ -2,19 +2,18 @@ import 'package:string_scanner/string_scanner.dart';
 
 import 'error/unhandled_marker_error.dart';
 import 'error/unmatched_text_error.dart';
-import 'footnote.dart';
 import 'matchers.dart';
 import 'span.dart';
 
-class Verse {
-  final String number;
+class Line {
+  final String? verseNumber;
   final List<Span> spans;
   final Span? footnote;
 
-  Verse(
-    this.number, {
+  Line({
     required this.spans,
     this.footnote,
+    this.verseNumber,
   });
 
   @override
@@ -23,31 +22,17 @@ class Verse {
   }
 }
 
-Verse parseVerse(String verse) {
-  final verseMatch = verseMatcher.firstMatch(verse);
-  String source;
-  String number;
-
-  if (verseMatch != null) {
-    final firstSpace = verse.indexOf(' ');
-    number = verse.substring(0, firstSpace);
-    source = verse.substring(firstSpace + 1);
-  } else {
-    number = '';
-    source = verse;
-  }
-
+List<Span> _parse(String source) {
   var scanner = StringScanner(source);
 
   final subVerseMatchers = [
-    ...subVerseTextMatchers,
-    footnoteMatcher,
-    ...specialTextMatchers,
-    unmarkedTextMatcher,
+    ...subVersePatterns,
+    footnotePattern,
+    ...specialTextPatterns,
+    unmarkedTextPattern,
   ];
 
   List<Span> spans = [];
-  Span? footnote;
 
   while (!scanner.isDone) {
     bool isMatch = false;
@@ -85,7 +70,7 @@ Verse parseVerse(String verse) {
           // final caller = scanner.lastMatch![2]!;
           // final ref = scanner.lastMatch![3]!;
 
-          footnote = createFootnote(scanner.lastMatch![4]!);
+          // footnote = createFootnote(scanner.lastMatch![4]!);
           break;
         case 'tl':
           spans.add(createSpan(scanner.lastMatch![1]!, scanner.lastMatch![2]!));
@@ -99,9 +84,25 @@ Verse parseVerse(String verse) {
     }
   }
 
-  return Verse(
-    number,
+  return spans;
+}
+
+Line parseLine(String verse) {
+  final verseMatch = versePattern.firstMatch(verse);
+
+  final spans = verseMatch == null ? _parse(verse) : _parse(verseMatch[3]!);
+
+  // final spans = verseMatch == null
+  //     ? _parse(verse)
+  //     : [
+  //         // TODO: Apply verse number style to this
+  //         Span('', verseMatch[2]! + ' '),
+  //         ..._parse(verseMatch[3]!),
+  //       ];
+
+  return Line(
     spans: spans,
-    footnote: footnote,
+    footnote: Span('', ''),
+    verseNumber: verseMatch?[2],
   );
 }

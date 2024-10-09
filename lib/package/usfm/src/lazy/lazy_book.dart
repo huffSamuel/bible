@@ -22,16 +22,25 @@ LazyBook parseLazy(String contents) {
   Chapter<LazyParagraph>? currentChapter;
   LazyParagraph? currentParagraph;
 
+  void nextParagraph(String marker) {
+    if (currentParagraph != null) {
+      currentChapter!.paragraphs.add(currentParagraph!);
+    }
+
+    currentParagraph = LazyParagraph(marker: marker);
+  }
+
   final matchers = [
     ...paragraphMatchers,
     ...subChapterMatchers,
+    verseMatcher,
   ];
 
   for (int i = 0; i < lines.length; ++i) {
     bool isMatched = false;
 
     for (int j = 0; j < matchers.length && !isMatched; ++j) {
-      final match = matchers[j].firstMatch(lines[i].trim());
+      final match = matchers[j].match(lines[i].trim());
 
       if (match == null) {
         continue;
@@ -39,49 +48,17 @@ LazyBook parseLazy(String contents) {
 
       isMatched = true;
 
-      switch (match[1]) {
-        case 'v':
-          currentParagraph!.lines.add(match[2]!);
-          break;
-        case 'p':
-          if (currentParagraph != null) {
-            currentChapter!.paragraphs.add(currentParagraph);
-          }
-
-          currentParagraph = LazyParagraph(marker: 'p');
-          break;
-        case 'q':
-          if (currentParagraph != null) {
-            currentChapter!.paragraphs.add(currentParagraph);
-          }
-
-          currentParagraph = LazyParagraph(
-            marker: 'q',
-          );
-          break;
+      switch (match.marker) {
         case 'c':
           if (currentChapter != null) {
             if (currentParagraph != null) {
-              currentChapter.paragraphs.add(currentParagraph);
+              currentChapter.paragraphs.add(currentParagraph!);
               currentParagraph = null;
             }
             book.chapters.add(currentChapter);
           }
 
           currentChapter = Chapter.lazy()..number = match[2]!;
-          break;
-        case 'b':
-          // TODO: Add a blank line to the chapte via style.
-          break;
-        case 'd':
-          if (currentParagraph != null) {
-            currentChapter!.paragraphs.add(currentParagraph);
-          }
-
-          currentChapter!.paragraphs.add(
-            LazyParagraph(marker: 'd')..lines.add(match[2]!),
-          );
-          currentParagraph = null;
           break;
         case 'mt':
           // TODO: Set main title. groups[2] has the level
@@ -96,23 +73,28 @@ LazyBook parseLazy(String contents) {
           // match[3] is the level
           // TODO: Set the table of contents properties
           break;
-
-        case 's':
-          if (currentParagraph != null) {
-            currentChapter!.paragraphs.add(currentParagraph);
-            currentParagraph = null;
-          }
-          
-          currentChapter!.paragraphs.add(LazyParagraph(marker: 's')..lines.add(match[3]!));
+        case 'd':
+          nextParagraph(match.marker);
+          currentParagraph!.lines.add(match[2]!);
           break;
+        case 's':
+          nextParagraph(match.marker);
+          currentParagraph!.lines.add(match[3]!);
+        break;
         default:
-          throw UnhandledMarkerError(marker: match[1]!);
+          // TODO: Determine if the else is always 'v',
+          // if so, bring to top for optimization
+          if (match.type == MatchType.paragraph) {
+            nextParagraph(match.marker);
+          } else {
+            currentParagraph!.lines.add(lines[i].trim());
+          }
       }
     }
   }
 
   if (currentParagraph != null) {
-    currentChapter!.paragraphs.add(currentParagraph);
+    currentChapter!.paragraphs.add(currentParagraph!);
   }
 
   if (currentChapter != null) {

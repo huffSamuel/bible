@@ -21,8 +21,8 @@ List<Span> parseFootnote(String text) {
 
   final matchers = [
     ...footnoteMarkers,
-    ...subVerseTextMatchers,
-    unmarkedTextMatcher
+    ...subVersePatterns,
+    unmarkedTextPattern
   ];
 
   List<Span> spans = [];

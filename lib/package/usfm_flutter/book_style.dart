@@ -47,6 +47,12 @@ class BookStyleData with Diagnosticable {
     edgeInsets: EdgeInsets.symmetric(horizontal: 4.0),
   );
 
+  final MarkerStyle s1 = const MarkerStyle(
+    fontSize: 12.0,
+    fontStyle: FontStyle.normal,
+    fontWeight: FontWeight.bold,
+  );
+
   MarkerStyle? forMarker(String str) {
     switch (str) {
       case 'wj':
@@ -61,6 +67,8 @@ class BookStyleData with Diagnosticable {
         return p;
       case 'd':
         return d;
+      case 's1':
+        return s1;
     }
 
     return null;
@@ -82,6 +90,7 @@ class MarkerStyle {
   final Color? color;
   final TextDecoration? decoration;
   final FontStyle? fontStyle;
+  final FontWeight? fontWeight;
 
   // Paragraph
   final double? firstLineIndent;
@@ -96,6 +105,7 @@ class MarkerStyle {
     this.firstLineIndent,
     this.textAlign,
     this.edgeInsets,
+    this.fontWeight,
   });
 }
 
