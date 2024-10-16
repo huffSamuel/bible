@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
@@ -9,9 +10,10 @@ import '../../package/usfm/src/verse.dart';
 import '../../package/usfm_flutter/book_style.dart';
 import '../../providers/reading_state_provider.dart';
 import '../../providers/reading_theme_provider.dart';
+import '../../providers/selection_provider.dart';
 import '../shared/separated_row.dart';
-import 'routes.dart';
 import 'reader/options/reader_bottom_sheet.dart';
+import 'routes.dart';
 
 const _fadeInDuration = Duration(milliseconds: 275);
 
@@ -193,6 +195,7 @@ class _ReaderAppBar extends StatelessWidget {
       scrolledUnderElevation: 0,
       forceMaterialTransparency: true,
       surfaceTintColor: Colors.transparent,
+      automaticallyImplyLeading: false,
       actions: [
         IconButton.filledTonal(
           onPressed: showBottomSheet,
@@ -345,30 +348,36 @@ class ChapterView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedReaderTheme(
-      child: SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 12.0),
-        sliver: SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              if (chapter == null) {
-                return Container();
-              }
+      child: Provider(
+        create: (context) => SelectionProvider(
+          context,
+          context.read<ReadingStateProvider>(),
+        ),
+        child: SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 12.0),
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                if (chapter == null) {
+                  return Container();
+                }
 
-              return switch (index) {
-                0 => Center(
-                    child: _BookHeading(
-                      label: book ?? '',
+                return switch (index) {
+                  0 => Center(
+                      child: _BookHeading(
+                        label: book ?? '',
+                      ),
                     ),
-                  ),
-                1 => Center(
-                    child: _ChapterHeading(
-                      label: chapterIndex ?? '',
+                  1 => Center(
+                      child: _ChapterHeading(
+                        label: chapterIndex ?? '',
+                      ),
                     ),
-                  ),
-                _ => _Paragraph(paragraph: chapter!.paragraphs[index - 2]),
-              };
-            },
-            childCount: chapter == null ? 1 : chapter!.paragraphs.length + 2,
+                  _ => _Paragraph(paragraph: chapter!.paragraphs[index - 2]),
+                };
+              },
+              childCount: chapter == null ? 1 : chapter!.paragraphs.length + 2,
+            ),
           ),
         ),
       ),
@@ -401,16 +410,91 @@ class AnimatedReaderTheme extends StatelessWidget {
   }
 }
 
-class _Paragraph extends StatelessWidget {
-  final usfmTheme = const BookStyleData();
-
+class _Paragraph extends StatefulWidget {
   final LazyParagraph paragraph;
 
   const _Paragraph({
     required this.paragraph,
   });
 
-  InlineSpan _createSpan(Span s) {
+  @override
+  State<_Paragraph> createState() => _ParagraphState();
+}
+
+class _ParagraphState extends State<_Paragraph> {
+  final usfmTheme = const BookStyleData();
+  final _recognizers = <GestureRecognizer>[];
+
+  @override
+  dispose() {
+    for (var i = 0; i < _recognizers.length; ++i) {
+      _recognizers[i].dispose();
+    }
+
+    super.dispose();
+  }
+
+  SelectionProvider get _selectionProvider => context.read<SelectionProvider>();
+
+  void _select(String verseNumber) {
+    _selectionProvider.select(verseNumber);
+    setState(() {});
+  }
+
+  void _toggle(String verseNumber) {
+    // TODO: This is triggering on scroll events. The recognizer needs to ignore if the pointer moves
+    // more than a certain amount
+    if (_selectionProvider.toggle(verseNumber)) {
+      setState(() {});
+    }
+  }
+
+  InlineSpan _createVerseSpan(Line line) {
+    final recognizer = LongPressGestureRecognizer()
+      ..onLongPress = (() => _select(line.verseNumber!))
+      ..onLongPressCancel = (() => _toggle(line.verseNumber!));
+
+    _recognizers.add(recognizer);
+
+    TextStyle style = TextStyle();
+
+    if (_selectionProvider.isSelected(line.verseNumber!)) {
+      style = style.copyWith(
+        decoration: TextDecoration.underline,
+        decorationStyle: TextDecorationStyle.dotted,
+        decorationThickness: 1.5,
+      );
+    }
+
+    final childSpans = [
+      ...line.spans.map((v) => _createSpan(
+            v,
+            recognizer: recognizer,
+          )),
+      const TextSpan(text: ' '),
+    ];
+
+    final span = TextSpan(
+      style: style,
+      children: [
+        TextSpan(
+          text: '${line.verseNumber} ',
+          style: TextStyle(
+            color: Colors.grey[600],
+            fontFeatures: [
+              FontFeature.superscripts(),
+            ],
+          ),
+        ),
+        ...childSpans,
+      ],
+      recognizer: recognizer,
+    );
+
+    return span;
+  }
+
+  InlineSpan _createSpan(Span s, {GestureRecognizer? recognizer}) {
     final t = usfmTheme.forMarker(s.marker);
 
     return TextSpan(
@@ -421,42 +505,38 @@ class _Paragraph extends StatelessWidget {
         fontStyle: t?.fontStyle,
         fontWeight: t?.fontWeight,
       ),
-      children: s.children?.map((x) => _createSpan(x)).toList(),
+      children: s.children
+          ?.map((x) => _createSpan(
+                x,
+                recognizer: recognizer,
+              ))
+          .toList(),
+      recognizer: recognizer,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    List<InlineSpan> children = [];
+    List<InlineSpan> chunks = [];
 
-    for (int i = 0; i < paragraph.lines.length; ++i) {
-      final line = parseLine(paragraph.lines[i]);
+    for (int i = 0; i < widget.paragraph.lines.length; ++i) {
+      final line = parseLine(widget.paragraph.lines[i]);
 
       if (line.verseNumber != null) {
-        children.add(
+        chunks.add(_createVerseSpan(line));
+      } else {
+        chunks.add(
           TextSpan(
-            text: '${line.verseNumber} ',
-            style: TextStyle(
-              color: Colors.grey[600],
-              fontFeatures: [
-                FontFeature.superscripts(),
-              ],
-            ),
+            children: [
+              ...line.spans.map((v) => _createSpan(v)),
+              const TextSpan(text: ' '),
+            ],
           ),
         );
       }
-
-      children.add(
-        TextSpan(
-          children: [
-            ...line.spans.map((v) => _createSpan(v)),
-            const TextSpan(text: ' '),
-          ],
-        ),
-      );
     }
 
-    final t = usfmTheme.forMarker(paragraph.marker);
+    final t = usfmTheme.forMarker(widget.paragraph.marker);
 
     var insets = const EdgeInsets.all(8);
 
@@ -464,11 +544,11 @@ class _Paragraph extends StatelessWidget {
       insets = insets + t!.edgeInsets!;
     }
 
-    return Padding(
+    var w = Padding(
       padding: insets,
       child: Text.rich(
         TextSpan(
-          children: children,
+          children: chunks,
           style: TextStyle(
             color: t?.color,
             decoration: t?.decoration,
@@ -476,9 +556,11 @@ class _Paragraph extends StatelessWidget {
             fontWeight: t?.fontWeight,
           ),
         ),
-        textAlign: t?.textAlign,
+        // textAlign: t?.textAlign,
       ),
     );
+
+    return w;
   }
 }
 
