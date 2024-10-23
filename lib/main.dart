@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'presentation/bible/bible_view.dart';
-import 'presentation/shared/theme_provider.dart';
-import 'presentation/theme/colors.dart';
+import 'src/features/bible/bible_view.dart';
+import 'src/features/common/shared/theme_provider.dart';
+import 'src/features/theme/colors.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
