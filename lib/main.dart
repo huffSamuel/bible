@@ -1,4 +1,8 @@
-import 'package:bible/src/features/wip/home_page.dart';
+import 'package:bible/src/features/bible/bible_view.dart';
+import 'package:bible/src/features/settings/presentation/settings_view.dart';
+import 'package:bible/src/features/wip/home_view.dart';
+import 'package:bible/src/features/wip/my_church.dart';
+import 'package:bible/src/routes/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -26,7 +30,15 @@ class MyApp extends StatelessWidget {
           themeMode: state.themeMode,
           theme: lightTheme,
           darkTheme: darkTheme,
-          home: HomePage(),
+          routes: {
+            Routes.bible: (c) => BibleView(),
+            Routes.church: (c) => MyChurchView(),
+            Routes.home: (c) => HomeView(),
+            Routes.settings: (c) => SettingsView(),
+          },
+          initialRoute: Routes.home,
+          // onGenerateRoute: onGenerateRoute,
+          // initialRoute: Routes.home,
         );
       }),
     );

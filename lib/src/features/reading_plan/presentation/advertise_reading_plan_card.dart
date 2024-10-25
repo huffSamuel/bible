@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+
+class AdvertiseReadingPlanCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Reading Plan',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 12),
+            Text('You don\'t have a reading plan yet. Look at our plan catalog and find one today!'),
+            Align(
+              alignment: Alignment.bottomRight,
+              child: TextButton.icon(
+                iconAlignment: IconAlignment.end,
+                onPressed: () {},
+                label: Text(
+                  'Explore Plans',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontSize: 16,
+                  ),
+                ),
+                icon: Icon(
+                  Icons.chevron_right,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
