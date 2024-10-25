@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../extensions/brightness_extension.dart';
 import '../../../theme/colors.dart';
-import '../../../common/reading_theme_provider.dart';
+import '../../../../common/common/reading_theme_provider.dart';
 
 class ReaderThemePreview extends StatelessWidget {
   final ColorScheme colorScheme;

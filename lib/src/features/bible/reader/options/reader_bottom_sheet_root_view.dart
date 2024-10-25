@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../extensions/navigator_extension.dart';
-import '../../../common/reading_theme_provider.dart';
+import '../../../../common/common/reading_theme_provider.dart';
 import 'reader_theme.dart';
 import 'reader_theme_preview.dart';
 

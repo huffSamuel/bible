@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../common/shared/bottom_sheet_content.dart';
+import '../../../../common/common/shared/bottom_sheet_content.dart';
 import 'font_select_view.dart';
 import 'reader_bottom_sheet_root_view.dart';
 

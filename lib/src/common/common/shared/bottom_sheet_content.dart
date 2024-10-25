@@ -8,14 +8,6 @@ class BottomSheetContent extends StatelessWidget {
   const BottomSheetContent({super.key, required this.child});
 
   BoxDecoration get _decoration =>  BoxDecoration(
-    color: Colors.white,
-        border: Border(
-          top: BorderSide(
-            color: Colors.grey,
-          ),
-          left: BorderSide(color: Colors.grey),
-          right: BorderSide(color: Colors.grey),
-        ),
         // boxShadow: [
         //   BoxShadow(
         //     offset: Offset(2, -2),

@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../extensions/brightness_extension.dart';
 import 'shared/theme_provider.dart';
-import '../bible/reader/options/reader_theme.dart';
+import '../../features/bible/reader/options/reader_theme.dart';
 
 const _scaleStep = 0.05;
 

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../common/bible_repository_provider.dart';
-import '../common/meta_book_provider.dart';
-import '../common/meta_translation_provider.dart';
-import '../common/reading_state_provider.dart';
-import '../common/reading_theme_provider.dart';
-import 'bible_page.dart';
+import '../../common/common/bible_repository_provider.dart';
+import '../../common/common/meta_book_provider.dart';
+import '../../common/common/meta_translation_provider.dart';
+import '../../common/common/reading_state_provider.dart';
+import '../../common/common/reading_theme_provider.dart';
+import 'reader/bible_page.dart';
 import 'routes.dart';
-import 'table_of_contents.dart';
+import 'reader_select/presentation/table_of_contents.dart';
 
 class BibleView extends StatelessWidget {
   const BibleView({super.key});

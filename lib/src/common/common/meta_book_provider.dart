@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../bible/domain/meta_translation.dart';
+import '../../features/bible/translations/domain/meta_translation.dart';
 import 'meta_translation_provider.dart';
 
 final metaBookProvider =

@@ -1,0 +1,11 @@
+import '../domain/verse_of_the_day.dart';
+
+class VerseOfTheDayRepository {
+  VerseOfTheDay get() {
+    return VerseOfTheDay(
+      reference: 'Hebrews 13:6',
+      text:
+          'So that we may boldly say, The Lord is my helper, and I will not fear what man shall do unto me.',
+    );
+  }
+}

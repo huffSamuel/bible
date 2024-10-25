@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../extensions/theme_mode_extension.dart';
-import '../../theme/colors.dart';
+import '../../../features/theme/colors.dart';
 
 final themeProvider = ChangeNotifierProvider(create: (_) => ThemeProvider());
 

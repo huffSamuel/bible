@@ -1,8 +1,8 @@
 import 'dart:collection';
 
-import 'package:bible/src/features/common/shared/bottom_sheet_content.dart';
-import 'package:bible/src/features/common/shared/separated_row.dart';
-import 'package:bible/src/features/common/reading_state_provider.dart';
+import 'package:bible/src/common/common/shared/bottom_sheet_content.dart';
+import 'package:bible/src/common/common/shared/separated_row.dart';
+import 'package:bible/src/common/common/reading_state_provider.dart';
 import 'package:flutter/material.dart';
 
 class SelectionProvider {
@@ -30,10 +30,6 @@ class SelectionProvider {
   }
 
   bool toggle(String verse) {
-    if (_selected.isEmpty) {
-      return false;
-    }
-
     if (_selected.contains(verse)) {
       _selected.remove(verse);
     } else {

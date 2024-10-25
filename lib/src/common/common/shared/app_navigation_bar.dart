@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../bible/bible_page.dart';
+import '../../../features/bible/reader/bible_page.dart';
 import '../home_page.dart';
 import 'app_state_provider.dart';
 
@@ -12,7 +12,6 @@ class AppNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final routes = [
       BiblePage(),
-      HomePage(),
       Center(
         child: AppNavigationBar(),
       )

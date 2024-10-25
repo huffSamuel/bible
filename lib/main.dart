@@ -1,8 +1,8 @@
+import 'package:bible/src/features/wip/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'src/features/bible/bible_view.dart';
-import 'src/features/common/shared/theme_provider.dart';
+import 'src/common/common/shared/theme_provider.dart';
 import 'src/features/theme/colors.dart';
 
 void main() {
@@ -26,7 +26,7 @@ class MyApp extends StatelessWidget {
           themeMode: state.themeMode,
           theme: lightTheme,
           darkTheme: darkTheme,
-          home: BibleView(),
+          home: HomePage(),
         );
       }),
     );

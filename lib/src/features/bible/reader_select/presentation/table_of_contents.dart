@@ -1,10 +1,10 @@
-import 'package:bible/src/features/common/meta_translation_provider.dart';
+import 'package:bible/src/common/common/meta_translation_provider.dart';
 
-import '../common/reading_state_provider.dart';
+import '../../../../common/common/reading_state_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'domain/meta_translation.dart';
+import '../../translations/domain/meta_translation.dart';
 
 // TODO: Persist scroll state
 

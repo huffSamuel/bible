@@ -1,19 +1,20 @@
+import 'package:bible/src/common/common/reading_state_provider.dart';
+import 'package:bible/src/common/common/reading_theme_provider.dart';
+import 'package:bible/src/common/common/selection_provider.dart';
+import 'package:bible/src/common/common/shared/separated_row.dart';
+import 'package:bible/src/features/bible/reader/options/reader_bottom_sheet.dart';
+import 'package:bible/src/features/bible/routes.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../../packages/usfm/src/chapter.dart';
-import '../../../packages/usfm/src/lazy/lazy_paragraph.dart';
-import '../../../packages/usfm/src/span.dart';
-import '../../../packages/usfm/src/verse.dart';
-import '../../../packages/usfm_flutter/book_style.dart';
-import '../common/reading_state_provider.dart';
-import '../common/reading_theme_provider.dart';
-import '../common/selection_provider.dart';
-import '../common/shared/separated_row.dart';
-import 'reader/options/reader_bottom_sheet.dart';
-import 'routes.dart';
+import '../../../../packages/usfm/src/chapter.dart';
+import '../../../../packages/usfm/src/lazy/lazy_paragraph.dart';
+import '../../../../packages/usfm/src/span.dart';
+import '../../../../packages/usfm/src/verse.dart';
+import '../../../../packages/usfm_flutter/book_style.dart';
 
 const _fadeInDuration = Duration(milliseconds: 275);
 
@@ -101,7 +102,12 @@ class _BiblePageState extends State<BiblePage> {
                           builder: (context) => const ReaderBottomSheet(),
                         ),
                       ),
+                      // TODO: It's possible to put the paragraphs (and headings) here instead
+                      // of in the ReaderChapterView. This would facilitate a "scrollToIndex" method
+                      // that could scroll to the paragraph that contains the target verse,
+                      // then scroll to the specific verse index within that paragraph.
                       const _ReaderChapterView(),
+                      SliverToBoxAdapter(child: SizedBox(height: 125))
                     ],
                   ),
                 ),
@@ -288,10 +294,10 @@ class ReadingControlsView extends StatelessWidget {
               child: Text(
                 _location(state),
                 style: theme.textTheme.bodyLarge!.copyWith(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 18.0,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+                  fontWeight: FontWeight.w500,
+                  fontSize: 18.0,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
               onPressed: () => Navigator.of(context).pushNamed(
                 BibleRoutes.tableOfContents,
@@ -436,23 +442,17 @@ class _ParagraphState extends State<_Paragraph> {
 
   SelectionProvider get _selectionProvider => context.read<SelectionProvider>();
 
-  void _select(String verseNumber) {
-    _selectionProvider.select(verseNumber);
-    setState(() {});
-  }
-
   void _toggle(String verseNumber) {
-    // TODO: This is triggering on scroll events. The recognizer needs to ignore if the pointer moves
-    // more than a certain amount
+    HapticFeedback.mediumImpact();
+
     if (_selectionProvider.toggle(verseNumber)) {
       setState(() {});
     }
   }
 
   InlineSpan _createVerseSpan(Line line) {
-    final recognizer = LongPressGestureRecognizer()
-      ..onLongPress = (() => _select(line.verseNumber!))
-      ..onLongPressCancel = (() => _toggle(line.verseNumber!));
+    final recognizer = TapGestureRecognizer()
+      ..onTap = (() => _toggle(line.verseNumber!));
 
     _recognizers.add(recognizer);
 
@@ -478,11 +478,10 @@ class _ParagraphState extends State<_Paragraph> {
       style: style,
       children: [
         WidgetSpan(
-          child: SizedBox.fromSize(
-            size: Size.zero,
-            // key: keys[i],
-          )
-        ),
+            child: SizedBox.fromSize(
+          size: Size.zero,
+          // key: keys[i],
+        )),
         TextSpan(
           text: '${line.verseNumber} ',
           style: TextStyle(

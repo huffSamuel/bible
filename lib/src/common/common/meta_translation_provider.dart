@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../bible/data/bible_repository.dart';
-import '../bible/domain/meta_translation.dart';
+import '../../features/bible/translations/data/translation_repository.dart';
+import '../../features/bible/translations/domain/meta_translation.dart';
 
 final metaTranslationProvider = ChangeNotifierProvider(
   create: (_) => MetaTranslationProvider(
-    BibleRepository(),
+    TranslationRepository(),
   ),
   lazy: false,
 );
 
 class MetaTranslationProvider with ChangeNotifier {
-  final BibleRepository _repo;
+  final TranslationRepository _repo;
 
   MetaTranslationProvider(this._repo) {
     selectTranslation('');
