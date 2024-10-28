@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/verse_of_the_day_repository.dart';
 import 'verse_of_the_day_background.dart';
 
-const animateInDuration = Duration(milliseconds: 500);
+const animateInDuration = Duration(milliseconds: 750);
 
 class VerseOfTheDayView extends StatefulWidget {
   const VerseOfTheDayView({super.key});
@@ -26,6 +26,12 @@ class _VerseOfTheDayViewState extends State<VerseOfTheDayView>
     );
 
     _playAnimation();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   Future<void> _playAnimation() async {
@@ -113,7 +119,6 @@ class _StaggeredAnimation extends StatelessWidget {
   final Widget child;
   final AnimationController controller;
   final Animation<double> opacity;
-  final Animation<double> scale;
 
   _StaggeredAnimation({
     super.key,
@@ -131,25 +136,12 @@ class _StaggeredAnimation extends StatelessWidget {
               curve: Curves.easeIn,
             ),
           ),
-        ),
-        scale = Tween<double>(begin: 0.75, end: 1.0).animate(
-          CurvedAnimation(
-            parent: controller,
-            curve: const Interval(
-              0.0,
-              0.25,
-              curve: Curves.easeIn,
-            ),
-          ),
         );
 
   Widget _buildAnimation(BuildContext context, Widget? child) {
-    return ScaleTransition(
-      scale: scale,
-      child: Opacity(
-        opacity: opacity.value,
-        child: child,
-      ),
+    return Opacity(
+      opacity: opacity.value,
+      child: child,
     );
   }
 

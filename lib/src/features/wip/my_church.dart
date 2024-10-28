@@ -8,15 +8,16 @@ class MyChurchView extends StatelessWidget {
     return Scaffold(
       body: ListView(
         children: [
-          Text(
-            'MyChurch',
-            style: Theme.of(context).textTheme.headlineLarge,
+          const SizedBox(height: 12.0),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(
+              'MyChurch',
+              style: Theme.of(context).textTheme.headlineLarge,
+            ),
           ),
           NearbyChurchView()
         ],
-      ),
-      bottomNavigationBar: MyNavBar(
-        currentIndex: 2,
       ),
     );
   }

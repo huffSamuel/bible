@@ -30,9 +30,6 @@ class HomeView extends StatelessWidget {
           AdvertiseReadingPlanCard(),
         ],
       ),
-      bottomNavigationBar: MyNavBar(
-        currentIndex: 0
-      ),
     );
   }
 }

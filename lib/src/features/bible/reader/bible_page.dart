@@ -1,3 +1,4 @@
+import 'package:bible/src/common/presentation/my_nav_bar.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -13,20 +14,24 @@ import '../../../common/common/reading_state_provider.dart';
 import '../../../common/common/reading_theme_provider.dart';
 import '../../../common/common/selection_provider.dart';
 import '../../../common/common/shared/separated_row.dart';
-import 'options/reader_bottom_sheet.dart';
 import '../routes.dart';
+import 'options/reader_bottom_sheet.dart';
 
 const _fadeInDuration = Duration(milliseconds: 275);
 
 class BiblePage extends StatefulWidget {
-  const BiblePage({super.key});
+  final ScrollController controller;
+
+  const BiblePage({
+    super.key,
+    required this.controller,
+  });
 
   @override
   State<BiblePage> createState() => _BiblePageState();
 }
 
-class _BiblePageState extends State<BiblePage> {
-  late final ScrollController _scrollController;
+class _BiblePageState extends State<BiblePage> with AutomaticKeepAliveClientMixin {
   late final ReadingStateProvider _readingState;
 
   final _duration = const Duration(milliseconds: 275);
@@ -35,8 +40,10 @@ class _BiblePageState extends State<BiblePage> {
   String? _header;
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   void initState() {
-    _scrollController = ScrollController();
     _readingState = context.read<ReadingStateProvider>();
 
     _readingState.addListener(_onReadingStateChanged);
@@ -46,7 +53,6 @@ class _BiblePageState extends State<BiblePage> {
 
   @override
   void deactivate() {
-    _scrollController.dispose();
     _readingState.removeListener(_onReadingStateChanged);
 
     super.deactivate();
@@ -58,7 +64,7 @@ class _BiblePageState extends State<BiblePage> {
     }
   }
 
-  void _scrollToTop() => _scrollController.animateTo(
+  void _scrollToTop() => widget.controller.animateTo(
         0,
         duration: _duration,
         curve: Curves.easeInOut,
@@ -82,6 +88,8 @@ class _BiblePageState extends State<BiblePage> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+
     return NotificationListener<UserScrollNotification>(
       onNotification: _onNotification,
       child: Consumer<ReadingThemeProvider>(
@@ -94,7 +102,7 @@ class _BiblePageState extends State<BiblePage> {
               children: [
                 AnimatedReaderTheme(
                   child: CustomScrollView(
-                    controller: _scrollController,
+                    controller: widget.controller,
                     slivers: [
                       _ReaderAppBar(
                         showBottomSheet: () => showModalBottomSheet(
@@ -114,7 +122,7 @@ class _BiblePageState extends State<BiblePage> {
                 Align(
                   alignment: Alignment.bottomCenter,
                   child: _ReaderBottomBar(
-                    scrollController: _scrollController,
+                    scrollController: widget.controller,
                     duration: _duration,
                     expanded: _expanded,
                     height: _bottomContainerHeight,
@@ -159,27 +167,24 @@ class _ReaderBottomBar extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: 4.0),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 8.0,
-            ),
-            child: ReadingControlsView(
-              duration: duration,
-              expanded: expanded,
-              onScrollToTop: () => {
-                scrollController.animateTo(
-                  0,
+          Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: ReadingControlsView(
                   duration: duration,
-                  curve: Curves.decelerate,
+                  expanded: expanded,
+                  onScrollToTop: () => {
+                    scrollController.animateTo(
+                      0,
+                      duration: duration,
+                      curve: Curves.decelerate,
+                    ),
+                  },
                 ),
-              },
-            ),
+              ),
+            ],
           ),
-          // AnimatedContainer(
-          //   height: _expanded ? 58 : 0,
-          //   duration: _duration,
-          //   child: MyBottomNavigationBar(),
-          // ),
         ],
       ),
     );
@@ -199,6 +204,7 @@ class _ReaderAppBar extends StatelessWidget {
       forceMaterialTransparency: true,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
+      snap: true,
       actions: [
         IconButton.filledTonal(
           onPressed: showBottomSheet,

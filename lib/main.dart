@@ -1,5 +1,6 @@
 import 'package:bible/src/features/bible/bible_view.dart';
 import 'package:bible/src/features/settings/presentation/settings_view.dart';
+import 'package:bible/src/features/wip/app_shell.dart';
 import 'package:bible/src/features/wip/home_view.dart';
 import 'package:bible/src/features/wip/my_church.dart';
 import 'package:bible/src/routes/routes.dart';
@@ -30,13 +31,14 @@ class MyApp extends StatelessWidget {
           themeMode: state.themeMode,
           theme: lightTheme,
           darkTheme: darkTheme,
-          routes: {
-            Routes.bible: (c) => BibleView(),
-            Routes.church: (c) => MyChurchView(),
-            Routes.home: (c) => HomeView(),
-            Routes.settings: (c) => SettingsView(),
-          },
-          initialRoute: Routes.home,
+          home: AppShell(),
+          // routes: {
+          //   Routes.bible: (c) => BibleView(),
+          //   Routes.church: (c) => MyChurchView(),
+          //   Routes.home: (c) => HomeView(),
+          //   Routes.settings: (c) => SettingsView(),
+          // },
+          // initialRoute: Routes.home,
           // onGenerateRoute: onGenerateRoute,
           // initialRoute: Routes.home,
         );

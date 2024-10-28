@@ -11,7 +11,30 @@ import 'routes.dart';
 import 'reader_select/presentation/table_of_contents.dart';
 
 class BibleView extends StatelessWidget {
-  const BibleView({super.key});
+  final ScrollController controller;
+
+  const BibleView({
+    super.key,
+    required this.controller,
+  });
+
+  Route<dynamic> _onGenerateRoute(RouteSettings settings) {
+    Widget view;
+
+    switch (settings.name) {
+      case BibleRoutes.reader:
+        view = BiblePage(
+          controller: controller,
+        );
+      case BibleRoutes.tableOfContents:
+        view = const TableOfContents();
+      default:
+        throw Error();
+    }
+    return MaterialPageRoute(
+      builder: (context) => view,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,25 +47,9 @@ class BibleView extends StatelessWidget {
         readingThemeProvider,
       ],
       child: Navigator(
-        onGenerateRoute: onGenerateRoute,
+        onGenerateRoute: _onGenerateRoute,
         initialRoute: 'reader',
       ),
     );
   }
-}
-
-Route<dynamic> onGenerateRoute(RouteSettings settings) {
-  Widget view;
-
-  switch (settings.name) {
-    case BibleRoutes.reader:
-      view = const BiblePage();
-    case BibleRoutes.tableOfContents:
-      view = const TableOfContents();
-    default:
-      throw Error();
-  }
-  return MaterialPageRoute(
-    builder: (context) => view,
-  );
 }

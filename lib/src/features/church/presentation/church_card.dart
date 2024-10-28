@@ -1,4 +1,4 @@
-import 'package:bible/src/features/nearby_churches/data/nearby_church.dart';
+import 'package:bible/src/features/nearby_churches/domain/nearby_church.dart';
 import 'package:flutter/material.dart';
 
 class ChurchCard extends StatelessWidget {
