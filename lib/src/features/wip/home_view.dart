@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../common/presentation/card_container.dart';
-import '../../common/presentation/my_nav_bar.dart';
 import '../reading_plan/presentation/active_reading_plan_card.dart';
 import '../reading_plan/presentation/advertise_reading_plan_card.dart';
 import '../reading_streak/presentation/reading_streak_card.dart';

@@ -1,4 +1,3 @@
-import 'package:bible/src/common/presentation/my_nav_bar.dart';
 import 'package:bible/src/features/nearby_churches/presentation/nearby_church_card.dart';
 import 'package:flutter/material.dart';
 

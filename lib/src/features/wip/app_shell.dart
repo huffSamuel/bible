@@ -1,12 +1,19 @@
-import 'package:bible/src/common/presentation/my_nav_bar.dart';
-import 'package:bible/src/features/bible/bible_view.dart';
-import 'package:bible/src/features/settings/presentation/settings_view.dart';
-import 'package:bible/src/features/wip/home_view.dart';
-import 'package:bible/src/features/wip/my_church.dart';
+import 'package:bible/src/common/common/selection_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
+import 'package:provider/provider.dart';
+
+import '../../common/common/reading_state_provider.dart';
+import '../../common/common/shared/separated_row.dart';
+import '../bible/bible_view.dart';
+import '../bible/reader_select/presentation/table_of_contents.dart';
+import '../settings/presentation/settings_view.dart';
+import 'home_view.dart';
+import 'my_church.dart';
 
 class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
   @override
   State<AppShell> createState() => _AppShellState();
 }
@@ -77,28 +84,131 @@ class _MyNavigationBar extends StatelessWidget {
               color: Theme.of(context).colorScheme.surfaceContainerHighest),
         ),
       ),
-      child: BottomNavigationBar(
-        currentIndex: currentIndex,
-        onTap: onTap,
-        unselectedItemColor: Colors.black,
-        selectedItemColor: Colors.black,
-        type: BottomNavigationBarType.shifting,
-        items: [
-          BottomNavigationBarItem(
-            icon: Icon(LineAwesomeIcons.home_solid),
-            label: 'Home',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedCrossFade(
+            firstChild: SizedBox(height: 0),
+            secondChild: ReadingControlsView(
+              duration: Duration.zero,
+              onScrollToTop: () {},
+            ),
+            crossFadeState: currentIndex == 1
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
+            firstCurve: Curves.easeIn,
+            secondCurve: Curves.easeIn,
+            duration: Duration(milliseconds: 275),
+            reverseDuration: Duration(milliseconds: 275),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(LineAwesomeIcons.bible_solid),
-            label: 'Bible',
+          BottomNavigationBar(
+            currentIndex: currentIndex,
+            onTap: onTap,
+            elevation: 0,
+            unselectedItemColor: Colors.black,
+            selectedItemColor: Colors.black,
+            type: BottomNavigationBarType.shifting,
+            items: [
+              BottomNavigationBarItem(
+                icon: Icon(LineAwesomeIcons.home_solid),
+                label: 'Home',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(LineAwesomeIcons.bible_solid),
+                label: 'Bible',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(LineAwesomeIcons.church_solid),
+                label: 'My Church',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.settings_outlined),
+                label: 'Settings',
+              ),
+            ],
           ),
-          BottomNavigationBarItem(
-            icon: Icon(LineAwesomeIcons.church_solid),
-            label: 'My Church',
+        ],
+      ),
+    );
+  }
+}
+
+class ReadingControlsView extends StatelessWidget {
+  final Duration duration;
+  final VoidCallback onScrollToTop;
+
+  const ReadingControlsView({
+    super.key,
+    required this.duration,
+    required this.onScrollToTop,
+  });
+
+  String _location(ReadingStateProvider p) {
+    if (p.header == null) {
+      return '';
+    }
+
+    return '${p.header} ${p.chapterIndex + 1}';
+  }
+
+  VoidCallback? _next(ReadingStateProvider s) {
+    return s.chapterIndex < ((s.chapters?.length ?? 0) - 1)
+        ? () {
+            onScrollToTop();
+            s.nextChapter();
+          }
+        : null;
+  }
+
+  VoidCallback? _previous(ReadingStateProvider s) {
+    return s.chapterIndex > 0
+        ? () {
+            onScrollToTop();
+            s.previousChapter();
+          }
+        : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Consumer<ReadingStateProvider>(
+      builder: (innerContext, state, _) => SeparatedBuilder(
+        builder: (context, children) => Row(
+          children: children,
+        ),
+        separatorBuilder: (_) => SizedBox(width: 8),
+        children: [
+          Expanded(
+            child: TextButton(
+              child: Text(
+                _location(state),
+                style: theme.textTheme.bodyLarge!.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 18.0,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => TableOfContents(),
+                  fullscreenDialog: true,
+                ),
+              ),
+            ),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings_outlined),
-            label: 'Settings',
+          IconButton(
+            icon: const Icon(
+              Icons.chevron_left_rounded,
+            ),
+            onPressed: _previous(state),
+          ),
+          IconButton(
+            icon: const Icon(
+              Icons.chevron_right_rounded,
+            ),
+            onPressed: _next(state),
           ),
         ],
       ),

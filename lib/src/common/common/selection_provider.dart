@@ -10,8 +10,6 @@ class SelectionProvider {
     this.context,
     ReadingStateProvider readingStateProvider,
   ) {
-    // TODO: Consider designing the UI so the user cannot move to another chapter/book
-    // while any verses are selected.
     readingStateProvider.addListener(_updateLocation);
   }
   final BuildContext context;
@@ -47,14 +45,17 @@ class SelectionProvider {
     _updateSheetState();
   }
 
+// TODO: Move this out of the provider
   void _updateSheetState() {
     if (_selected.isNotEmpty && _sheetController == null) {
       _sheetController = showBottomSheet(
+        showDragHandle: true,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
         ),
         context: context,
         builder: (context) => VerseBottomSheet(),
+        
       );
     } else if (_selected.isEmpty) {
       _sheetController?.close();
@@ -71,7 +72,7 @@ class VerseBottomSheet extends StatelessWidget {
     return BottomSheetContent(
       child: SizedBox(
         width: double.infinity,
-        height: 400,
+        height: 200,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

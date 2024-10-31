@@ -1,4 +1,3 @@
-import 'package:bible/src/common/presentation/my_nav_bar.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -13,8 +12,7 @@ import '../../../../packages/usfm_flutter/book_style.dart';
 import '../../../common/common/reading_state_provider.dart';
 import '../../../common/common/reading_theme_provider.dart';
 import '../../../common/common/selection_provider.dart';
-import '../../../common/common/shared/separated_row.dart';
-import '../routes.dart';
+import '../reader_select/presentation/table_of_contents.dart';
 import 'options/reader_bottom_sheet.dart';
 
 const _fadeInDuration = Duration(milliseconds: 275);
@@ -31,7 +29,8 @@ class BiblePage extends StatefulWidget {
   State<BiblePage> createState() => _BiblePageState();
 }
 
-class _BiblePageState extends State<BiblePage> with AutomaticKeepAliveClientMixin {
+class _BiblePageState extends State<BiblePage>
+    with AutomaticKeepAliveClientMixin {
   late final ReadingStateProvider _readingState;
 
   final _duration = const Duration(milliseconds: 275);
@@ -97,95 +96,25 @@ class _BiblePageState extends State<BiblePage> with AutomaticKeepAliveClientMixi
           data: ThemeData.from(
             colorScheme: themeProvider.colorScheme,
           ),
-          child: Scaffold(
-            body: Stack(
-              children: [
-                AnimatedReaderTheme(
-                  child: CustomScrollView(
-                    controller: widget.controller,
-                    slivers: [
-                      _ReaderAppBar(
-                        showBottomSheet: () => showModalBottomSheet(
-                          context: context,
-                          builder: (context) => const ReaderBottomSheet(),
-                        ),
-                      ),
-                      // TODO: It's possible to put the paragraphs (and headings) here instead
-                      // of in the ReaderChapterView. This would facilitate a "scrollToIndex" method
-                      // that could scroll to the paragraph that contains the target verse,
-                      // then scroll to the specific verse index within that paragraph.
-                      const _ReaderChapterView(),
-                      SliverToBoxAdapter(child: SizedBox(height: 125))
-                    ],
+          child: AnimatedReaderTheme(
+            child: CustomScrollView(
+              controller: widget.controller,
+              slivers: [
+                _ReaderAppBar(
+                  showBottomSheet: () => showModalBottomSheet(
+                    context: context,
+                    builder: (context) => const ReaderBottomSheet(),
                   ),
                 ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: _ReaderBottomBar(
-                    scrollController: widget.controller,
-                    duration: _duration,
-                    expanded: _expanded,
-                    height: _bottomContainerHeight,
-                  ),
-                ),
+                // TODO: It's possible to put the paragraphs (and headings) here instead
+                // of in the ReaderChapterView. This would facilitate a "scrollToIndex" method
+                // that could scroll to the paragraph that contains the target verse,
+                // then scroll to the specific verse index within that paragraph.
+                const _ReaderChapterView(),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ReaderBottomBar extends StatelessWidget {
-  final ScrollController scrollController;
-  final Duration duration;
-  final bool expanded;
-  final double height;
-
-  const _ReaderBottomBar({
-    required this.scrollController,
-    required this.duration,
-    required this.expanded,
-    required this.height,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      decoration: BoxDecoration(
-        color: Theme.of(context).canvasColor,
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).focusColor,
-            width: 2,
-          ),
-        ),
-      ),
-      duration: duration,
-      height: height + MediaQuery.of(context).viewPadding.bottom,
-      child: Column(
-        children: [
-          const SizedBox(height: 4.0),
-          Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: ReadingControlsView(
-                  duration: duration,
-                  expanded: expanded,
-                  onScrollToTop: () => {
-                    scrollController.animateTo(
-                      0,
-                      duration: duration,
-                      curve: Curves.decelerate,
-                    ),
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -246,104 +175,6 @@ class _ReaderChapterView extends StatelessWidget {
   }
 }
 
-class ReadingControlsView extends StatelessWidget {
-  final bool expanded;
-  final Duration duration;
-  final VoidCallback onScrollToTop;
-
-  const ReadingControlsView({
-    super.key,
-    required this.expanded,
-    required this.duration,
-    required this.onScrollToTop,
-  });
-
-  String _location(ReadingStateProvider p) {
-    if (p.header == null) {
-      return '';
-    }
-
-    return '${p.header} ${p.chapterIndex + 1}';
-  }
-
-  VoidCallback? _next(ReadingStateProvider s) {
-    return s.chapterIndex < ((s.chapters?.length ?? 0) - 1)
-        ? () {
-            onScrollToTop();
-            s.nextChapter();
-          }
-        : null;
-  }
-
-  VoidCallback? _previous(ReadingStateProvider s) {
-    return s.chapterIndex > 0
-        ? () {
-            onScrollToTop();
-            s.previousChapter();
-          }
-        : null;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Consumer<ReadingStateProvider>(
-      builder: (innerContext, state, _) => SeparatedBuilder(
-        builder: (context, children) => Row(
-          children: children,
-        ),
-        separatorBuilder: (_) => SizedBox(width: expanded ? 8 : 0),
-        children: [
-          Expanded(
-            child: TextButton(
-              child: Text(
-                _location(state),
-                style: theme.textTheme.bodyLarge!.copyWith(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 18.0,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-              onPressed: () => Navigator.of(context).pushNamed(
-                BibleRoutes.tableOfContents,
-              ),
-            ),
-          ),
-          AnimatedOpacity(
-            duration: duration,
-            opacity: expanded ? 1 : 0,
-            child: AnimatedContainer(
-              width: expanded ? 42 : 0,
-              duration: duration,
-              child: IconButton(
-                icon: const Icon(
-                  Icons.chevron_left_rounded,
-                ),
-                onPressed: _previous(state),
-              ),
-            ),
-          ),
-          AnimatedOpacity(
-            duration: duration,
-            opacity: expanded ? 1 : 0,
-            child: AnimatedContainer(
-              width: expanded ? 42 : 0,
-              duration: duration,
-              child: IconButton(
-                icon: const Icon(
-                  Icons.chevron_right_rounded,
-                ),
-                onPressed: _next(state),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class ChapterView extends StatelessWidget {
   final String? book;
   final String? chapterIndex;
@@ -359,36 +190,30 @@ class ChapterView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedReaderTheme(
-      child: Provider(
-        create: (context) => SelectionProvider(
-          context,
-          context.read<ReadingStateProvider>(),
-        ),
-        child: SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 12.0),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                if (chapter == null) {
-                  return Container();
-                }
+      child: SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 12.0),
+        sliver: SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              if (chapter == null) {
+                return Container();
+              }
 
-                return switch (index) {
-                  0 => Center(
-                      child: _BookHeading(
-                        label: book ?? '',
-                      ),
+              return switch (index) {
+                0 => Center(
+                    child: _BookHeading(
+                      label: book ?? '',
                     ),
-                  1 => Center(
-                      child: _ChapterHeading(
-                        label: chapterIndex ?? '',
-                      ),
+                  ),
+                1 => Center(
+                    child: _ChapterHeading(
+                      label: chapterIndex ?? '',
                     ),
-                  _ => _Paragraph(paragraph: chapter!.paragraphs[index - 2]),
-                };
-              },
-              childCount: chapter == null ? 1 : chapter!.paragraphs.length + 2,
-            ),
+                  ),
+                _ => _Paragraph(paragraph: chapter!.paragraphs[index - 2]),
+              };
+            },
+            childCount: chapter == null ? 1 : chapter!.paragraphs.length + 2,
           ),
         ),
       ),
@@ -581,13 +406,18 @@ class _BookHeading extends StatelessWidget {
   const _BookHeading({required this.label});
 
   @override
-  Widget build(BuildContext context) => Text(
-        label.trim(),
-        style: Theme.of(context).textTheme.titleLarge!.copyWith(
-              fontFamily: DefaultTextStyle.of(context).style.fontFamily,
-              color: const Color.fromARGB(255, 104, 103, 103),
-              fontWeight: FontWeight.w600,
-            ),
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: () {
+          print('TODO: OverlayContainer.fullScreenDialog TableOfContents');
+        },
+        child: Text(
+          label.trim(),
+          style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+                color: const Color.fromARGB(255, 104, 103, 103),
+                fontWeight: FontWeight.w600,
+              ),
+        ),
       );
 }
 

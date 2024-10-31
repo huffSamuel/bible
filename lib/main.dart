@@ -1,3 +1,7 @@
+import 'package:bible/src/common/common/meta_translation_provider.dart';
+import 'package:bible/src/common/common/reading_state_provider.dart';
+import 'package:bible/src/common/common/reading_theme_provider.dart';
+import 'package:bible/src/common/common/selection_provider.dart';
 import 'package:bible/src/features/bible/bible_view.dart';
 import 'package:bible/src/features/settings/presentation/settings_view.dart';
 import 'package:bible/src/features/wip/app_shell.dart';
@@ -23,7 +27,12 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [themeProvider],
+      providers: [
+        themeProvider,
+        readingThemeProvider,
+        readingStateProvider,
+        metaTranslationProvider,
+      ],
       child: Consumer<ThemeProvider>(builder: (context, state, _) {
         return MaterialApp(
           title: 'Flutter Demo',
@@ -31,7 +40,13 @@ class MyApp extends StatelessWidget {
           themeMode: state.themeMode,
           theme: lightTheme,
           darkTheme: darkTheme,
-          home: AppShell(),
+          home: Scaffold(
+              body: Provider(
+                  create: (context) => SelectionProvider(
+                        context,
+                        context.read<ReadingStateProvider>(),
+                      ),
+                  child: AppShell())),
           // routes: {
           //   Routes.bible: (c) => BibleView(),
           //   Routes.church: (c) => MyChurchView(),
