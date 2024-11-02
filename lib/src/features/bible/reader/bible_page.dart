@@ -91,29 +91,31 @@ class _BiblePageState extends State<BiblePage>
 
     return NotificationListener<UserScrollNotification>(
       onNotification: _onNotification,
-      child: Consumer<ReadingThemeProvider>(
-        builder: (innerContext, themeProvider, child) => Theme(
-          data: ThemeData.from(
-            colorScheme: themeProvider.colorScheme,
-          ),
-          child: AnimatedReaderTheme(
-            child: CustomScrollView(
-              controller: widget.controller,
-              slivers: [
-                _ReaderAppBar(
-                  showBottomSheet: () => showModalBottomSheet(
-                    context: context,
-                    builder: (context) => const ReaderBottomSheet(),
-                  ),
-                ),
-                // TODO: It's possible to put the paragraphs (and headings) here instead
-                // of in the ReaderChapterView. This would facilitate a "scrollToIndex" method
-                // that could scroll to the paragraph that contains the target verse,
-                // then scroll to the specific verse index within that paragraph.
-                const _ReaderChapterView(),
-              ],
+      child: AnimatedReaderTheme(
+        child: CustomScrollView(
+          controller: widget.controller,
+          slivers: [
+            _ReaderAppBar(
+              showBottomSheet: () => showModalBottomSheet(
+                context: context,
+                builder: (context) => const ReaderBottomSheet(),
+                useRootNavigator: true,
+              ),
             ),
-          ),
+            // TODO: It's possible to put the paragraphs (and headings) here instead
+            // of in the ReaderChapterView. This would facilitate a "scrollToIndex" method
+            // that could scroll to the paragraph that contains the target verse,
+            // then scroll to the specific verse index within that paragraph.
+            const _ReaderChapterView(),
+            SliverToBoxAdapter(
+              child: Consumer<SelectionProvider>(
+                builder: (innerContext, state, child) => AnimatedSize(
+                  duration: Duration(milliseconds: 225),
+                  child: SizedBox(height: state.anySelected ? 125 : 0),
+                ),
+              ),
+            )
+          ],
         ),
       ),
     );
@@ -238,7 +240,10 @@ class AnimatedReaderTheme extends StatelessWidget {
             Theme.of(innerContext).textTheme.bodyMedium!,
           ),
           duration: Duration(milliseconds: 250),
-          child: child!,
+          child: Theme(
+            data: ThemeData.from(colorScheme: theme.colorScheme),
+            child: child!,
+          ),
         ),
       ),
       child: child,
@@ -260,7 +265,7 @@ class _Paragraph extends StatefulWidget {
 class _ParagraphState extends State<_Paragraph> {
   final usfmTheme = const BookStyleData();
   final _recognizers = <GestureRecognizer>[];
-  late final List<GlobalKey> keys;
+  final _keys = <GlobalKey>[];
 
   @override
   dispose() {
@@ -273,8 +278,11 @@ class _ParagraphState extends State<_Paragraph> {
 
   SelectionProvider get _selectionProvider => context.read<SelectionProvider>();
 
-  void _toggle(String verseNumber) {
+  void _toggle(String verseNumber, GlobalKey key) {
     HapticFeedback.mediumImpact();
+
+    // TODO: Ensure the verse is visible. That means if it is within ~125dp
+    // of the bottom of the scrollable we need to scroll up.
 
     if (_selectionProvider.toggle(verseNumber)) {
       setState(() {});
@@ -282,10 +290,13 @@ class _ParagraphState extends State<_Paragraph> {
   }
 
   InlineSpan _createVerseSpan(Line line) {
+    var key = GlobalKey();
+
     final recognizer = TapGestureRecognizer()
-      ..onTap = (() => _toggle(line.verseNumber!));
+      ..onTap = (() => _toggle(line.verseNumber!, key));
 
     _recognizers.add(recognizer);
+    _keys.add(key);
 
     TextStyle style = TextStyle();
 
@@ -311,7 +322,7 @@ class _ParagraphState extends State<_Paragraph> {
         WidgetSpan(
             child: SizedBox.fromSize(
           size: Size.zero,
-          // key: keys[i],
+          key: key,
         )),
         TextSpan(
           text: '${line.verseNumber} ',

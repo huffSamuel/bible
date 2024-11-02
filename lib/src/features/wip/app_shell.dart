@@ -1,10 +1,11 @@
-import 'package:bible/src/common/common/selection_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
+import '../../common/common/meta_translation_provider.dart';
 import '../../common/common/reading_state_provider.dart';
 import '../../common/common/shared/separated_row.dart';
+import '../../common/presentation/bottom_sheet_host.dart';
 import '../bible/bible_view.dart';
 import '../bible/reader_select/presentation/table_of_contents.dart';
 import '../settings/presentation/settings_view.dart';
@@ -52,14 +53,16 @@ class _AppShellState extends State<AppShell>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: TabBarView(
-        controller: _tabController,
-        children: _routes,
-      ),
-      bottomNavigationBar: _MyNavigationBar(
-        currentIndex: _tabController.index,
-        onTap: _display,
+    return BottomSheetHost(
+      child: Scaffold(
+        body: TabBarView(
+          controller: _tabController,
+          children: _routes,
+        ),
+        bottomNavigationBar: _MyNavigationBar(
+          currentIndex: _tabController.index,
+          onTap: _display,
+        ),
       ),
     );
   }
@@ -81,7 +84,8 @@ class _MyNavigationBar extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest),
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          ),
         ),
       ),
       child: Column(
@@ -105,8 +109,8 @@ class _MyNavigationBar extends StatelessWidget {
             currentIndex: currentIndex,
             onTap: onTap,
             elevation: 0,
-            unselectedItemColor: Colors.black,
-            selectedItemColor: Colors.black,
+            unselectedItemColor: Theme.of(context).colorScheme.onSurface,
+            selectedItemColor: Theme.of(context).colorScheme.secondary,
             type: BottomNavigationBarType.shifting,
             items: [
               BottomNavigationBarItem(

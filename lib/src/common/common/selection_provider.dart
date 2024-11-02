@@ -5,7 +5,7 @@ import 'package:bible/src/common/common/shared/separated_row.dart';
 import 'package:bible/src/common/common/reading_state_provider.dart';
 import 'package:flutter/material.dart';
 
-class SelectionProvider {
+class SelectionProvider with ChangeNotifier {
   SelectionProvider(
     this.context,
     ReadingStateProvider readingStateProvider,
@@ -16,6 +16,7 @@ class SelectionProvider {
 
   PersistentBottomSheetController? _sheetController;
   final List<String> _selected = [];
+  bool get anySelected => _selected.isNotEmpty;
 
   UnmodifiableListView<String> get selected => UnmodifiableListView(_selected);
 
@@ -61,6 +62,8 @@ class SelectionProvider {
       _sheetController?.close();
       _sheetController = null;
     }
+
+    notifyListeners();
   }
 }
 
