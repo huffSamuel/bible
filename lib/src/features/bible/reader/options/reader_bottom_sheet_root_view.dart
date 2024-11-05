@@ -1,3 +1,4 @@
+import 'package:bible/src/common/common/shared/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -77,7 +78,7 @@ class ReaderBottomSheetRootView extends StatelessWidget {
             onTap: () => openFontTab(),
           ),
         ),
-        Consumer<ReadingThemeProvider>(
+        Consumer<ThemeProvider>(
           builder: (c, t, _) => Padding(
             padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
             child: Row(
@@ -86,7 +87,7 @@ class ReaderBottomSheetRootView extends StatelessWidget {
                 ...ReaderThemes.all.map(
                   (x) => ReaderThemePreview(
                     colorScheme: x,
-                    selected: x == t.colorScheme,
+                    selected: x == t.readerColorScheme,
                   ),
                 ),
               ],

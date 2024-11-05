@@ -1,11 +1,11 @@
-import 'package:bible/src/common/common/meta_translation_provider.dart';
-import 'package:bible/src/common/common/reading_state_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'src/common/common/meta_translation_provider.dart';
+import 'src/common/common/reading_state_provider.dart';
 import 'src/common/common/reading_theme_provider.dart';
 import 'src/common/common/shared/theme_provider.dart';
-import 'src/features/theme/colors.dart';
+import 'src/features/select_book_chapter/data/select_book_chapter_provider.dart';
 import 'src/features/wip/app_shell.dart';
 
 void main() {
@@ -26,14 +26,13 @@ class MyApp extends StatelessWidget {
         readingThemeProvider,
         metaTranslationProvider,
         readingStateProvider,
+        selectBookChapterProvider,
       ],
       child: Consumer<ThemeProvider>(builder: (context, state, _) {
         return MaterialApp(
           title: 'Flutter Demo',
           debugShowCheckedModeBanner: false,
-          themeMode: state.themeMode,
-          theme: lightTheme,
-          darkTheme: darkTheme,
+          theme: state.themeData,
           home: AppShell(),
         );
       }),

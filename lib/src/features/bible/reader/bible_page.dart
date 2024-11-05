@@ -12,7 +12,6 @@ import '../../../../packages/usfm_flutter/book_style.dart';
 import '../../../common/common/reading_state_provider.dart';
 import '../../../common/common/reading_theme_provider.dart';
 import '../../../common/common/selection_provider.dart';
-import '../reader_select/presentation/table_of_contents.dart';
 import 'options/reader_bottom_sheet.dart';
 
 const _fadeInDuration = Duration(milliseconds: 275);
@@ -191,32 +190,30 @@ class ChapterView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedReaderTheme(
-      child: SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 12.0),
-        sliver: SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              if (chapter == null) {
-                return Container();
-              }
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+      sliver: SliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            if (chapter == null) {
+              return Container();
+            }
 
-              return switch (index) {
-                0 => Center(
-                    child: _BookHeading(
-                      label: book ?? '',
-                    ),
+            return switch (index) {
+              0 => Center(
+                  child: _BookHeading(
+                    label: book ?? '',
                   ),
-                1 => Center(
-                    child: _ChapterHeading(
-                      label: chapterIndex ?? '',
-                    ),
+                ),
+              1 => Center(
+                  child: _ChapterHeading(
+                    label: chapterIndex ?? '',
                   ),
-                _ => _Paragraph(paragraph: chapter!.paragraphs[index - 2]),
-              };
-            },
-            childCount: chapter == null ? 1 : chapter!.paragraphs.length + 2,
-          ),
+                ),
+              _ => _Paragraph(paragraph: chapter!.paragraphs[index - 2]),
+            };
+          },
+          childCount: chapter == null ? 1 : chapter!.paragraphs.length + 2,
         ),
       ),
     );
@@ -226,7 +223,10 @@ class ChapterView extends StatelessWidget {
 class AnimatedReaderTheme extends StatelessWidget {
   final Widget child;
 
-  const AnimatedReaderTheme({super.key, required this.child});
+  const AnimatedReaderTheme({
+    super.key,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -240,10 +240,7 @@ class AnimatedReaderTheme extends StatelessWidget {
             Theme.of(innerContext).textTheme.bodyMedium!,
           ),
           duration: Duration(milliseconds: 250),
-          child: Theme(
-            data: ThemeData.from(colorScheme: theme.colorScheme),
-            child: child!,
-          ),
+          child: child!,
         ),
       ),
       child: child,

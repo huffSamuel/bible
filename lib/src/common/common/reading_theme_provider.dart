@@ -1,16 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../extensions/brightness_extension.dart';
-import 'shared/theme_provider.dart';
-import '../../features/bible/reader/options/reader_theme.dart';
-
 const _scaleStep = 0.05;
 
 final readingThemeProvider = ChangeNotifierProvider(
-  create: (c) => ReadingThemeProvider(
-    c.read<ThemeProvider>(),
-  ),
+  create: (c) => ReadingThemeProvider(),
 );
 
 class ReaderTextTheme {
@@ -55,13 +49,7 @@ class ReaderTextTheme {
 }
 
 class ReadingThemeProvider with ChangeNotifier {
-  ReadingThemeProvider(ThemeProvider themeProvider)
-      : _themeProvider = themeProvider,
-        _theme = ReaderThemes.all[0];
-
-  final ThemeProvider _themeProvider;
-
-  ColorScheme _theme;
+  ReadingThemeProvider();
 
   double _scale = 1.0;
   double get scale => _scale;
@@ -70,8 +58,6 @@ class ReadingThemeProvider with ChangeNotifier {
   ReaderTextTheme get textTheme => _textTheme;
 
   List<String> fontFamilies = ['Montserrat', 'OpenDyslexic', 'Arvo'];
-
-  ColorScheme get colorScheme => _theme;
 
   void setFontFamily(String family) {
     _textTheme = switch (family) {
@@ -92,17 +78,6 @@ class ReadingThemeProvider with ChangeNotifier {
   void scaleDown() {
     _scale -= _scaleStep;
 
-    notifyListeners();
-  }
-
-  void setTheme(ColorScheme theme) {
-    if (theme == _theme) {
-      return;
-    }
-
-    _themeProvider.setThemeMode(theme.brightness.toThemeMode());
-
-    _theme = theme;
     notifyListeners();
   }
 }

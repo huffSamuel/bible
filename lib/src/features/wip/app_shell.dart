@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
-import '../../common/common/meta_translation_provider.dart';
 import '../../common/common/reading_state_provider.dart';
 import '../../common/common/shared/separated_row.dart';
+import '../../common/common/shared/theme_provider.dart';
 import '../../common/presentation/bottom_sheet_host.dart';
 import '../bible/bible_view.dart';
-import '../bible/reader_select/presentation/table_of_contents.dart';
+import '../select_book_chapter/presentation/select_book_chapter.dart';
 import '../settings/presentation/settings_view.dart';
 import 'home_view.dart';
 import 'my_church.dart';
@@ -47,7 +47,24 @@ class _AppShellState extends State<AppShell>
   }
 
   void _display(int index) {
+    // TODO: ReadingStateProvider needs to restore state from localdb
+    if (index != 1 || context.read<ReadingStateProvider>().chapterIndex >= 0) {
+      _changeTab(index);
+      return;
+    }
+
+    showTableOfContentsDialog(context).then((r) {
+      if (r == true) {
+        _changeTab(index);
+      }
+    });
+  }
+
+  void _changeTab(int index) {
     _tabController.animateTo(index);
+    context.read<ThemeProvider>().setSchemeMode(
+          index == 1 ? SchemeMode.reader : SchemeMode.app,
+        );
     setState(() {});
   }
 
@@ -194,12 +211,7 @@ class ReadingControlsView extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => TableOfContents(),
-                  fullscreenDialog: true,
-                ),
-              ),
+              onPressed: () => showTableOfContentsDialog(context),
             ),
           ),
           IconButton(

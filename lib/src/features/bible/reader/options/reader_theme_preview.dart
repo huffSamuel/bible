@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../common/common/shared/theme_provider.dart';
 import '../../../../extensions/brightness_extension.dart';
 import '../../../theme/colors.dart';
-import '../../../../common/common/reading_theme_provider.dart';
 
 class ReaderThemePreview extends StatelessWidget {
   final ColorScheme colorScheme;
@@ -29,7 +29,7 @@ class ReaderThemePreview extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        context.read<ReadingThemeProvider>().setTheme(colorScheme);
+        context.read<ThemeProvider>().setReaderScheme(colorScheme);
       },
       child: Column(
         children: [

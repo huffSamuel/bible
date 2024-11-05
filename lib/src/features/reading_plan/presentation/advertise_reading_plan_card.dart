@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class AdvertiseReadingPlanCard extends StatelessWidget {
+  const AdvertiseReadingPlanCard({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -14,7 +16,8 @@ class AdvertiseReadingPlanCard extends StatelessWidget {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
-            Text('You don\'t have a reading plan yet. Look at our plan catalog and find one today!'),
+            Text(
+                'You don\'t have a reading plan yet. Look at our plan catalog and find one today!'),
             Align(
               alignment: Alignment.bottomRight,
               child: TextButton.icon(

@@ -11,7 +11,7 @@ class TranslationRepository {
       _translation ??= await _getTranslation();
 
   Future<MetaTranslation> _getTranslation() async {
-    final c = await rootBundle.loadString('assets/kjv/meta.json');
+    final c = await rootBundle.loadString('assets/text/kjv/meta.json');
     return MetaTranslation.fromJson(jsonDecode(c));
   }
 }

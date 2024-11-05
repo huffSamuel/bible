@@ -13,3 +13,11 @@
 [ ] Refactor parsing paragraph components (like \d)
 [ ] Sidebar that can align widgets with RichText.
     This will need to be 2 custom widgets, one for the Text, one for the Sidebar
+
+## USFM Parsing
+[ ] - Allow multi-line processing of markers. 
+      Example:
+        ```
+        \v 1 Some thing that \add this is text  
+        that should parse\add* even though they are separate lines
+        ```

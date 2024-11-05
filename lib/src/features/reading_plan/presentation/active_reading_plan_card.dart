@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class ActiveReadingPlanCard extends StatelessWidget {
+  const ActiveReadingPlanCard({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Card(

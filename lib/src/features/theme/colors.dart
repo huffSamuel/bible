@@ -17,6 +17,8 @@ final darkScheme = create(
 );
 
 final montserrat = GoogleFonts.montserratTextTheme();
+final montserratDark =
+    GoogleFonts.montserratTextTheme(ThemeData.dark().textTheme);
 
 ColorScheme create({
   required Color seedColor,
@@ -33,12 +35,13 @@ ColorScheme create({
       dynamicSchemeVariant: variant,
     );
 
-ThemeData _create(ColorScheme scheme) => ThemeData(
-      fontFamily: 'montserrat',
+ThemeData createThemeData(ColorScheme scheme) => ThemeData(
+      brightness: scheme.brightness,
       colorScheme: scheme,
-      textTheme: montserrat,
+      textTheme:
+          scheme.brightness == Brightness.light ? montserrat : montserratDark,
       useMaterial3: true,
     );
 
-ThemeData get lightTheme => _create(lightScheme);
-ThemeData get darkTheme => _create(darkScheme);
+ThemeData get lightTheme => createThemeData(lightScheme);
+ThemeData get darkTheme => createThemeData(darkScheme);

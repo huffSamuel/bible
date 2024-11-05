@@ -8,21 +8,18 @@ final readingStateProvider =
     ChangeNotifierProvider(create: (_) => ReadingStateProvider());
 
 class ReadingStateProvider with ChangeNotifier {
-  int _chapterIndex = 0;
+  int _chapterIndex = -1;
   LazyBook? _book;
 
+  final translation = 'kjv';
   int get chapterIndex => _chapterIndex;
   String? get header => _book?.header;
   List<Chapter<LazyParagraph>>? get chapters => _book?.chapters;
 
-  ReadingStateProvider() {
-    setBook('02-GENeng-kjv2006.usfm');
-  }
-
   void setBook(String file) {
-    rootBundle.loadString('assets/kjv/$file').then((b) {
+    rootBundle.loadString('assets/text/$translation/$file').then((b) {
       _book = parseLazy(b);
-      setChapter(0);
+      _chapterIndex = -1;
     });
   }
 

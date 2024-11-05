@@ -1,27 +1,42 @@
-import 'package:bible/src/common/common/meta_translation_provider.dart';
+import 'dart:async';
 
-import '../../../../common/common/reading_state_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../translations/domain/meta_translation.dart';
+import '../../../common/common/meta_translation_provider.dart';
+import '../../../common/common/reading_state_provider.dart';
+import '../../bible/translations/domain/meta_translation.dart';
+import '../data/select_book_chapter_provider.dart';
 
-// TODO: Persist scroll state
-
-const _scrollDelay = Duration(milliseconds: 100);
 const _scrollDuration = Duration(milliseconds: 200);
 
-final tableOfContentsKey = GlobalKey();
+double _scrollOffset = 0.0;
 
-class TableOfContents extends StatefulWidget {
-  const TableOfContents({super.key});
-
-  @override
-  State<TableOfContents> createState() => _TableOfContentsState();
+Future<bool?> showTableOfContentsDialog(BuildContext context) {
+  return showDialog<bool>(context: context, builder: (_) => _TableOfContents());
 }
 
-class _TableOfContentsState extends State<TableOfContents> {
+class _TableOfContents extends StatefulWidget {
+  @override
+  State<_TableOfContents> createState() => _TableOfContentsState();
+}
+
+class _TableOfContentsState extends State<_TableOfContents> {
+  late ScrollController _controller;
   String _filterText = '';
+
+  @override
+  void initState() {
+    _controller = ScrollController(initialScrollOffset: _scrollOffset);
+
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   bool _filter(MetaBook book) => book.title.toLowerCase().contains(
         _filterText.toLowerCase(),
@@ -29,15 +44,19 @@ class _TableOfContentsState extends State<TableOfContents> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: Icon(Icons.close),
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
         surfaceTintColor: Colors.transparent,
         forceMaterialTransparency: true,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(8.0),
+        padding: const EdgeInsets.symmetric(vertical: 8.0),
         child: CustomScrollView(
+          controller: _controller,
           slivers: [
             SliverPersistentHeader(
               pinned: true,
@@ -50,11 +69,11 @@ class _TableOfContentsState extends State<TableOfContents> {
             Consumer<MetaTranslationProvider>(
               builder: (context, value, Widget? child) {
                 final translation = value.translation;
-        
+
                 if (translation == null) {
                   return CircularProgressIndicator();
                 }
-        
+
                 return _BookSelectView(
                   books: translation.books.where(_filter).toList(),
                 );
@@ -67,9 +86,9 @@ class _TableOfContentsState extends State<TableOfContents> {
   }
 }
 
-class _SearchSliverPersistentHeader extends SliverPersistentHeaderDelegate {
-  final height = 44.0;
+const _searchHeaderHeight = 44.0;
 
+class _SearchSliverPersistentHeader extends SliverPersistentHeaderDelegate {
   final void Function(String) onChanged;
 
   _SearchSliverPersistentHeader({required this.onChanged});
@@ -84,34 +103,50 @@ class _SearchSliverPersistentHeader extends SliverPersistentHeaderDelegate {
     final color = theme.colorScheme.surfaceContainerHighest;
 
     return Container(
-      padding: const EdgeInsets.only(left: 12.0),
-      decoration: ShapeDecoration(
-        color: color,
-        shape: StadiumBorder(
-          side: BorderSide(
-            color: color,
-            width: 0,
-          ),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            theme.colorScheme.surface,
+            theme.colorScheme.surface.withOpacity(0),
+          ],
         ),
       ),
-      child: Center(
-        child: TextField(
-          decoration: borderlessInputDecoration.copyWith(
-            alignLabelWithHint: true,
-            hintText: 'Search',
-            prefixIcon: const Icon(Icons.search),
+      child: Container(
+        margin: const EdgeInsets.only(
+          left: 8,
+          right: 8,
+        ),
+        padding: const EdgeInsets.only(left: 12.0),
+        decoration: ShapeDecoration(
+          color: color,
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: color,
+              width: 0,
+            ),
           ),
-          onChanged: onChanged,
+        ),
+        child: Center(
+          child: TextField(
+            decoration: borderlessInputDecoration.copyWith(
+              alignLabelWithHint: true,
+              hintText: 'Search',
+              prefixIcon: const Icon(Icons.search),
+            ),
+            onChanged: onChanged,
+          ),
         ),
       ),
     );
   }
 
   @override
-  double get maxExtent => height;
+  double get maxExtent => _searchHeaderHeight;
 
   @override
-  double get minExtent => height;
+  double get minExtent => _searchHeaderHeight;
 
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
@@ -141,15 +176,19 @@ class _BookSelectView extends StatefulWidget {
 
 class _BookSelectViewState extends State<_BookSelectView> {
   String? _initiallyExpanded;
+  final _bookKeys = <GlobalKey>[];
+  final _controllers = <ExpansionTileController>[];
 
-  void _scrollToSelectedContent(GlobalKey expansionTileKey) {
-    final keyContext = expansionTileKey.currentContext;
+  ExpansionTileController? _expanded;
+
+  void _scrollToSelectedContent(GlobalKey key) {
+    final keyContext = key.currentContext;
+
     if (keyContext != null) {
-      Future.delayed(_scrollDelay).then((value) {
+      Future.delayed(Duration(milliseconds: 200), () {
         if (!keyContext.mounted) {
           return;
         }
-
         Scrollable.ensureVisible(
           keyContext,
           duration: _scrollDuration,
@@ -159,16 +198,67 @@ class _BookSelectViewState extends State<_BookSelectView> {
     }
   }
 
+  SelectBookChapterProvider get provider =>
+      context.read<SelectBookChapterProvider>();
+
+  ReadingStateProvider get readingState => context.read<ReadingStateProvider>();
+
+  @override
+  void initState() {
+    for (var i = 0; i < widget.books.length; ++i) {
+      final controller = ExpansionTileController();
+      _bookKeys.add(GlobalKey());
+      _controllers.add(controller);
+
+      if (provider.selectedBookId == widget.books[i].id) {
+        _expanded = controller;
+      }
+    }
+
+    _initiallyExpanded = provider.selectedBookId;
+    if (provider.selectedChapter != null) {
+      // WidgetsBinding.instance.addPostFrameCallback((_) {
+      //   Scrollable.ensureVisible(
+      //     _chapterKeys[provider.selectedBookId!]![provider.selectedChapter!]
+      //         .currentContext!,
+      //     alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      //     duration: Duration(milliseconds: 0),
+      //   );
+      // });
+    }
+    super.initState();
+  }
+
+  void _tryCollapse(ExpansionTileController? controller) {
+    try {
+      controller?.collapse();
+    } on Error {
+      // NOP
+    }
+  }
+
+  void _expand(int index) {
+    _tryCollapse(_expanded);
+    _expanded = _controllers[index];
+    provider.selectBook(widget.books[index].id);
+    readingState.setBook(widget.books[index].file);
+    _initiallyExpanded = widget.books[index].id;
+    _scrollToSelectedContent(_bookKeys[index]);
+    // Scrollable.ensureVisible(_bookKeys[index].currentContext!);
+  }
+
+  void _collapse(int index) {
+    _tryCollapse(_expanded);
+    _expanded = null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final readingState = context.read<ReadingStateProvider>();
-
     return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) {
-          final key = GlobalKey();
-
           return ExpansionTile(
+            controller: _controllers[index],
             shape: Border.all(
               color: Colors.transparent,
               width: 0,
@@ -177,13 +267,13 @@ class _BookSelectViewState extends State<_BookSelectView> {
               color: Colors.transparent,
               width: 0,
             ),
-            key: key,
+            key: _bookKeys[index],
             initiallyExpanded: _initiallyExpanded == widget.books[index].id,
             onExpansionChanged: (expanded) {
               if (expanded) {
-                readingState.setBook(widget.books[index].file);
-                _initiallyExpanded = widget.books[index].id;
-                _scrollToSelectedContent(key);
+                _expand(index);
+              } else {
+                _collapse(index);
               }
             },
             showTrailingIcon: false,
@@ -204,8 +294,11 @@ class _BookSelectViewState extends State<_BookSelectView> {
                 child: _ChapterGrid(
                   chapters: widget.books[index].chapters.length,
                   onChapterSelected: (i) {
+                    provider.selectChapter(i);
                     readingState.setChapter(i);
-                    Navigator.of(context).pop();
+                    _scrollOffset =
+                        Scrollable.of(context).deltaToScrollOrigin.distance;
+                    Navigator.of(context).pop(true);
                   },
                 ),
               ),
@@ -229,7 +322,7 @@ class _ChapterGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tapTargetWidth = 76;
+    final tapTargetWidth = 52;
     final spacing = 6;
 
     final width = MediaQuery.of(context).size.width;
