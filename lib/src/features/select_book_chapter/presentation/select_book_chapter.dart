@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:bible/src/extensions/global_key.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 
 import '../../../common/common/meta_translation_provider.dart';
@@ -174,29 +176,14 @@ class _BookSelectView extends StatefulWidget {
   State<_BookSelectView> createState() => _BookSelectViewState();
 }
 
+const _kExpand = Duration(milliseconds: 200);
+
 class _BookSelectViewState extends State<_BookSelectView> {
   String? _initiallyExpanded;
   final _bookKeys = <GlobalKey>[];
   final _controllers = <ExpansionTileController>[];
 
   ExpansionTileController? _expanded;
-
-  void _scrollToSelectedContent(GlobalKey key) {
-    final keyContext = key.currentContext;
-
-    if (keyContext != null) {
-      Future.delayed(Duration(milliseconds: 200), () {
-        if (!keyContext.mounted) {
-          return;
-        }
-        Scrollable.ensureVisible(
-          keyContext,
-          duration: _scrollDuration,
-          curve: Curves.easeInOut,
-        );
-      });
-    }
-  }
 
   SelectBookChapterProvider get provider =>
       context.read<SelectBookChapterProvider>();
@@ -215,16 +202,8 @@ class _BookSelectViewState extends State<_BookSelectView> {
       }
     }
 
-    _initiallyExpanded = provider.selectedBookId;
     if (provider.selectedChapter != null) {
-      // WidgetsBinding.instance.addPostFrameCallback((_) {
-      //   Scrollable.ensureVisible(
-      //     _chapterKeys[provider.selectedBookId!]![provider.selectedChapter!]
-      //         .currentContext!,
-      //     alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-      //     duration: Duration(milliseconds: 0),
-      //   );
-      // });
+      _initiallyExpanded = provider.selectedBookId;
     }
     super.initState();
   }
@@ -238,13 +217,13 @@ class _BookSelectViewState extends State<_BookSelectView> {
   }
 
   void _expand(int index) {
+    final delay = (_expanded != null ? _kExpand : _kExpand * 2) * timeDilation;
+
     _tryCollapse(_expanded);
     _expanded = _controllers[index];
     provider.selectBook(widget.books[index].id);
     readingState.setBook(widget.books[index].file);
-    _initiallyExpanded = widget.books[index].id;
-    _scrollToSelectedContent(_bookKeys[index]);
-    // Scrollable.ensureVisible(_bookKeys[index].currentContext!);
+    Future.delayed(delay).then((_) => _bookKeys[index].ensureContentVisible());
   }
 
   void _collapse(int index) {
@@ -258,6 +237,10 @@ class _BookSelectViewState extends State<_BookSelectView> {
       delegate: SliverChildBuilderDelegate(
         (context, index) {
           return ExpansionTile(
+            expansionAnimationStyle: AnimationStyle(
+              curve: Curves.easeIn,
+              duration: _kExpand,
+            ),
             controller: _controllers[index],
             shape: Border.all(
               color: Colors.transparent,
@@ -296,6 +279,7 @@ class _BookSelectViewState extends State<_BookSelectView> {
                   onChapterSelected: (i) {
                     provider.selectChapter(i);
                     readingState.setChapter(i);
+                    _initiallyExpanded = widget.books[index].id;
                     _scrollOffset =
                         Scrollable.of(context).deltaToScrollOrigin.distance;
                     Navigator.of(context).pop(true);
