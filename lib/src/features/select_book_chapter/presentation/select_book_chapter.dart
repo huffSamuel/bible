@@ -1,18 +1,14 @@
 import 'dart:async';
 
-import 'package:bible/src/extensions/global_key.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 
 import '../../../common/common/meta_translation_provider.dart';
 import '../../../common/common/reading_state_provider.dart';
+import '../../../extensions/global_key.dart';
 import '../../bible/translations/domain/meta_translation.dart';
 import '../data/select_book_chapter_provider.dart';
-
-const _scrollDuration = Duration(milliseconds: 200);
-
-double _scrollOffset = 0.0;
 
 Future<bool?> showTableOfContentsDialog(BuildContext context) {
   return showDialog<bool>(context: context, builder: (_) => _TableOfContents());
@@ -25,11 +21,12 @@ class _TableOfContents extends StatefulWidget {
 
 class _TableOfContentsState extends State<_TableOfContents> {
   late ScrollController _controller;
-  String _filterText = '';
+
+  final _filterController = StreamController<String>()..add('');
 
   @override
   void initState() {
-    _controller = ScrollController(initialScrollOffset: _scrollOffset);
+    _controller = ScrollController(initialScrollOffset: provider.scrollOffset);
 
     super.initState();
   }
@@ -40,9 +37,10 @@ class _TableOfContentsState extends State<_TableOfContents> {
     super.dispose();
   }
 
-  bool _filter(MetaBook book) => book.title.toLowerCase().contains(
-        _filterText.toLowerCase(),
-      );
+  SelectBookChapterProvider get provider =>
+      context.read<SelectBookChapterProvider>();
+
+  void _setFilter(String filter) => _filterController.add(filter);
 
   @override
   Widget build(BuildContext context) {
@@ -63,21 +61,32 @@ class _TableOfContentsState extends State<_TableOfContents> {
             SliverPersistentHeader(
               pinned: true,
               delegate: _SearchSliverPersistentHeader(
-                onChanged: (s) => setState(() {
-                  _filterText = s;
-                }),
+                onChanged: _setFilter,
               ),
             ),
             Consumer<MetaTranslationProvider>(
-              builder: (context, value, Widget? child) {
+              builder: (context, value, child) {
                 final translation = value.translation;
 
                 if (translation == null) {
-                  return CircularProgressIndicator();
+                  return Container();
                 }
 
-                return _BookSelectView(
-                  books: translation.books.where(_filter).toList(),
+                return StreamBuilder(
+                  stream: _filterController.stream,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError || !snapshot.hasData) {
+                      return SliverToBoxAdapter(child: Container());
+                    }
+
+                    final books = translation.books
+                        .where(
+                          (b) => b.title.toLowerCase().contains(snapshot.data!),
+                        )
+                        .toList();
+
+                    return _BookSelectList(books: books);
+                  },
                 );
               },
             ),
@@ -165,20 +174,20 @@ const borderlessInputDecoration = InputDecoration(
   enabledBorder: InputBorder.none,
 );
 
-class _BookSelectView extends StatefulWidget {
+class _BookSelectList extends StatefulWidget {
   final List<MetaBook> books;
 
-  const _BookSelectView({
+  const _BookSelectList({
     required this.books,
   });
 
   @override
-  State<_BookSelectView> createState() => _BookSelectViewState();
+  State<_BookSelectList> createState() => _BookSelectListState();
 }
 
 const _kExpand = Duration(milliseconds: 200);
 
-class _BookSelectViewState extends State<_BookSelectView> {
+class _BookSelectListState extends State<_BookSelectList> {
   String? _initiallyExpanded;
   final _bookKeys = <GlobalKey>[];
   final _controllers = <ExpansionTileController>[];
@@ -202,9 +211,8 @@ class _BookSelectViewState extends State<_BookSelectView> {
       }
     }
 
-    if (provider.selectedChapter != null) {
-      _initiallyExpanded = provider.selectedBookId;
-    }
+    _initiallyExpanded = provider.initiallyExpandedBookId;
+
     super.initState();
   }
 
@@ -221,8 +229,7 @@ class _BookSelectViewState extends State<_BookSelectView> {
 
     _tryCollapse(_expanded);
     _expanded = _controllers[index];
-    provider.selectBook(widget.books[index].id);
-    readingState.setBook(widget.books[index].file);
+    provider.selectBook(widget.books[index]);
     Future.delayed(delay).then((_) => _bookKeys[index].ensureContentVisible());
   }
 
@@ -278,10 +285,8 @@ class _BookSelectViewState extends State<_BookSelectView> {
                   chapters: widget.books[index].chapters.length,
                   onChapterSelected: (i) {
                     provider.selectChapter(i);
-                    readingState.setChapter(i);
-                    _initiallyExpanded = widget.books[index].id;
-                    _scrollOffset =
-                        Scrollable.of(context).deltaToScrollOrigin.distance;
+                    provider.setScrollOffset(
+                        Scrollable.of(context).deltaToScrollOrigin.distance);
                     Navigator.of(context).pop(true);
                   },
                 ),

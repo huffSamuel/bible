@@ -1,7 +1,8 @@
 ## Table of Contents
-[ ] Persist scroll state
-[ ] Persist book expanded state
+[x] Persist scroll state
+[x] Persist book expanded state
 [ ] Show verse picker after chapter select
+[ ] Shift state off into Provider
 
 ## Reader
 [ ] Tap to select verses
