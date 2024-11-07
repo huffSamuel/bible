@@ -24,7 +24,7 @@ class _TableOfContents extends StatefulWidget {
 class _TableOfContentsState extends State<_TableOfContents> {
   late ScrollController _controller;
 
-  final _filterController = StreamController<String>()..add('');
+  String _filterText = '';
 
   @override
   void initState() {
@@ -43,7 +43,13 @@ class _TableOfContentsState extends State<_TableOfContents> {
   SelectBookChapterProvider get _provider =>
       context.read<SelectBookChapterProvider>();
 
-  void _setFilter(String filter) => _filterController.add(filter);
+  bool _filterFn(MetaBook b) {
+    return b.title.toLowerCase().contains(_filterText);
+  }
+
+  void _setFilter(String filter) => setState(() {
+        _filterText = filter.toLowerCase();
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -75,21 +81,8 @@ class _TableOfContentsState extends State<_TableOfContents> {
                   return Container();
                 }
 
-                return StreamBuilder(
-                  stream: _filterController.stream,
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError || !snapshot.hasData) {
-                      return SliverToBoxAdapter(child: Container());
-                    }
-
-                    final books = translation.books
-                        .where(
-                          (b) => b.title.toLowerCase().contains(snapshot.data!),
-                        )
-                        .toList();
-
-                    return _BookSelectList(books: books);
-                  },
+                return _BookSelectList(
+                  books: translation.books.where(_filterFn).toList(),
                 );
               },
             ),
@@ -236,7 +229,8 @@ class _BookSelectListState extends State<_BookSelectList> {
   }
 
   void _expand(int index) {
-    final delay = (_expanded == null ? _kExpand : _kExpand * 1.1) * timeDilation;
+    final delay =
+        (_expanded == null ? _kExpand : _kExpand * 1.1) * timeDilation;
 
     _tryCollapse(_expanded);
     _expanded = _controllers[index];
