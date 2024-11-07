@@ -1,7 +1,12 @@
+import 'package:bible/src/common/common/meta_translation_provider.dart';
+import 'package:bible/src/extensions/build_context_extension.dart';
+import 'package:bible/src/features/select_book_chapter/presentation/select_book_chapter.dart';
+import 'package:bible/src/features/select_translation/presentation/select_translation_view.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../packages/usfm/src/chapter.dart';
@@ -141,6 +146,19 @@ class _ReaderAppBar extends StatelessWidget {
           icon: const Icon(
             Icons.text_fields_rounded,
           ),
+        ),
+        const SizedBox(width: 4.0),
+        FilledButton.tonalIcon(
+          label: Text(
+            context.watch<ReadingStateProvider>().translation,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          icon: Icon(LineAwesomeIcons.book_solid),
+          onPressed: () {
+            showSelectTranslationDialog(context);
+          },
         ),
       ],
       floating: true,
@@ -415,16 +433,14 @@ class _BookHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: () {
-          print('TODO: OverlayContainer.fullScreenDialog TableOfContents');
-        },
+        onTap: () => showTableOfContentsDialog(context),
         child: Text(
           label.trim(),
-          style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                fontFamily: DefaultTextStyle.of(context).style.fontFamily,
-                color: const Color.fromARGB(255, 104, 103, 103),
-                fontWeight: FontWeight.w600,
-              ),
+          style: context.textTheme.titleLarge!.copyWith(
+            fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+            color: const Color.fromARGB(255, 104, 103, 103),
+            fontWeight: FontWeight.w600,
+          ),
         ),
       );
 }
@@ -435,10 +451,13 @@ class _ChapterHeading extends StatelessWidget {
   const _ChapterHeading({required this.label});
 
   @override
-  Widget build(BuildContext context) => Text(
-        label,
-        style: Theme.of(context).textTheme.displayMedium!.copyWith(
-              fontFamily: DefaultTextStyle.of(context).style.fontFamily,
-            ),
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: () => showTableOfContentsDialog(context),
+        child: Text(
+          label,
+          style: context.textTheme.displayMedium!.copyWith(
+                fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+              ),
+        ),
       );
 }

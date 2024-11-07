@@ -61,10 +61,10 @@ void main() {
   ];
 
   final meta = Meta()
-    ..translation = 'King James Version'
-    ..abbreviation = 'KJV';
+    ..translation = 'King James Version + Apocrypha'
+    ..abbreviation = 'KJV+A';
 
-  final books = Directory('./assets/text/asv')
+  final books = Directory('./assets/text/kjv_a')
       .listSync()
       .whereType<File>()
       .where((x) => x.path.endsWith('.usfm'))
@@ -137,7 +137,7 @@ void main() {
     meta.books.add(metaBook);
   }
 
-  File('./assets/text/asv/meta.json').writeAsStringSync(jsonEncode(meta.toJson()));
+  File('./assets/text/kjv_a/meta.json').writeAsStringSync(jsonEncode(meta.toJson()));
 }
 
 class Meta {

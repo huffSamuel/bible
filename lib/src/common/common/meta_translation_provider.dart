@@ -15,14 +15,18 @@ class MetaTranslationProvider with ChangeNotifier {
   final TranslationRepository _repo;
 
   MetaTranslationProvider(this._repo) {
-    selectTranslation('');
+    selectTranslation('kjv');
   }
 
   MetaTranslation? _translation;
   MetaTranslation? get translation => _translation;
 
+  void downloadTranslation(String abbr) {
+    // TODO: Implement downloading
+  }
+
   void selectTranslation(String abbr) {
-    _repo.getTranslation().then((t) {
+    _repo.getTranslation(abbr).then((t) {
       _translation = t;
       notifyListeners();
     });

@@ -1,5 +1,7 @@
-import 'package:bible/src/features/nearby_churches/presentation/nearby_church_card.dart';
 import 'package:flutter/material.dart';
+
+import '../../extensions/build_context_extension.dart';
+import '../nearby_churches/presentation/nearby_church_card.dart';
 
 class MyChurchView extends StatelessWidget {
   @override
@@ -12,7 +14,7 @@ class MyChurchView extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Text(
               'MyChurch',
-              style: Theme.of(context).textTheme.headlineLarge,
+              style: context.textTheme.headlineLarge,
             ),
           ),
           NearbyChurchView()

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../extensions/build_context_extension.dart';
+
 class AdvertiseReadingPlanCard extends StatelessWidget {
   const AdvertiseReadingPlanCard({super.key});
 
@@ -13,7 +15,7 @@ class AdvertiseReadingPlanCard extends StatelessWidget {
           children: [
             Text(
               'Reading Plan',
-              style: Theme.of(context).textTheme.titleLarge,
+              style: context.textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
             Text(

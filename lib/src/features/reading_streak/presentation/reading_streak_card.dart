@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../../extensions/build_context_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
@@ -12,7 +13,7 @@ class ReadingStreakCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final streak = ReadingStreakRepository().get();
-    final theme = Theme.of(context).textTheme;
+    final theme = context.textTheme;
 
     return Card(
       child: Padding(

@@ -16,7 +16,7 @@ class MetaTranslation {
   factory MetaTranslation.fromJson(Map<String, dynamic> json) {
     return MetaTranslation(
       json['translation'] as String,
-      'KJV',
+      json['abbreviation'],
       (json['books'] as List<dynamic>)
           .map((x) => MetaBook.fromJson(x))
           .toList(),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../extensions/build_context_extension.dart';
+
 class ActiveReadingPlanCard extends StatelessWidget {
   const ActiveReadingPlanCard({super.key});
 
@@ -13,11 +15,11 @@ class ActiveReadingPlanCard extends StatelessWidget {
           children: [
             Text(
               'Reading Plan',
-              style: Theme.of(context).textTheme.titleLarge,
+              style: context.textTheme.titleLarge,
             ),
             Text(
               'The One Year Bible',
-              style: Theme.of(context).textTheme.labelSmall,
+              style: context.textTheme.labelSmall,
             ),
             ListTile(
               leading: Icon(Icons.check_circle),

@@ -10,6 +10,8 @@ import '../../../extensions/global_key.dart';
 import '../../bible/translations/domain/meta_translation.dart';
 import '../data/select_book_chapter_provider.dart';
 
+const _chapterTargetSize = 52;
+
 Future<bool?> showTableOfContentsDialog(BuildContext context) {
   return showDialog<bool>(context: context, builder: (_) => _TableOfContents());
 }
@@ -26,7 +28,8 @@ class _TableOfContentsState extends State<_TableOfContents> {
 
   @override
   void initState() {
-    _controller = ScrollController(initialScrollOffset: provider.scrollOffset);
+    print('Restoring scroll offset: ${_provider.scrollOffset}');
+    _controller = ScrollController(initialScrollOffset: _provider.scrollOffset);
 
     super.initState();
   }
@@ -37,7 +40,7 @@ class _TableOfContentsState extends State<_TableOfContents> {
     super.dispose();
   }
 
-  SelectBookChapterProvider get provider =>
+  SelectBookChapterProvider get _provider =>
       context.read<SelectBookChapterProvider>();
 
   void _setFilter(String filter) => _filterController.add(filter);
@@ -216,6 +219,14 @@ class _BookSelectListState extends State<_BookSelectList> {
     super.initState();
   }
 
+  void _onExpansionChanged(bool expanded, int index) {
+    if (expanded) {
+      _expand(index);
+    } else {
+      _collapse(index);
+    }
+  }
+
   void _tryCollapse(ExpansionTileController? controller) {
     try {
       controller?.collapse();
@@ -259,13 +270,10 @@ class _BookSelectListState extends State<_BookSelectList> {
             ),
             key: _bookKeys[index],
             initiallyExpanded: _initiallyExpanded == widget.books[index].id,
-            onExpansionChanged: (expanded) {
-              if (expanded) {
-                _expand(index);
-              } else {
-                _collapse(index);
-              }
-            },
+            onExpansionChanged: (expanded) => _onExpansionChanged(
+              expanded,
+              index,
+            ),
             showTrailingIcon: false,
             title: Text(
               widget.books[index].title,
@@ -311,11 +319,10 @@ class _ChapterGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tapTargetWidth = 52;
     final spacing = 6;
 
     final width = MediaQuery.of(context).size.width;
-    final count = ((width - spacing) / (tapTargetWidth + spacing)).floor();
+    final count = ((width - spacing) / (_chapterTargetSize + spacing)).floor();
 
     return GridView.count(
       physics: NeverScrollableScrollPhysics(),
@@ -336,9 +343,7 @@ class _ChapterGrid extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12.0),
                 ),
               ),
-              onPressed: () {
-                onChapterSelected(i);
-              },
+              onPressed: () => onChapterSelected(i),
               child: Text(
                 (i + 1).toString(),
               ),

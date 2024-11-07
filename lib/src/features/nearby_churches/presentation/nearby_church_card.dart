@@ -1,7 +1,8 @@
+import 'package:flutter/material.dart';
+
+import '../../../extensions/build_context_extension.dart';
 import '../../church/presentation/church_card.dart';
 import '../data/nearby_church_repository.dart';
-import '../domain/nearby_church.dart';
-import 'package:flutter/material.dart';
 
 class NearbyChurchView extends StatelessWidget {
   @override
@@ -15,7 +16,7 @@ class NearbyChurchView extends StatelessWidget {
           padding: const EdgeInsets.only(left: 8.0),
           child: Text(
             'Churches Nearby',
-            style: Theme.of(context).textTheme.titleLarge,
+            style: context.textTheme.titleLarge,
           ),
         ),
         const SizedBox(height: 12),
