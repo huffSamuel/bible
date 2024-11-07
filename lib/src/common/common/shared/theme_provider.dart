@@ -5,9 +5,6 @@ import '../../../features/theme/colors.dart';
 
 final themeProvider = ChangeNotifierProvider(create: (_) => ThemeProvider());
 
-// There are 2 main themes, reader theme and app theme.
-// App theme is driven by reader theme, e.g. darkness
-
 enum SchemeMode {
   app,
   reader,

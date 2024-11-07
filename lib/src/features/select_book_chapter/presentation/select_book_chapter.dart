@@ -236,7 +236,7 @@ class _BookSelectListState extends State<_BookSelectList> {
   }
 
   void _expand(int index) {
-    final delay = (_expanded != null ? _kExpand : _kExpand * 2) * timeDilation;
+    final delay = (_expanded == null ? _kExpand : _kExpand * 1.1) * timeDilation;
 
     _tryCollapse(_expanded);
     _expanded = _controllers[index];
