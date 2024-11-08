@@ -18,7 +18,7 @@ class TranslationRepository {
 
   Future<MetaTranslation> _getTranslation(String abbreviation) async {
     final c =
-        await rootBundle.loadString('assets/text/$abbreviation/meta.json');
+        await rootBundle.loadString('assets/text/${abbreviation.toLowerCase()}/meta.json');
     return MetaTranslation.fromJson(jsonDecode(c));
   }
 }

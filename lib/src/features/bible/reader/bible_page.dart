@@ -1,12 +1,7 @@
-import 'package:bible/src/common/common/meta_translation_provider.dart';
-import 'package:bible/src/extensions/build_context_extension.dart';
-import 'package:bible/src/features/select_book_chapter/presentation/select_book_chapter.dart';
-import 'package:bible/src/features/select_translation/presentation/select_translation_view.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../packages/usfm/src/chapter.dart';
@@ -17,6 +12,9 @@ import '../../../../packages/usfm_flutter/book_style.dart';
 import '../../../common/common/reading_state_provider.dart';
 import '../../../common/common/reading_theme_provider.dart';
 import '../../../common/common/selection_provider.dart';
+import '../../../extensions/build_context_extension.dart';
+import '../../select_book_chapter/presentation/select_book_chapter.dart';
+import '../../select_translation/presentation/select_translation_button.dart';
 import 'options/reader_bottom_sheet.dart';
 
 const _fadeInDuration = Duration(milliseconds: 275);
@@ -39,7 +37,6 @@ class _BiblePageState extends State<BiblePage>
 
   final _duration = const Duration(milliseconds: 275);
 
-  bool _expanded = true;
   String? _header;
 
   @override
@@ -73,54 +70,36 @@ class _BiblePageState extends State<BiblePage>
         curve: Curves.easeInOut,
       );
 
-  bool _onNotification(UserScrollNotification not) {
-    if (not.direction == ScrollDirection.reverse && _expanded) {
-      setState(() {
-        _expanded = false;
-      });
-    } else if (not.direction == ScrollDirection.forward && !_expanded) {
-      setState(() {
-        _expanded = true;
-      });
-    }
-
-    return true;
-  }
-
-  double get _bottomContainerHeight => _expanded ? 112 : kToolbarHeight;
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
 
-    return NotificationListener<UserScrollNotification>(
-      onNotification: _onNotification,
-      child: AnimatedReaderTheme(
-        child: CustomScrollView(
-          controller: widget.controller,
-          slivers: [
-            _ReaderAppBar(
-              showBottomSheet: () => showModalBottomSheet(
-                context: context,
-                builder: (context) => const ReaderBottomSheet(),
-                useRootNavigator: true,
+    return AnimatedReaderTheme(
+      child: CustomScrollView(
+        controller: widget.controller,
+        slivers: [
+          _ReaderAppBar(
+            showBottomSheet: () => showModalBottomSheet(
+              context: context,
+              builder: (context) => const ReaderBottomSheet(),
+              useRootNavigator: true,
+            ),
+          ),
+          // TODO: It's possible to put the paragraphs (and headings) here instead
+          // of in the ReaderChapterView. This would facilitate a "scrollToIndex" method
+          // that could scroll to the paragraph that contains the target verse,
+          // then scroll to the specific verse index within that paragraph.
+          const _ReaderChapterView(),
+          SliverToBoxAdapter(
+            child: Consumer<SelectionProvider>(
+              builder: (innerContext, state, child) => AnimatedSize(
+                duration: Duration(milliseconds: 225),
+                child: SizedBox(height: state.anySelected ? 125 : 0),
               ),
             ),
-            // TODO: It's possible to put the paragraphs (and headings) here instead
-            // of in the ReaderChapterView. This would facilitate a "scrollToIndex" method
-            // that could scroll to the paragraph that contains the target verse,
-            // then scroll to the specific verse index within that paragraph.
-            const _ReaderChapterView(),
-            SliverToBoxAdapter(
-              child: Consumer<SelectionProvider>(
-                builder: (innerContext, state, child) => AnimatedSize(
-                  duration: Duration(milliseconds: 225),
-                  child: SizedBox(height: state.anySelected ? 125 : 0),
-                ),
-              ),
-            )
-          ],
-        ),
+          )
+        ],
       ),
     );
   }
@@ -148,18 +127,8 @@ class _ReaderAppBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 4.0),
-        FilledButton.tonalIcon(
-          label: Text(
-            context.watch<ReadingStateProvider>().translation,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          icon: Icon(LineAwesomeIcons.book_solid),
-          onPressed: () {
-            showSelectTranslationDialog(context);
-          },
-        ),
+        SelectTranslationButton(),
+        const SizedBox(width: 4.0),
       ],
       floating: true,
     );
@@ -220,18 +189,18 @@ class ChapterView extends StatelessWidget {
             return switch (index) {
               0 => Center(
                   child: _BookHeading(
-                    label: book ?? '',
+                    label: '${book ?? ''} ${chapterIndex ?? ''}',
                   ),
                 ),
-              1 => Center(
-                  child: _ChapterHeading(
-                    label: chapterIndex ?? '',
-                  ),
-                ),
-              _ => _Paragraph(paragraph: chapter!.paragraphs[index - 2]),
+              //  => Center(
+              //     child: _ChapterHeading(
+              //       label: chapterIndex ?? '',
+              //     ),
+              //   ),
+              _ => _Paragraph(paragraph: chapter!.paragraphs[index - 1]),
             };
           },
-          childCount: chapter == null ? 1 : chapter!.paragraphs.length + 2,
+          childCount: chapter == null ? 1 : chapter!.paragraphs.length + 1,
         ),
       ),
     );
@@ -313,7 +282,9 @@ class _ParagraphState extends State<_Paragraph> {
     _recognizers.add(recognizer);
     _keys.add(key);
 
-    TextStyle style = TextStyle();
+    TextStyle style = TextStyle(
+      fontSize: context.textTheme.bodyMedium!.fontSize
+    );
 
     if (_selectionProvider.isSelected(line.verseNumber!)) {
       style = style.copyWith(
@@ -366,6 +337,7 @@ class _ParagraphState extends State<_Paragraph> {
         decoration: t?.decoration,
         fontStyle: t?.fontStyle,
         fontWeight: t?.fontWeight,
+        fontSize: t?.fontSize,
       ),
       children: s.children
           ?.map((x) => _createSpan(
@@ -406,21 +378,25 @@ class _ParagraphState extends State<_Paragraph> {
       insets = insets + t!.edgeInsets!;
     }
 
-    var w = Padding(
+    Widget w = Padding(
       padding: insets,
       child: Text.rich(
         TextSpan(
           children: chunks,
           style: TextStyle(
-            color: t?.color,
-            decoration: t?.decoration,
-            fontStyle: t?.fontStyle,
-            fontWeight: t?.fontWeight,
-          ),
+              color: t?.color,
+              decoration: t?.decoration,
+              fontStyle: t?.fontStyle,
+              fontWeight: t?.fontWeight,
+              fontSize: t?.fontSize),
         ),
-        // textAlign: t?.textAlign,
+        textAlign: t?.textAlign,
       ),
     );
+
+    // if (t?.textAlign == TextAlign.center) {
+    //   w = Center(child: w);
+    // }
 
     return w;
   }
@@ -434,30 +410,19 @@ class _BookHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GestureDetector(
         onTap: () => showTableOfContentsDialog(context),
-        child: Text(
-          label.trim(),
-          style: context.textTheme.titleLarge!.copyWith(
-            fontFamily: DefaultTextStyle.of(context).style.fontFamily,
-            color: const Color.fromARGB(255, 104, 103, 103),
-            fontWeight: FontWeight.w600,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12.0),
+          child: Text(
+            label.trim().toUpperCase(),
+            style: context.textTheme.titleLarge!.copyWith(
+              fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+              color: Theme.of(context).colorScheme.secondary,
+              fontWeight: FontWeight.w300,
+              letterSpacing: 0,
+              fontSize: 26.0
+            ),
           ),
         ),
       );
 }
 
-class _ChapterHeading extends StatelessWidget {
-  final String label;
-
-  const _ChapterHeading({required this.label});
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: () => showTableOfContentsDialog(context),
-        child: Text(
-          label,
-          style: context.textTheme.displayMedium!.copyWith(
-                fontFamily: DefaultTextStyle.of(context).style.fontFamily,
-              ),
-        ),
-      );
-}

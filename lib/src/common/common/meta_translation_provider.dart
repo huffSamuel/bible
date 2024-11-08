@@ -26,7 +26,7 @@ class MetaTranslationProvider with ChangeNotifier {
   }
 
   void selectTranslation(String abbr) {
-    _repo.getTranslation(abbr).then((t) {
+    _repo.getTranslation(abbr.toLowerCase()).then((t) {
       _translation = t;
       notifyListeners();
     });

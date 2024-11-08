@@ -17,7 +17,7 @@ class ReadingStateProvider with ChangeNotifier {
   String? get header => _book?.header;
   List<Chapter<LazyParagraph>>? get chapters => _book?.chapters;
 
-  String get translation => translationProvider.translation!.abbreviation;
+  String get translation => translationProvider.translation!.abbreviation.toLowerCase();
 
   ReadingStateProvider(this.translationProvider) {
     translationProvider.addListener(_onTranslationChanged);

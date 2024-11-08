@@ -10,45 +10,34 @@ class BookStyle {
 class BookStyleData with Diagnosticable {
   const BookStyleData();
 
-  final MarkerStyle? h = const MarkerStyle(
-    fontSize: 12.0,
-  );
-
-  final MarkerStyle? w = const MarkerStyle(fontSize: 12.0);
   final MarkerStyle? wj = const MarkerStyle(
-    fontSize: 12.0,
-    color: Colors.red,
+    color: Color.fromARGB(255, 210, 56, 45),
   );
 
   final MarkerStyle nd = const MarkerStyle(
-    fontSize: 12.0,
     decoration: TextDecoration.underline,
   );
 
   final MarkerStyle tl = const MarkerStyle(
-    fontSize: 12.0,
     fontStyle: FontStyle.italic,
   );
 
   final MarkerStyle p = const MarkerStyle(
-    fontSize: 12.0,
     firstLineIndent: 4.0,
   );
 
   final MarkerStyle qs = const MarkerStyle(
-    fontSize: 12.0,
     fontStyle: FontStyle.italic,
   );
 
   final MarkerStyle d = const MarkerStyle(
-    fontSize: 12.0,
+    scale: 18/16,
     fontStyle: FontStyle.italic,
     textAlign: TextAlign.center,
     edgeInsets: EdgeInsets.symmetric(horizontal: 4.0),
   );
 
   final MarkerStyle s1 = const MarkerStyle(
-    fontSize: 12.0,
     fontStyle: FontStyle.normal,
     fontWeight: FontWeight.bold,
   );
@@ -71,7 +60,7 @@ class BookStyleData with Diagnosticable {
         return s1;
     }
 
-    return null;
+    return MarkerStyle();
   }
 
   @Deprecated('')
@@ -97,16 +86,16 @@ class MarkerStyle {
   final TextAlign? textAlign;
   final EdgeInsets? edgeInsets;
 
-  const MarkerStyle({
-    required this.fontSize,
-    this.color,
-    this.decoration,
-    this.fontStyle,
-    this.firstLineIndent,
-    this.textAlign,
-    this.edgeInsets,
-    this.fontWeight,
-  });
+  const MarkerStyle(
+      {this.color,
+      this.decoration,
+      this.fontStyle,
+      this.firstLineIndent,
+      this.textAlign,
+      this.edgeInsets,
+      this.fontWeight,
+      double scale = 1.0})
+      : fontSize = 16.0 * scale;
 }
 
  // spell-checker: disable

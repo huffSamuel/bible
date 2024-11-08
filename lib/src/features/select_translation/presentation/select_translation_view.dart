@@ -121,6 +121,7 @@ class _DownloadedTranslationListTile extends StatelessWidget {
         leading: isDownloaded ? null : Icon(Icons.download_rounded),
         subtitle: Text(translation.name),
         trailing: IconButton(
+          tooltip: 'About ${translation.abbreviation}',
           icon: Icon(Icons.info_outline_rounded),
           onPressed: () {},
         ),
