@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
-import '../domain/meta_translation.dart';
+import '../domain/meta_book.dart';
 
 class TranslationRepository {
-  MetaTranslation? _translation;
+  MetaBible? _translation;
 
-  Future<MetaTranslation> getTranslation(String abbreviation) async {
+  Future<MetaBible> getTranslation(String abbreviation) async {
     if (_translation?.abbreviation == abbreviation) {
       return _translation!;
     }
@@ -16,9 +16,9 @@ class TranslationRepository {
     return _translation!;
   }
 
-  Future<MetaTranslation> _getTranslation(String abbreviation) async {
+  Future<MetaBible> _getTranslation(String abbreviation) async {
     final c =
         await rootBundle.loadString('assets/text/${abbreviation.toLowerCase()}/meta.json');
-    return MetaTranslation.fromJson(jsonDecode(c));
+    return MetaBible.fromJson(jsonDecode(c));
   }
 }

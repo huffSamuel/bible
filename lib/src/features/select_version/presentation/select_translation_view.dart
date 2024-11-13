@@ -1,35 +1,30 @@
-import 'package:bible/src/common/common/meta_translation_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../common/common/meta_translation_provider.dart';
 import '../../../extensions/build_context_extension.dart';
+import '../data/translation_repository.dart';
+import '../domain/translation.dart';
 
 void showSelectTranslationDialog(BuildContext context) {
   showDialog(context: context, builder: (_) => SelectTranslationView());
 }
 
-class Translation {
-  final String abbreviation;
-  final String name;
-
-  const Translation({required this.abbreviation, required this.name});
-}
-
-const translations = [
-  Translation(abbreviation: 'KJV', name: 'King James Version'),
-  Translation(abbreviation: 'ASV', name: 'American Standard Version'),
-];
-
-const availableTranslations = [
-  Translation(abbreviation: 'NIV', name: 'New International Version'),
-  Translation(abbreviation: 'ESV', name: 'English Standard Version'),
-];
-
 class SelectTranslationView extends StatelessWidget {
-  const SelectTranslationView({super.key});
+  final _repo = VersionRepository();
+
+  SelectTranslationView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final translations = _repo.getOnDevice();
+    final availableTranslations = _repo
+        .getAll()
+        ..removeWhere(
+          (x) => translations.contains(x),
+        )
+        ..toList();
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -93,7 +88,7 @@ class SelectTranslationView extends StatelessWidget {
 
 class _DownloadedTranslationListTile extends StatelessWidget {
   final bool isDownloaded;
-  final Translation translation;
+  final BibleVersion translation;
   final VoidCallback onTap;
 
   const _DownloadedTranslationListTile({
@@ -119,7 +114,7 @@ class _DownloadedTranslationListTile extends StatelessWidget {
         title: Text(translation.abbreviation,
             style: TextStyle(fontWeight: FontWeight.w700)),
         leading: isDownloaded ? null : Icon(Icons.download_rounded),
-        subtitle: Text(translation.name),
+        subtitle: Text(translation.title),
         trailing: IconButton(
           tooltip: 'About ${translation.abbreviation}',
           icon: Icon(Icons.info_outline_rounded),

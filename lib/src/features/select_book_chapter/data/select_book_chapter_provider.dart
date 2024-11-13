@@ -1,5 +1,5 @@
-import 'package:bible/src/common/common/reading_state_provider.dart';
-import 'package:bible/src/features/bible/translations/domain/meta_translation.dart';
+import 'package:bible/src/features/bible/reader/data/reading_state_provider.dart';
+import 'package:bible/src/features/bible/translations/domain/meta_book.dart';
 import 'package:provider/provider.dart';
 
 final selectBookChapterProvider = Provider(

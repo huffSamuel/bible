@@ -1,9 +1,9 @@
-import 'package:bible/src/common/common/shared/theme_provider.dart';
+import 'package:bible/src/features/theme/data/theme_provider.dart';
+import 'package:bible/src/features/theme/data/theme_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../common/common/reading_theme_provider.dart';
-import 'reader_theme.dart';
+import '../data/reader_settings_provider.dart';
 import 'reader_theme_preview.dart';
 
 class ReaderBottomSheetRootView extends StatelessWidget {
@@ -48,7 +48,7 @@ class ReaderBottomSheetRootView extends StatelessWidget {
                   ),
                   child: const Icon(Icons.text_decrease),
                   onPressed: () {
-                    context.read<ReadingThemeProvider>().scaleDown();
+                    context.read<ReaderSettingsProvider>().scaleDown();
                   },
                 ),
               ),
@@ -62,7 +62,7 @@ class ReaderBottomSheetRootView extends StatelessWidget {
                     shape: _endButtonShape,
                   ),
                   onPressed: () {
-                    context.read<ReadingThemeProvider>().scaleUp();
+                    context.read<ReaderSettingsProvider>().scaleUp();
                   },
                   child: const Icon(Icons.text_increase),
                 ),
@@ -70,7 +70,7 @@ class ReaderBottomSheetRootView extends StatelessWidget {
             ],
           ),
         ),
-        Consumer<ReadingThemeProvider>(
+        Consumer<ReaderSettingsProvider>(
           builder: (context, theme, child) => ListTile(
             title: const Text('Font'),
             subtitle: Text(theme.textTheme.fontFamily),
@@ -84,10 +84,10 @@ class ReaderBottomSheetRootView extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                ...ReaderThemes.all.map(
+                ...t.readerColorSchemes.map(
                   (x) => ReaderThemePreview(
-                    colorScheme: x,
-                    selected: x == t.readerColorScheme,
+                    readerColorScheme: x,
+                    selected: x.id == t.readerColorScheme.id,
                   ),
                 ),
               ],

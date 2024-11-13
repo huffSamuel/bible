@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../common/common/reading_theme_provider.dart';
+import 'reader/data/reader_settings_provider.dart';
 import 'reader/bible_page.dart';
 
 class BibleView extends StatelessWidget {
@@ -14,7 +14,7 @@ class BibleView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ReadingThemeProvider>(
+    return Consumer<ReaderSettingsProvider>(
       builder: (
         innerContext,
         theme,

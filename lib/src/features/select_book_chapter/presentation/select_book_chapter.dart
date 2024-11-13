@@ -5,9 +5,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 
 import '../../../common/common/meta_translation_provider.dart';
-import '../../../common/common/reading_state_provider.dart';
+import '../../bible/reader/data/reading_state_provider.dart';
 import '../../../extensions/global_key.dart';
-import '../../bible/translations/domain/meta_translation.dart';
+import '../../bible/translations/domain/meta_book.dart';
 import '../data/select_book_chapter_provider.dart';
 
 const _chapterTargetSize = 52;
@@ -28,7 +28,6 @@ class _TableOfContentsState extends State<_TableOfContents> {
 
   @override
   void initState() {
-    print('Restoring scroll offset: ${_provider.scrollOffset}');
     _controller = ScrollController(initialScrollOffset: _provider.scrollOffset);
 
     super.initState();

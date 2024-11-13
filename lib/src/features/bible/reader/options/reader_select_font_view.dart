@@ -1,7 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../extensions/brightness_extension.dart';
-import '../../../theme/colors.dart';
+import '../../../theme/domain/colors.dart';
+import '../data/reader_settings_provider.dart';
+
+class ReaderSelectFontView extends StatelessWidget {
+  final VoidCallback onBackTapped;
+
+  const ReaderSelectFontView({
+    super.key,
+    required this.onBackTapped,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ReaderSettingsProvider>(
+      builder: (context, theme, child) => ListView(children: [
+        child!,
+        ...theme.fontFamilies.map(
+          (x) => FontSelectListTile(
+            fontFamily: x,
+            onTap: () => theme.setFontFamily(x),
+            selected: theme.textTheme.fontFamily == x,
+          ),
+        ),
+        FontSelectListTile(
+          fontFamily: 'Some fake font',
+          onTap: () {},
+          available: false,
+        )
+      ]),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: IconButton(
+          icon: Icon(Icons.chevron_left),
+          onPressed: onBackTapped,
+        ),
+      ),
+    );
+  }
+}
 
 class FontSelectListTile extends StatelessWidget {
   final String fontFamily;

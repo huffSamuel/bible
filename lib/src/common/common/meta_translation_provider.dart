@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/bible/translations/data/translation_repository.dart';
-import '../../features/bible/translations/domain/meta_translation.dart';
+import '../../features/bible/translations/domain/meta_book.dart';
 
 final metaTranslationProvider = ChangeNotifierProvider(
   create: (_) => MetaTranslationProvider(
@@ -18,8 +18,8 @@ class MetaTranslationProvider with ChangeNotifier {
     selectTranslation('kjv');
   }
 
-  MetaTranslation? _translation;
-  MetaTranslation? get translation => _translation;
+  MetaBible? _translation;
+  MetaBible? get translation => _translation;
 
   void downloadTranslation(String abbr) {
     // TODO: Implement downloading

@@ -1,17 +1,18 @@
+import 'package:bible/src/extensions/brightness_extension.dart';
+import 'package:bible/src/features/theme/domain/reader_color_scheme.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../common/common/shared/theme_provider.dart';
-import '../../../../extensions/brightness_extension.dart';
-import '../../../theme/colors.dart';
+import '../../../theme/data/theme_provider.dart';
+import '../../../theme/domain/colors.dart';
 
 class ReaderThemePreview extends StatelessWidget {
-  final ColorScheme colorScheme;
+  final ReaderColorScheme readerColorScheme;
   final bool selected;
 
   const ReaderThemePreview({
     super.key,
-    required this.colorScheme,
+    required this.readerColorScheme,
     required this.selected,
   });
 
@@ -27,9 +28,11 @@ class ReaderThemePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = readerColorScheme.colorScheme;
+
     return GestureDetector(
       onTap: () {
-        context.read<ThemeProvider>().setReaderScheme(colorScheme);
+        context.read<ThemeProvider>().setReaderScheme(readerColorScheme);
       },
       child: Column(
         children: [

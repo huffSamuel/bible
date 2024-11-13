@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../common/common/shared/bottom_sheet_content.dart';
-import 'font_select_view.dart';
+import 'reader_select_font_view.dart';
 import 'reader_bottom_sheet_root_view.dart';
 
 class ReaderBottomSheet extends StatefulWidget {
@@ -37,7 +37,7 @@ class _ReaderBottomSheetState extends State<ReaderBottomSheet>
           ),
         ),
         BottomSheetContent(
-          child: FontSelectView(
+          child: ReaderSelectFontView(
             onBackTapped: () => _controller.animateTo(0),
           ),
         ),

@@ -1,0 +1,4 @@
+enum SchemeMode {
+  app,
+  reader,
+}

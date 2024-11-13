@@ -1,5 +1,4 @@
-/// Metadata about a translation
-class MetaTranslation {
+class MetaBible {
   /// The name of this translation.
   /// Example: King James Version
   final String translation;
@@ -11,10 +10,10 @@ class MetaTranslation {
   /// A list of books in this translation.
   final List<MetaBook> books;
 
-  MetaTranslation(this.translation, this.abbreviation, this.books);
+  MetaBible(this.translation, this.abbreviation, this.books);
 
-  factory MetaTranslation.fromJson(Map<String, dynamic> json) {
-    return MetaTranslation(
+  factory MetaBible.fromJson(Map<String, dynamic> json) {
+    return MetaBible(
       json['translation'] as String,
       json['abbreviation'],
       (json['books'] as List<dynamic>)

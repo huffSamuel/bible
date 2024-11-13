@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../extensions/brightness_extension.dart';
+import '../../../extensions/brightness_extension.dart';
 
 const notQuiteWhite = Color(0xfff8f7f6);
 const notQuiteBlack = Color(0xff0d0b09);

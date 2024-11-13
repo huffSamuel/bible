@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../../packages/usfm/usfm.dart';
-import 'meta_translation_provider.dart';
+import '../../../../../packages/usfm/usfm.dart';
+import '../../../../common/common/meta_translation_provider.dart';
 
 final readingStateProvider = ChangeNotifierProvider(
     create: (c) => ReadingStateProvider(c.read<MetaTranslationProvider>()));
 
+// We need to include scroll position in this
 class ReadingStateProvider with ChangeNotifier {
   int _chapterIndex = -1;
   LazyBook? _book;

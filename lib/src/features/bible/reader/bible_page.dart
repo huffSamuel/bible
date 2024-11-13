@@ -9,12 +9,12 @@ import '../../../../packages/usfm/src/lazy/lazy_paragraph.dart';
 import '../../../../packages/usfm/src/span.dart';
 import '../../../../packages/usfm/src/verse.dart';
 import '../../../../packages/usfm_flutter/book_style.dart';
-import '../../../common/common/reading_state_provider.dart';
-import '../../../common/common/reading_theme_provider.dart';
+import 'data/reading_state_provider.dart';
+import 'data/reader_settings_provider.dart';
 import '../../../common/common/selection_provider.dart';
 import '../../../extensions/build_context_extension.dart';
 import '../../select_book_chapter/presentation/select_book_chapter.dart';
-import '../../select_translation/presentation/select_translation_button.dart';
+import '../../select_version/presentation/select_translation_button.dart';
 import 'options/reader_bottom_sheet.dart';
 
 const _fadeInDuration = Duration(milliseconds: 275);
@@ -217,7 +217,7 @@ class AnimatedReaderTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ReadingThemeProvider>(
+    return Consumer<ReaderSettingsProvider>(
       builder: (innerContext, theme, child) => MediaQuery(
         data: MediaQuery.of(innerContext).copyWith(
           textScaler: TextScaler.linear(theme.scale),
@@ -416,9 +416,9 @@ class _BookHeading extends StatelessWidget {
             label.trim().toUpperCase(),
             style: context.textTheme.titleLarge!.copyWith(
               fontFamily: DefaultTextStyle.of(context).style.fontFamily,
-              color: Theme.of(context).colorScheme.secondary,
-              fontWeight: FontWeight.w300,
-              letterSpacing: 0,
+              color: Theme.of(context).colorScheme.inverseSurface,
+              fontWeight: FontWeight.w400,
+              letterSpacing: -1.5,
               fontSize: 26.0
             ),
           ),
