@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../common/common/shared/separated_row.dart';
 import '../../common/presentation/bottom_sheet_host.dart';
 import '../bible/bible_view.dart';
-import '../bible/reader/data/reading_state_provider.dart';
+import '../bible/reader/data/reader_state_provider.dart';
 import '../select_book_chapter/presentation/select_book_chapter.dart';
 import '../settings/presentation/settings_view.dart';
 import '../theme/data/theme_provider.dart';

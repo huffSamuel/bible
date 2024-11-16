@@ -1,29 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../common/common/meta_translation_provider.dart';
+import '../../../common/common/bible_provider.dart';
 import '../../../extensions/build_context_extension.dart';
-import '../data/translation_repository.dart';
-import '../domain/translation.dart';
+import '../data/version_repository.dart';
+import '../domain/bible_version.dart';
 
 void showSelectTranslationDialog(BuildContext context) {
   showDialog(context: context, builder: (_) => SelectTranslationView());
 }
 
 class SelectTranslationView extends StatelessWidget {
-  final _repo = VersionRepository();
-
-  SelectTranslationView({super.key});
+  const SelectTranslationView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final translations = _repo.getOnDevice();
-    final availableTranslations = _repo
-        .getAll()
-        ..removeWhere(
-          (x) => translations.contains(x),
-        )
-        ..toList();
+    final repo = context.read<VersionRepository>();
+
+    final translations = repo.getOnDevice();
+    final allTranslations = repo.getAll();
+    final availableTranslations =
+        allTranslations.where((x) => !translations.contains(x)).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -55,8 +52,8 @@ class SelectTranslationView extends StatelessWidget {
                   isDownloaded: true,
                   onTap: () {
                     context
-                        .read<MetaTranslationProvider>()
-                        .selectTranslation(translations[index].abbreviation);
+                        .read<BibleProvider>()
+                        .selectTranslation(translations[index].id);
 
                     Navigator.of(context).pop();
                   }),

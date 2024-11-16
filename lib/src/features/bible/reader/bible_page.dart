@@ -1,6 +1,5 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -9,12 +8,12 @@ import '../../../../packages/usfm/src/lazy/lazy_paragraph.dart';
 import '../../../../packages/usfm/src/span.dart';
 import '../../../../packages/usfm/src/verse.dart';
 import '../../../../packages/usfm_flutter/book_style.dart';
-import 'data/reading_state_provider.dart';
-import 'data/reader_settings_provider.dart';
 import '../../../common/common/selection_provider.dart';
 import '../../../extensions/build_context_extension.dart';
 import '../../select_book_chapter/presentation/select_book_chapter.dart';
 import '../../select_version/presentation/select_translation_button.dart';
+import 'data/reader_settings_provider.dart';
+import 'data/reader_state_provider.dart';
 import 'options/reader_bottom_sheet.dart';
 
 const _fadeInDuration = Duration(milliseconds: 275);
@@ -69,7 +68,6 @@ class _BiblePageState extends State<BiblePage>
         duration: _duration,
         curve: Curves.easeInOut,
       );
-
 
   @override
   Widget build(BuildContext context) {
@@ -282,9 +280,8 @@ class _ParagraphState extends State<_Paragraph> {
     _recognizers.add(recognizer);
     _keys.add(key);
 
-    TextStyle style = TextStyle(
-      fontSize: context.textTheme.bodyMedium!.fontSize
-    );
+    TextStyle style =
+        TextStyle(fontSize: context.textTheme.bodyMedium!.fontSize);
 
     if (_selectionProvider.isSelected(line.verseNumber!)) {
       style = style.copyWith(
@@ -415,14 +412,12 @@ class _BookHeading extends StatelessWidget {
           child: Text(
             label.trim().toUpperCase(),
             style: context.textTheme.titleLarge!.copyWith(
-              fontFamily: DefaultTextStyle.of(context).style.fontFamily,
-              color: Theme.of(context).colorScheme.inverseSurface,
-              fontWeight: FontWeight.w400,
-              letterSpacing: -1.5,
-              fontSize: 26.0
-            ),
+                fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+                color: Theme.of(context).colorScheme.inverseSurface,
+                fontWeight: FontWeight.w400,
+                letterSpacing: -1.5,
+                fontSize: 26.0),
           ),
         ),
       );
 }
-

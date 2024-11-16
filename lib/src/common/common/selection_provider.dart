@@ -2,7 +2,7 @@ import 'dart:collection';
 
 import 'package:bible/src/common/common/shared/bottom_sheet_content.dart';
 import 'package:bible/src/common/common/shared/separated_row.dart';
-import 'package:bible/src/features/bible/reader/data/reading_state_provider.dart';
+import 'package:bible/src/features/bible/reader/data/reader_state_provider.dart';
 import 'package:flutter/material.dart';
 
 class SelectionProvider with ChangeNotifier {

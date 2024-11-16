@@ -1,7 +1,10 @@
-class MetaBible {
+class Bible {
   /// The name of this translation.
   /// Example: King James Version
   final String translation;
+
+  
+  final int id;
 
   /// The abbreviation of this translation.
   /// Example: KJV
@@ -10,10 +13,11 @@ class MetaBible {
   /// A list of books in this translation.
   final List<MetaBook> books;
 
-  MetaBible(this.translation, this.abbreviation, this.books);
+  Bible(this.id, this.translation, this.abbreviation, this.books);
 
-  factory MetaBible.fromJson(Map<String, dynamic> json) {
-    return MetaBible(
+  factory Bible.fromJson(Map<String, dynamic> json) {
+    return Bible(
+      json['id'] as int,
       json['translation'] as String,
       json['abbreviation'],
       (json['books'] as List<dynamic>)

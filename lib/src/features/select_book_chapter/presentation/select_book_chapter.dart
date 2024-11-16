@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 
-import '../../../common/common/meta_translation_provider.dart';
-import '../../bible/reader/data/reading_state_provider.dart';
+import '../../../common/common/bible_provider.dart';
+import '../../bible/reader/data/reader_state_provider.dart';
 import '../../../extensions/global_key.dart';
 import '../../bible/translations/domain/meta_book.dart';
 import '../data/select_book_chapter_provider.dart';
@@ -72,7 +72,7 @@ class _TableOfContentsState extends State<_TableOfContents> {
                 onChanged: _setFilter,
               ),
             ),
-            Consumer<MetaTranslationProvider>(
+            Consumer<BibleProvider>(
               builder: (context, value, child) {
                 final translation = value.translation;
 
