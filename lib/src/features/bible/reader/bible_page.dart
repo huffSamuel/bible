@@ -151,9 +151,9 @@ class _ReaderChapterView extends StatelessWidget {
         opacity: state.book?.chapters == null ? 0 : 1,
         curve: Curves.easeIn,
         duration: _fadeInDuration,
-        sliver: ChapterView(
+        sliver: state.chapterIndex == null ? SliverToBoxAdapter() : ChapterView(
           book: state.book!.header,
-          chapter: state.book!.chapters[state.chapterIndex],
+          chapter: state.book!.chapters[state.chapterIndex!],
           chapterIndex: _chapterIndex(state.chapterIndex),
         ),
       ),

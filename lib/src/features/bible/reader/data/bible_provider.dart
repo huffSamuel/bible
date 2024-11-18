@@ -1,25 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:objectbox/objectbox.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../packages/usfm/usfm.dart';
 import '../../../../common/data/bible_state.dart';
 import '../../../../common/data/optional.dart';
-import '../../../select_version/domain/bible_version.dart';
+import '../../../../common/invariant/invariant.dart';
+import '../../../../common/ioc.dart';
 import '../../translations/data/bible_repository.dart';
 import '../../translations/domain/meta_book.dart';
 
-ChangeNotifierProvider<BibleProvider> metaTranslationProvider(
-  Box<BibleVersion> box,
-  SharedPreferences prefs,
-) =>
+ChangeNotifierProvider<BibleProvider> get metaTranslationProvider =>
     ChangeNotifierProvider(
       create: (_) => BibleProvider(
-        BibleRepository(
-          box: box,
-          prefs: prefs,
-        ),
+        ioc(),
       ),
       lazy: false,
     );
@@ -50,6 +43,8 @@ class BibleProvider with ChangeNotifier {
 
   LazyBook? _book;
   LazyBook? get book => _book;
+
+  int? get chapterIndex => _state.chapterIndex;
 
   Future<void> selectVersion(int id) async {
     if (id == _state.versionId) {
@@ -82,5 +77,16 @@ class BibleProvider with ChangeNotifier {
     _book = await _repo.getBook(_state.versionId, _state.bookId!);
 
     notifyListeners();
+  }
+
+  void selectChapter(int index) {
+    invariant(_book != null);
+    invariant(index <= _book!.chapters.length);
+
+    _state = _repo.setState(
+      _state.copyWith(
+        chapterIndex: Optional.some(index),
+      ),
+    );
   }
 }

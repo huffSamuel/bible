@@ -1,3 +1,4 @@
+import 'package:bible/src/features/select_book_chapter/data/select_book_chapter_repository.dart';
 import 'package:provider/provider.dart';
 
 import '../../../common/data/optional.dart';
@@ -7,53 +8,43 @@ import '../../bible/reader/data/reader_state_provider.dart';
 import '../../bible/translations/domain/meta_book.dart';
 import '../domain/select_book_state.dart';
 
-final selectBookChapterProvider = Provider(
+Provider<SelectBookChapterProvider> selectBookChapterProvider(SelectBookChapterRepository repo) => Provider(
   create: (c) => SelectBookChapterProvider(
     provider: c.read(),
     bibleProvider: c.read(),
+    repository: repo,
   ),
 );
 
 class SelectBookChapterProvider {
   final ReadingStateProvider provider;
   final BibleProvider bibleProvider;
+  final SelectBookChapterRepository repository;
 
-  SelectBookState _state = SelectBookState();
+  late SelectBookState _state;
 
-  MetaBook? _selectedBook;
-
-  String? get selectedBookId => _selectedBook?.id;
-  int? selectedChapter;
+  String? get selectedBookId => bibleProvider.book?.id;
 
   SelectBookChapterProvider({
     required this.provider,
     required this.bibleProvider,
+    required this.repository,
   }) {
-    provider.addListener(() {});
+    _state = repository.getState();
   }
 
-  String? get initiallyExpandedBookId => _state.selectedBookId;
+  String? get initiallyExpandedBookId => bibleProvider.book?.id;
   double get scrollOffset => _state.scrollOffset;
 
   void selectBook(MetaBook book) {
-    _state = _state.copyWith(
-      selectedBookId: Optional.none(),
-    );
-    _selectedBook = book;
     bibleProvider.selectBook(book.id);
   }
 
   void selectChapter(int index) {
-    invariant(_selectedBook != null);
-
-    selectedChapter = index;
     provider.setChapter(index);
-    _state = _state.copyWith(
-      selectedBookId: Optional.some(_selectedBook!.id),
-    );
   }
 
   void setScrollOffset(double scrollOffset) {
-    _state = _state.copyWith(scrollOffset: scrollOffset);
+    _state = repository.setState(_state.copyWith(scrollOffset: scrollOffset));
   }
 }

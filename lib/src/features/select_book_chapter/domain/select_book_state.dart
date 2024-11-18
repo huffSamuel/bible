@@ -1,22 +1,27 @@
-import '../../../common/data/optional.dart';
-
 class SelectBookState {
   final double scrollOffset;
-  final String? selectedBookId;
 
   SelectBookState({
     this.scrollOffset = 0.0,
-    this.selectedBookId,
   });
 
   SelectBookState copyWith({
     double? scrollOffset,
-    Optional<String>? selectedBookId,
   }) {
     return SelectBookState(
       scrollOffset: scrollOffset ?? this.scrollOffset,
-      selectedBookId:
-          selectedBookId == null ? this.selectedBookId : selectedBookId.value,
     );
+  }
+
+  factory SelectBookState.fromJson(Map<String, dynamic> json) {
+    return SelectBookState(
+      scrollOffset: json['scroll_offset'] as double? ?? 0.0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'scroll_offset': scrollOffset,
+    };
   }
 }

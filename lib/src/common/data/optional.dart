@@ -1,13 +1,13 @@
 class Optional<T> {
   final T? value;
 
-  Optional._({this.value});
+  Optional({this.value});
 
   factory Optional.none() {
-    return Optional._();
+    return Optional();
   }
 
   factory Optional.some(T value) {
-    return Optional._(value: value);
+    return Optional(value: value);
   }
 }

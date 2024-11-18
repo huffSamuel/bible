@@ -47,9 +47,10 @@ class _AppShellState extends State<AppShell>
     super.initState();
   }
 
-  void _display(int index) {
-    // TODO: ReadingStateProvider needs to restore state from localdb
-    if (index != 1 || context.read<ReadingStateProvider>().chapterIndex >= 0) {
+  void _navigateToView(int index) {
+    var chapterIndex = context.read<ReadingStateProvider>().chapterIndex;
+
+    if (index != 1 || chapterIndex != null) {
       _changeTab(index);
       return;
     }
@@ -80,7 +81,7 @@ class _AppShellState extends State<AppShell>
         ),
         bottomNavigationBar: _MyNavigationBar(
           currentIndex: _tabController.index,
-          onTap: _display,
+          onTap: _navigateToView,
         ),
       ),
     );
@@ -167,15 +168,19 @@ class ReadingControlsView extends StatelessWidget {
   });
 
   String _location(ReadingStateProvider p) {
-    if (p.book?.header == null) {
+    if (p.book?.header == null || p.chapterIndex == null) {
       return '';
     }
 
-    return '${p.book!.header} ${p.chapterIndex + 1}';
+    return '${p.book!.header} ${p.chapterIndex! + 1}';
   }
 
   VoidCallback? _next(ReadingStateProvider s) {
-    return s.chapterIndex < ((s.book?.chapters.length ?? 0) - 1)
+    if (s.chapterIndex == null) {
+      return null;
+    }
+
+    return s.chapterIndex! < ((s.book?.chapters.length ?? 0) - 1)
         ? () {
             onScrollToTop();
             s.nextChapter();
@@ -184,7 +189,11 @@ class ReadingControlsView extends StatelessWidget {
   }
 
   VoidCallback? _previous(ReadingStateProvider s) {
-    return s.chapterIndex > 0
+    if (s.chapterIndex == null) {
+      return null;
+    }
+
+    return s.chapterIndex! > 0
         ? () {
             onScrollToTop();
             s.previousChapter();

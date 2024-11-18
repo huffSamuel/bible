@@ -1,25 +1,34 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:injectable/injectable.dart';
 import 'package:objectbox/objectbox.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../../../packages/usfm/usfm.dart';
 import '../../../../common/data/bible_state.dart';
 import '../../../select_version/domain/bible_version.dart';
 import '../domain/meta_book.dart';
 
-// Local vs. remote data sources
+const _assetPathRoot = 'assets/text';
+const _stateKey = 'bible_state';
+
+
+@Singleton()
 class BibleRepository {
   final Box<BibleVersion> box;
   final SharedPreferences prefs;
 
   Bible? _version;
 
-  BibleRepository({required this.box, required this.prefs});
+  BibleRepository({
+    required this.box,
+    required this.prefs,
+  });
 
   BibleState getState() {
-    final str = prefs.getString('bible_state');
+    final str = prefs.getString(_stateKey);
 
     if (str == null) {
       return BibleState(versionId: 1);
@@ -29,7 +38,7 @@ class BibleRepository {
   }
 
   BibleState setState(BibleState state) {
-    prefs.setString('bible_state', jsonEncode(state.toJson()));
+    prefs.setString(_stateKey, jsonEncode(state.toJson()));
 
     return state;
   }
@@ -58,14 +67,23 @@ class BibleRepository {
     final fileName = _version!.books.singleWhere((x) => x.id == bookId).file;
 
     final book = await rootBundle.loadString(
-        'assets/text/${_version!.abbreviation.toLowerCase()}/$fileName');
+      p.join(
+        _assetPathRoot,
+        _version!.abbreviation.toLowerCase(),
+        fileName,
+      ),
+    );
 
     return parseLazy(book);
   }
 
   Future<Bible> _getTranslation(String abbreviation) async {
-    final c = await rootBundle
-        .loadString('assets/text/${abbreviation.toLowerCase()}/meta.json');
+    final c = await rootBundle.loadString(p.join(
+      _assetPathRoot,
+      abbreviation.toLowerCase(),
+      'meta.json',
+    ));
+
     return Bible.fromJson(jsonDecode(c));
   }
 }

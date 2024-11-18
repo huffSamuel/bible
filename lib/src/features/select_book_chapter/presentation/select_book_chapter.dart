@@ -76,10 +76,6 @@ class _TableOfContentsState extends State<_TableOfContents> {
               builder: (context, value, child) {
                 final translation = value.bible;
 
-                if (translation == null) {
-                  return Container();
-                }
-
                 return _BookSelectList(
                   books: translation.books.where(_filterFn).toList(),
                 );

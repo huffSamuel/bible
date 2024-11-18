@@ -1,31 +1,30 @@
 import 'package:bible/src/common/data/optional.dart';
 
 class ReaderState {
-  final int? selectedChapterIndex;
+  final double scrollOffset;
 
   const ReaderState({
-    this.selectedChapterIndex,
+    this.scrollOffset = 0,
   });
 
   factory ReaderState.fromJson(Map<String, dynamic> json) {
     return ReaderState(
-      selectedChapterIndex: json['selectedChapterIndex'] as int?,
+      scrollOffset: json['scrollOffset'] as double,
     );
   }
 
   ReaderState copyWith({
     Optional<int>? selectedChapterIndex,
+    double? scrollOffset,
   }) {
     return ReaderState(
-      selectedChapterIndex: selectedChapterIndex == null
-          ? this.selectedChapterIndex
-          : selectedChapterIndex.value,
+      scrollOffset: scrollOffset ?? this.scrollOffset,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'selectedChapterIndex': selectedChapterIndex,
+      'scrollOffset': scrollOffset,
     };
   }
 }

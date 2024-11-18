@@ -27,6 +27,8 @@ dependencies:
   shared_preferences: ^2.3.3
   path_provider: ^2.1.5
   path: ^1.9.0
+  get_it: ^8.0.2
+  injectable: ^2.5.0
 
 dev_dependencies:
   flutter_test:
@@ -35,6 +37,7 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   build_runner: ^2.4.13
   objectbox_generator: any
+  injectable_generator: ^2.6.2
 
 flutter:
   uses-material-design: true

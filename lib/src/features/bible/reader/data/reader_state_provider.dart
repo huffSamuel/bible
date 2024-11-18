@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../packages/usfm/src/lazy/lazy_book.dart';
-import '../../../../common/data/optional.dart';
 import '../../../../common/invariant/invariant.dart';
 import '../../translations/data/bible_repository.dart';
 import '../../translations/domain/meta_book.dart';
@@ -30,10 +29,11 @@ class ReadingStateProvider with ChangeNotifier {
   ReaderState _readerState = ReaderState();
 
   final BibleProvider _bibleProvider;
-  int get chapterIndex => _readerState.selectedChapterIndex ?? -1;
+  int? get chapterIndex => _bibleProvider.chapterIndex!;
 
   Bible get bible => _bibleProvider.bible;
   LazyBook? get book => _bibleProvider.book;
+  double get scrollOffset => 200;
 
   ReadingStateProvider(
     this._repository,
@@ -41,10 +41,10 @@ class ReadingStateProvider with ChangeNotifier {
   ) {
     _readerState = _repository.get();
 
-    _bibleProvider.addListener(_onTranslationChanged);
+    _bibleProvider.addListener(_onBibleChanged);
   }
 
-  void _onTranslationChanged() {
+  void _onBibleChanged() {
     notifyListeners();
     // if (translationProvider.translation == null) {
     //   return;
@@ -74,30 +74,30 @@ class ReadingStateProvider with ChangeNotifier {
   }
 
   void setChapter(int index) {
-    _readerState = _repository.set(_readerState.copyWith(
-      selectedChapterIndex: Optional.some(index),
-    ));
+    invariant(book != null);
+    _bibleProvider.selectChapter(index);
+
     notifyListeners();
   }
 
   void previousChapter() {
-    invariant(_readerState.selectedChapterIndex != null);
+    invariant(chapterIndex != null);
 
-    if (_readerState.selectedChapterIndex == 0) {
+    if (chapterIndex == 0) {
       return;
     }
 
-    setChapter(_readerState.selectedChapterIndex! - 1);
+    setChapter(chapterIndex! - 1);
   }
 
   void nextChapter() {
-    invariant(_readerState.selectedChapterIndex != null);
     invariant(book != null);
+    invariant(chapterIndex != null);
 
-    if (_readerState.selectedChapterIndex == book!.chapters.length) {
+    if (chapterIndex == book!.chapters.length) {
       return;
     }
 
-    setChapter(_readerState.selectedChapterIndex! + 1);
+    setChapter(chapterIndex! + 1);
   }
 }
