@@ -12,7 +12,7 @@ class SelectTranslationButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FilledButton.tonalIcon(
       label: Text(
-        context.watch<ReadingStateProvider>().translation.toUpperCase(),
+        context.watch<ReadingStateProvider>().bible!.abbreviation.toUpperCase(),
         style: TextStyle(
           fontWeight: FontWeight.w600,
         ),

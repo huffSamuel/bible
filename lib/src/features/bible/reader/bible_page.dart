@@ -58,7 +58,7 @@ class _BiblePageState extends State<BiblePage>
   }
 
   void _onReadingStateChanged() {
-    if (_header != _readingState.header) {
+    if (_header != _readingState.book!.header) {
       _scrollToTop();
     }
   }
@@ -148,12 +148,12 @@ class _ReaderChapterView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<ReadingStateProvider>(
       builder: (innerContext, state, _) => SliverAnimatedOpacity(
-        opacity: state.chapters == null ? 0 : 1,
+        opacity: state.book?.chapters == null ? 0 : 1,
         curve: Curves.easeIn,
         duration: _fadeInDuration,
         sliver: ChapterView(
-          book: state.header ?? '',
-          chapter: state.chapters?[state.chapterIndex],
+          book: state.book!.header,
+          chapter: state.book!.chapters[state.chapterIndex],
           chapterIndex: _chapterIndex(state.chapterIndex),
         ),
       ),

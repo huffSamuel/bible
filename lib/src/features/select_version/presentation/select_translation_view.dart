@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../common/common/bible_provider.dart';
+import '../../bible/reader/data/bible_provider.dart';
 import '../../../extensions/build_context_extension.dart';
 import '../data/version_repository.dart';
 import '../domain/bible_version.dart';
@@ -53,7 +53,7 @@ class SelectTranslationView extends StatelessWidget {
                   onTap: () {
                     context
                         .read<BibleProvider>()
-                        .selectTranslation(translations[index].id);
+                        .selectVersion(translations[index].id);
 
                     Navigator.of(context).pop();
                   }),

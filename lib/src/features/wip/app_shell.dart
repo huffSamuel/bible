@@ -167,15 +167,15 @@ class ReadingControlsView extends StatelessWidget {
   });
 
   String _location(ReadingStateProvider p) {
-    if (p.header == null) {
+    if (p.book?.header == null) {
       return '';
     }
 
-    return '${p.header} ${p.chapterIndex + 1}';
+    return '${p.book!.header} ${p.chapterIndex + 1}';
   }
 
   VoidCallback? _next(ReadingStateProvider s) {
-    return s.chapterIndex < ((s.chapters?.length ?? 0) - 1)
+    return s.chapterIndex < ((s.book?.chapters.length ?? 0) - 1)
         ? () {
             onScrollToTop();
             s.nextChapter();

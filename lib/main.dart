@@ -1,10 +1,10 @@
 import 'package:bible/src/features/bible/reader/data/reader_state_repository.dart';
-import 'package:bible/src/features/bible/translations/data/translation_repository.dart';
+import 'package:bible/src/features/bible/translations/data/bible_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'src/common/common/bible_provider.dart';
+import 'src/features/bible/reader/data/bible_provider.dart';
 import 'src/common/data/object_box.dart';
 import 'src/common/data/object_box_provider.dart';
 import 'src/features/bible/reader/data/reader_settings_provider.dart';

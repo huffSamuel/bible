@@ -2,16 +2,21 @@ import 'package:provider/provider.dart';
 
 import '../../../common/data/optional.dart';
 import '../../../common/invariant/invariant.dart';
+import '../../bible/reader/data/bible_provider.dart';
 import '../../bible/reader/data/reader_state_provider.dart';
 import '../../bible/translations/domain/meta_book.dart';
 import '../domain/select_book_state.dart';
 
 final selectBookChapterProvider = Provider(
-  create: (c) => SelectBookChapterProvider(provider: c.read()),
+  create: (c) => SelectBookChapterProvider(
+    provider: c.read(),
+    bibleProvider: c.read(),
+  ),
 );
 
 class SelectBookChapterProvider {
   final ReadingStateProvider provider;
+  final BibleProvider bibleProvider;
 
   SelectBookState _state = SelectBookState();
 
@@ -20,11 +25,11 @@ class SelectBookChapterProvider {
   String? get selectedBookId => _selectedBook?.id;
   int? selectedChapter;
 
-  SelectBookChapterProvider({required this.provider}) 
-  {
-    provider.addListener(() {
-
-    });
+  SelectBookChapterProvider({
+    required this.provider,
+    required this.bibleProvider,
+  }) {
+    provider.addListener(() {});
   }
 
   String? get initiallyExpandedBookId => _state.selectedBookId;
@@ -35,7 +40,7 @@ class SelectBookChapterProvider {
       selectedBookId: Optional.none(),
     );
     _selectedBook = book;
-    provider.setBook(book.file);
+    bibleProvider.selectBook(book.id);
   }
 
   void selectChapter(int index) {

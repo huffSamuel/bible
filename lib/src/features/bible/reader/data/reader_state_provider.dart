@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../../packages/usfm/usfm.dart';
-import '../../../../common/common/bible_provider.dart';
+import '../../../../../packages/usfm/src/lazy/lazy_book.dart';
 import '../../../../common/data/optional.dart';
 import '../../../../common/invariant/invariant.dart';
-import '../../translations/data/translation_repository.dart';
+import '../../translations/data/bible_repository.dart';
+import '../../translations/domain/meta_book.dart';
 import '../domain/reader_state.dart';
+import 'bible_provider.dart';
 import 'reader_state_repository.dart';
 
 // TODO: Preserve scroll location for book/chapter
@@ -19,7 +19,6 @@ ChangeNotifierProvider<ReadingStateProvider> readingStateProvider(
     ChangeNotifierProvider(
       create: (c) => ReadingStateProvider(
         repository,
-        bibleRepository,
         c.read<BibleProvider>(),
       ),
     );
@@ -27,79 +26,54 @@ ChangeNotifierProvider<ReadingStateProvider> readingStateProvider(
 // We need to include scroll position in this
 class ReadingStateProvider with ChangeNotifier {
   final ReaderStateRepository _repository;
-  final BibleRepository _bibleRepository;
 
   ReaderState _readerState = ReaderState();
 
-  LazyBook? _book;
-
-  final BibleProvider translationProvider;
+  final BibleProvider _bibleProvider;
   int get chapterIndex => _readerState.selectedChapterIndex ?? -1;
-  String? get header => _book?.header;
-  List<Chapter<LazyParagraph>>? get chapters => _book?.chapters;
 
-  String get translation =>
-      translationProvider.translation!.abbreviation.toLowerCase();
+  Bible get bible => _bibleProvider.bible;
+  LazyBook? get book => _bibleProvider.book;
 
   ReadingStateProvider(
-      this._repository, this._bibleRepository, this.translationProvider) {
+    this._repository,
+    this._bibleProvider,
+  ) {
     _readerState = _repository.get();
 
-    if (_readerState.selectedVersion == null) {
-      return;
-    }
-
-    _bibleRepository.getBible(_readerState.selectedVersion!).then((_) async {
-      if (_readerState.selectedBookId == null) {
-        return;
-      }
-
-      _book = await _bibleRepository.getBook(1, _readerState.selectedBookId!);
-    });
-    translationProvider.addListener(_onTranslationChanged);
+    _bibleProvider.addListener(_onTranslationChanged);
   }
 
   void _onTranslationChanged() {
-    if (translationProvider.translation == null) {
-      return;
-    }
+    notifyListeners();
+    // if (translationProvider.translation == null) {
+    //   return;
+    // }
 
-    if (_book == null) {
-      return;
-    }
+    // if (_book == null) {
+    //   return;
+    // }
 
-    final book = translationProvider.translation!.books
-        .where((x) => x.id == _book!.id)
-        .singleOrNull;
+    // final book = translationProvider.translation!.books
+    //     .where((x) => x.id == _book!.id)
+    //     .singleOrNull;
 
-    if (book != null) {
-      _readerState = _repository.set(_readerState.copyWith(
-        selectedBookId: Optional.some(book.id),
-        selectedVersion: Optional.some(translationProvider.translation!.id),
-      ));
+    // if (book != null) {
+    //   _readerState = _repository.set(_readerState.copyWith(
+    //     selectedBookId: Optional.some(book.id),
+    //     selectedVersion: Optional.some(translationProvider.translation!.id),
+    //   ));
 
-      rootBundle.loadString('assets/text/$translation/${book.file}').then((b) {
-        _book = parseLazy(b);
-        notifyListeners();
-      });
-    } else {
-      // This needs to re-pop the select book dialog
-    }
-  }
-
-  void setBook(String file) {
-    rootBundle.loadString('assets/text/$translation/$file').then((b) {
-      _book = parseLazy(b);
-      _readerState = _repository.set(_readerState.copyWith(
-        selectedChapterIndex: Optional.none(),
-        selectedBookId: Optional.some(_book!.id),
-      ));
-    });
+    //   rootBundle.loadString('assets/text/$translation/${book.file}').then((b) {
+    //     _book = parseLazy(b);
+    //     notifyListeners();
+    //   });
+    // } else {
+    //   // This needs to re-pop the select book dialog
+    // }
   }
 
   void setChapter(int index) {
-    invariant(_book != null);
-
     _readerState = _repository.set(_readerState.copyWith(
       selectedChapterIndex: Optional.some(index),
     ));
@@ -118,8 +92,9 @@ class ReadingStateProvider with ChangeNotifier {
 
   void nextChapter() {
     invariant(_readerState.selectedChapterIndex != null);
+    invariant(book != null);
 
-    if (_readerState.selectedChapterIndex == chapters!.length - 1) {
+    if (_readerState.selectedChapterIndex == book!.chapters.length) {
       return;
     }
 
