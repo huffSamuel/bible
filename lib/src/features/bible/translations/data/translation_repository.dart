@@ -1,27 +1,37 @@
 import 'dart:convert';
 
-import 'package:bible/packages/usfm/src/lazy/lazy_chapter.dart';
-import 'package:bible/packages/usfm/usfm.dart';
-
-import '../../../../common/data/bible_state.dart';
-import '../../../select_version/domain/bible_version.dart';
 import 'package:flutter/services.dart';
 import 'package:objectbox/objectbox.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../../packages/usfm/usfm.dart';
+import '../../../../common/data/bible_state.dart';
+import '../../../select_version/domain/bible_version.dart';
 import '../domain/meta_book.dart';
 
 // Local vs. remote data sources
 class BibleRepository {
   final Box<BibleVersion> box;
+  final SharedPreferences prefs;
 
   Bible? _version;
 
-  BibleRepository({required this.box});
+  BibleRepository({required this.box, required this.prefs});
 
   BibleState getState() {
-    return BibleState(
-      versionId: 1,
-    );
+    final str = prefs.getString('bible_state');
+
+    if (str == null) {
+      return BibleState(versionId: 1);
+    }
+
+    return BibleState.fromJson(jsonDecode(str));
+  }
+
+  BibleState setState(BibleState state) {
+    prefs.setString('bible_state', jsonEncode(state.toJson()));
+
+    return state;
   }
 
   Future<Bible> getBible(int id) async {
@@ -47,8 +57,8 @@ class BibleRepository {
 
     final fileName = _version!.books.singleWhere((x) => x.id == bookId).file;
 
-    final book = await rootBundle
-        .loadString('assets/text/${_version!.abbreviation.toLowerCase()}/$fileName');
+    final book = await rootBundle.loadString(
+        'assets/text/${_version!.abbreviation.toLowerCase()}/$fileName');
 
     return parseLazy(book);
   }

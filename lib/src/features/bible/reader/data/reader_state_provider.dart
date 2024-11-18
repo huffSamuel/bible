@@ -1,4 +1,3 @@
-import 'package:bible/src/features/bible/translations/data/translation_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -7,8 +6,11 @@ import '../../../../../packages/usfm/usfm.dart';
 import '../../../../common/common/bible_provider.dart';
 import '../../../../common/data/optional.dart';
 import '../../../../common/invariant/invariant.dart';
+import '../../translations/data/translation_repository.dart';
 import '../domain/reader_state.dart';
 import 'reader_state_repository.dart';
+
+// TODO: Preserve scroll location for book/chapter
 
 ChangeNotifierProvider<ReadingStateProvider> readingStateProvider(
   ReaderStateRepository repository,
@@ -42,7 +44,12 @@ class ReadingStateProvider with ChangeNotifier {
   ReadingStateProvider(
       this._repository, this._bibleRepository, this.translationProvider) {
     _readerState = _repository.get();
-    _bibleRepository.getBible(1).then((_) async {
+
+    if (_readerState.selectedVersion == null) {
+      return;
+    }
+
+    _bibleRepository.getBible(_readerState.selectedVersion!).then((_) async {
       if (_readerState.selectedBookId == null) {
         return;
       }
@@ -68,6 +75,7 @@ class ReadingStateProvider with ChangeNotifier {
     if (book != null) {
       _readerState = _repository.set(_readerState.copyWith(
         selectedBookId: Optional.some(book.id),
+        selectedVersion: Optional.some(translationProvider.translation!.id),
       ));
 
       rootBundle.loadString('assets/text/$translation/${book.file}').then((b) {

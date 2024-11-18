@@ -48,8 +48,14 @@ class MyApp extends StatelessWidget {
       providers: [
         themeProvider(ThemeRepository(prefs: prefs)),
         readerSettingsProvider(ReaderSettingsRepository(prefs: prefs)),
-        metaTranslationProvider(objectBox.versionBox),
-        readingStateProvider(ReaderStateRepository(prefs: prefs), BibleRepository(box: objectBox.versionBox)),
+        metaTranslationProvider(objectBox.versionBox, prefs,),
+        readingStateProvider(
+          ReaderStateRepository(prefs: prefs),
+          BibleRepository(
+            box: objectBox.versionBox,
+            prefs: prefs,
+          ),
+        ),
         selectBookChapterProvider,
         objectBoxProvider(objectBox),
         Provider<VersionRepository>(
