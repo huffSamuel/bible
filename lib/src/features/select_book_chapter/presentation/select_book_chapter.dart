@@ -333,7 +333,7 @@ class VerseSelectPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: _NumberGrid(
                 onSelected: (v) {
-                  print('Selected verse $v');
+                  context.read<SelectBookChapterProvider>().selectVerse(v);
                   Navigator.of(context).pop();
                 },
                 maxValue: maxValue,

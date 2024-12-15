@@ -30,6 +30,9 @@ class BibleReaderPage extends StatefulWidget {
   State<BibleReaderPage> createState() => _BibleReaderPageState();
 }
 
+Map<String, GlobalKey> _verseKeys = {};
+
+
 class _BibleReaderPageState extends State<BibleReaderPage>
     with AutomaticKeepAliveClientMixin {
   late final ReadingStateProvider _readingState;
@@ -43,6 +46,7 @@ class _BibleReaderPageState extends State<BibleReaderPage>
 
   @override
   void initState() {
+    _verseKeys.clear();
     _readingState = context.read<ReadingStateProvider>();
 
     _readingState.addListener(_onReadingStateChanged);
@@ -60,6 +64,11 @@ class _BibleReaderPageState extends State<BibleReaderPage>
   void _onReadingStateChanged() {
     if (_header != _readingState.book!.header) {
       _scrollToTop();
+    }
+
+    if (_readingState.verseIndex != null) {
+      final verseKey = _verseKeys[_readingState.verseIndex.toString()];
+      Scrollable.ensureVisible(verseKey!.currentContext!);
     }
   }
 
@@ -280,6 +289,7 @@ Map<String, GlobalKey> _keys = {};
 
 void registerVerse(String index, GlobalKey key) {
   _keys[index] = key;
+  _verseKeys[index] = key;
 }
 
 class _ParagraphState extends State<_Paragraph> {

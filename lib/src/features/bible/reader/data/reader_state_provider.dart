@@ -25,6 +25,7 @@ class ReadingStateProvider with ChangeNotifier {
 
   final BibleProvider _bibleProvider;
   int? get chapterIndex => _bibleProvider.chapterIndex!;
+  int? get verseIndex => _bibleProvider.verseIndex;
 
   Bible get bible => _bibleProvider.bible;
   LazyBook? get book => _bibleProvider.book;
@@ -42,7 +43,18 @@ class ReadingStateProvider with ChangeNotifier {
 
   void setChapter(int index) {
     invariant(book != null);
+    _bibleProvider.selectVerse(1);
     _bibleProvider.selectChapter(index);
+
+
+    notifyListeners();
+  }
+
+  void setVerse(int index) {
+    invariant(book != null);
+    invariant(chapterIndex != null);
+
+    _bibleProvider.selectVerse(index);
 
     notifyListeners();
   }

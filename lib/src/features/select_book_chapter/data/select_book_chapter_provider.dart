@@ -43,7 +43,7 @@ class SelectBookChapterProvider {
   }
 
   void selectVerse(int index) {
-    print('TODO: Set verse');
+    provider.setVerse(index);
   }
 
   void setScrollOffset(double scrollOffset) {

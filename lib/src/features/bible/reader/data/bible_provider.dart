@@ -45,6 +45,7 @@ class BibleProvider with ChangeNotifier {
   LazyBook? get book => _book;
 
   int? get chapterIndex => _state.chapterIndex;
+  int? get verseIndex => _state.verseIndex;
 
   Future<void> selectVersion(int id) async {
     if (id == _state.versionId) {
@@ -86,6 +87,17 @@ class BibleProvider with ChangeNotifier {
     _state = _repo.setState(
       _state.copyWith(
         chapterIndex: Optional.some(index),
+        verseIndex: Optional.some(1),
+      ),
+    );
+  }
+
+  void selectVerse(int index) {
+    invariant(_book != null);
+
+    _state = _repo.setState(
+      _state.copyWith(
+        verseIndex: Optional.some(index)
       ),
     );
   }
