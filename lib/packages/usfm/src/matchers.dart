@@ -21,6 +21,7 @@ final paragraphPatterns = [
   RegExp(r'^\\(mt)(\d)? (.*)$'),
   RegExp(r'^\\(c) (\d)+$'),
   RegExp(r'^\\(p)(?: (.*))?$'),
+  RegExp(r'^\\(nb)'),
 ];
 
 final paragraphMatchers =

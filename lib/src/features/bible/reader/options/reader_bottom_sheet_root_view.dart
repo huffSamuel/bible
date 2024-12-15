@@ -1,8 +1,7 @@
-import 'package:bible/src/features/theme/data/theme_provider.dart';
-import 'package:bible/src/features/theme/data/theme_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../theme/data/theme_provider.dart';
 import '../data/reader_settings_provider.dart';
 import 'reader_theme_preview.dart';
 

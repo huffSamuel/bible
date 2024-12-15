@@ -12,8 +12,9 @@ import '../data/select_book_chapter_provider.dart';
 
 const _chapterTargetSize = 52;
 
-Future<bool?> showTableOfContentsDialog(BuildContext context) {
-  return showDialog<bool>(context: context, builder: (_) => _TableOfContents());
+Future<bool?> showTableOfContents(BuildContext context) {
+  return Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => _TableOfContents()));
 }
 
 class _TableOfContents extends StatefulWidget {
@@ -278,13 +279,19 @@ class _BookSelectListState extends State<_BookSelectList> {
                   horizontal: 16.0,
                   vertical: 8.0,
                 ),
-                child: _ChapterGrid(
-                  chapters: widget.books[index].chapters.length,
-                  onChapterSelected: (i) {
+                child: _NumberGrid(
+                  maxValue: widget.books[index].chapters.length,
+                  onSelected: (i) {
                     provider.selectChapter(i);
                     provider.setScrollOffset(
                         Scrollable.of(context).deltaToScrollOrigin.distance);
-                    Navigator.of(context).pop(true);
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (c) => VerseSelectPage(
+                          maxValue: widget.books[index].chapters[i],
+                        ),
+                      ),
+                    );
                   },
                 ),
               ),
@@ -297,13 +304,55 @@ class _BookSelectListState extends State<_BookSelectList> {
   }
 }
 
-class _ChapterGrid extends StatelessWidget {
-  final void Function(int) onChapterSelected;
-  final int chapters;
+class VerseSelectPage extends StatelessWidget {
+  final int maxValue;
 
-  const _ChapterGrid({
-    required this.onChapterSelected,
-    required this.chapters,
+  const VerseSelectPage({
+    super.key,
+    required this.maxValue,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListTile(
+              title: Text(
+                'Verse',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 18,
+                  letterSpacing: 1.1,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: _NumberGrid(
+                onSelected: (v) {
+                  print('Selected verse $v');
+                  Navigator.of(context).pop();
+                },
+                maxValue: maxValue,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NumberGrid extends StatelessWidget {
+  final void Function(int) onSelected;
+  final int maxValue;
+
+  const _NumberGrid({
+    required this.onSelected,
+    required this.maxValue,
   });
 
   @override
@@ -320,7 +369,7 @@ class _ChapterGrid extends StatelessWidget {
       crossAxisCount: count,
       shrinkWrap: true,
       children: [
-        for (var i = 0; i < chapters; ++i)
+        for (var i = 0; i < maxValue; ++i)
           AspectRatio(
             aspectRatio: 1,
             child: FilledButton.tonal(
@@ -332,7 +381,7 @@ class _ChapterGrid extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12.0),
                 ),
               ),
-              onPressed: () => onChapterSelected(i),
+              onPressed: () => onSelected(i),
               child: Text(
                 (i + 1).toString(),
               ),

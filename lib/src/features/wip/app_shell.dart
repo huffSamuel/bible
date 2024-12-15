@@ -55,7 +55,7 @@ class _AppShellState extends State<AppShell>
       return;
     }
 
-    showTableOfContentsDialog(context).then((r) {
+    showTableOfContents(context).then((r) {
       if (r == true) {
         _changeTab(index);
       }
@@ -222,7 +222,7 @@ class ReadingControlsView extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-              onPressed: () => showTableOfContentsDialog(context),
+              onPressed: () => showTableOfContents(context),
             ),
           ),
           IconButton(

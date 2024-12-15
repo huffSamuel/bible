@@ -1,12 +1,10 @@
-import 'package:bible/src/features/select_book_chapter/data/select_book_chapter_repository.dart';
 import 'package:provider/provider.dart';
 
-import '../../../common/data/optional.dart';
-import '../../../common/invariant/invariant.dart';
 import '../../bible/reader/data/bible_provider.dart';
 import '../../bible/reader/data/reader_state_provider.dart';
 import '../../bible/translations/domain/meta_book.dart';
 import '../domain/select_book_state.dart';
+import 'select_book_chapter_repository.dart';
 
 Provider<SelectBookChapterProvider> selectBookChapterProvider(SelectBookChapterRepository repo) => Provider(
   create: (c) => SelectBookChapterProvider(
@@ -42,6 +40,10 @@ class SelectBookChapterProvider {
 
   void selectChapter(int index) {
     provider.setChapter(index);
+  }
+
+  void selectVerse(int index) {
+    print('TODO: Set verse');
   }
 
   void setScrollOffset(double scrollOffset) {

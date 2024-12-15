@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:bible/packages/usfm/src/eager/paragraph.dart';
+
 import '../chapter.dart';
 import '../matchers.dart';
 import 'lazy_paragraph.dart';
@@ -79,6 +81,8 @@ LazyBook parseLazy(String contents) {
           nextParagraph(match.marker);
           currentParagraph!.lines.add(match[3]!);
         break;
+        case 'nb':
+        nextParagraph(match.marker);
         default:
           // TODO: Determine if the else is always 'v',
           // if so, bring to top for optimization

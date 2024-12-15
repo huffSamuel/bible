@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'reader/data/reader_settings_provider.dart';
-import 'reader/bible_page.dart';
+import 'reader/bible_reader_page.dart';
 
 class BibleView extends StatelessWidget {
   final ScrollController controller;
@@ -20,7 +20,7 @@ class BibleView extends StatelessWidget {
         theme,
         child,
       ) {
-        return BiblePage(controller: controller);
+        return BibleReaderPage(controller: controller);
       },
     );
   }

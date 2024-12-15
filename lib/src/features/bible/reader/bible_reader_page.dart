@@ -18,19 +18,19 @@ import 'options/reader_bottom_sheet.dart';
 
 const _fadeInDuration = Duration(milliseconds: 275);
 
-class BiblePage extends StatefulWidget {
+class BibleReaderPage extends StatefulWidget {
   final ScrollController controller;
 
-  const BiblePage({
+  const BibleReaderPage({
     super.key,
     required this.controller,
   });
 
   @override
-  State<BiblePage> createState() => _BiblePageState();
+  State<BibleReaderPage> createState() => _BibleReaderPageState();
 }
 
-class _BiblePageState extends State<BiblePage>
+class _BibleReaderPageState extends State<BibleReaderPage>
     with AutomaticKeepAliveClientMixin {
   late final ReadingStateProvider _readingState;
 
@@ -151,22 +151,58 @@ class _ReaderChapterView extends StatelessWidget {
         opacity: state.book?.chapters == null ? 0 : 1,
         curve: Curves.easeIn,
         duration: _fadeInDuration,
-        sliver: state.chapterIndex == null ? SliverToBoxAdapter() : ChapterView(
-          book: state.book!.header,
-          chapter: state.book!.chapters[state.chapterIndex!],
-          chapterIndex: _chapterIndex(state.chapterIndex),
-        ),
+        sliver: state.chapterIndex == null
+            ? SliverToBoxAdapter()
+            : SliverToBoxAdapter(
+                child: ChapterView(
+                  book: state.book!.header,
+                  chapter: state.book!.chapters[state.chapterIndex!],
+                  chapterIndex: _chapterIndex(state.chapterIndex),
+                ),
+              ),
       ),
     );
   }
 }
 
 class ChapterView extends StatelessWidget {
-  final String? book;
-  final String? chapterIndex;
-  final Chapter<LazyParagraph>? chapter;
+  final String book;
+  final String chapterIndex;
+  final Chapter<LazyParagraph> chapter;
 
   const ChapterView({
+    super.key,
+    required this.book,
+    required this.chapterIndex,
+    required this.chapter,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+      child: ListView(
+        physics: NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        children: [
+          Center(
+            child: _BookHeading(
+              label: '$book $chapterIndex',
+            ),
+          ),
+          ...chapter.paragraphs.map((p) => _Paragraph(paragraph: p)),
+        ],
+      ),
+    );
+  }
+}
+
+class SliverChapterView extends StatelessWidget {
+  final String book;
+  final String chapterIndex;
+  final Chapter<LazyParagraph> chapter;
+
+  const SliverChapterView({
     super.key,
     required this.book,
     required this.chapter,
@@ -180,14 +216,10 @@ class ChapterView extends StatelessWidget {
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate(
           (context, index) {
-            if (chapter == null) {
-              return Container();
-            }
-
             return switch (index) {
               0 => Center(
                   child: _BookHeading(
-                    label: '${book ?? ''} ${chapterIndex ?? ''}',
+                    label: '$book $chapterIndex',
                   ),
                 ),
               //  => Center(
@@ -195,10 +227,10 @@ class ChapterView extends StatelessWidget {
               //       label: chapterIndex ?? '',
               //     ),
               //   ),
-              _ => _Paragraph(paragraph: chapter!.paragraphs[index - 1]),
+              _ => _Paragraph(paragraph: chapter.paragraphs[index - 1]),
             };
           },
-          childCount: chapter == null ? 1 : chapter!.paragraphs.length + 1,
+          childCount: chapter.paragraphs.length + 1,
         ),
       ),
     );
@@ -244,10 +276,15 @@ class _Paragraph extends StatefulWidget {
   State<_Paragraph> createState() => _ParagraphState();
 }
 
+Map<String, GlobalKey> _keys = {};
+
+void registerVerse(String index, GlobalKey key) {
+  _keys[index] = key;
+}
+
 class _ParagraphState extends State<_Paragraph> {
   final usfmTheme = const BookStyleData();
   final _recognizers = <GestureRecognizer>[];
-  final _keys = <GlobalKey>[];
 
   @override
   dispose() {
@@ -278,7 +315,7 @@ class _ParagraphState extends State<_Paragraph> {
       ..onTap = (() => _toggle(line.verseNumber!, key));
 
     _recognizers.add(recognizer);
-    _keys.add(key);
+    registerVerse(line.verseNumber!, key);
 
     TextStyle style =
         TextStyle(fontSize: context.textTheme.bodyMedium!.fontSize);
@@ -406,7 +443,7 @@ class _BookHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: () => showTableOfContentsDialog(context),
+        onTap: () => showTableOfContents(context),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12.0),
           child: Text(

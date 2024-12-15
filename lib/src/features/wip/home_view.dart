@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../common/presentation/card_container.dart';
 import '../reading_plan/presentation/active_reading_plan_card.dart';

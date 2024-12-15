@@ -1,4 +1,3 @@
-import 'package:bible/src/common/data/object_box.dart';
 import 'package:objectbox/objectbox.dart';
 
 import '../domain/bible_version.dart';
