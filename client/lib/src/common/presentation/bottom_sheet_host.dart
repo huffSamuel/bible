@@ -1,4 +1,4 @@
-import 'package:bible/src/features/bible/reader/data/reader_state_provider.dart';
+import 'package:bible/src/features/deprecated/reader/data/reader_state_provider.dart';
 import 'package:bible/src/common/common/selection_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

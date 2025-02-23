@@ -3,11 +3,11 @@ import 'package:provider/provider.dart';
 
 import 'src/common/data/object_box_provider.dart';
 import 'src/common/ioc.dart';
-import 'src/features/bible/reader/data/bible_provider.dart';
-import 'src/features/bible/reader/data/reader_settings_provider.dart';
-import 'src/features/bible/reader/data/reader_settings_repository.dart';
-import 'src/features/bible/reader/data/reader_state_provider.dart';
-import 'src/features/bible/reader/data/reader_state_repository.dart';
+import 'src/features/deprecated/reader/data/bible_provider.dart';
+import 'src/features/deprecated/reader/data/reader_settings_provider.dart';
+import 'src/features/deprecated/reader/data/reader_settings_repository.dart';
+import 'src/features/deprecated/reader/data/reader_state_provider.dart';
+import 'src/features/deprecated/reader/data/reader_state_repository.dart';
 import 'src/features/select_book_chapter/data/select_book_chapter_provider.dart';
 import 'src/features/select_book_chapter/data/select_book_chapter_repository.dart';
 import 'src/features/select_version/data/version_repository.dart';

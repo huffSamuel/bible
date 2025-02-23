@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../../../packages/usfm/src/lazy/lazy_book.dart';
 import '../../../../common/invariant/invariant.dart';
-import '../../translations/data/bible_repository.dart';
-import '../../translations/domain/meta_book.dart';
+import '../../../bible/translations/data/bible_repository.dart';
+import '../../../bible/translations/domain/meta_book.dart';
 import 'bible_provider.dart';
 import 'reader_state_repository.dart';
 

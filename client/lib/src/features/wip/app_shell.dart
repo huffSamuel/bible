@@ -1,11 +1,11 @@
+import 'package:bible/src/features/bible/reader2/presentation/bible_page.dart';
 import 'package:flutter/material.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../../common/common/shared/separated_row.dart';
 import '../../common/presentation/bottom_sheet_host.dart';
-import '../bible/bible_view.dart';
-import '../bible/reader/data/reader_state_provider.dart';
+import '../deprecated/reader/data/reader_state_provider.dart';
 import '../select_book_chapter/presentation/select_book_chapter.dart';
 import '../settings/presentation/settings_view.dart';
 import '../theme/data/theme_provider.dart';
@@ -31,9 +31,7 @@ class _AppShellState extends State<AppShell>
     _childScrollController = ScrollController();
     _routes = [
       HomeView(),
-      BibleView(
-        controller: _childScrollController,
-      ),
+      BiblePage(),
       MyChurchView(),
       SettingsView(),
     ];
@@ -48,18 +46,7 @@ class _AppShellState extends State<AppShell>
   }
 
   void _navigateToView(int index) {
-    var chapterIndex = context.read<ReadingStateProvider>().chapterIndex;
-
-    if (index != 1 || chapterIndex != null) {
-      _changeTab(index);
-      return;
-    }
-
-    showTableOfContents(context).then((r) {
-      if (r == true) {
-        _changeTab(index);
-      }
-    });
+    _changeTab(index);
   }
 
   void _changeTab(int index) {
@@ -168,37 +155,15 @@ class ReadingControlsView extends StatelessWidget {
   });
 
   String _location(ReadingStateProvider p) {
-    if (p.book?.header == null || p.chapterIndex == null) {
-      return '';
-    }
-
-    return '${p.book!.header} ${p.chapterIndex! + 1}';
+    return 'BOOK';
   }
 
   VoidCallback? _next(ReadingStateProvider s) {
-    if (s.chapterIndex == null) {
-      return null;
-    }
-
-    return s.chapterIndex! < ((s.book?.chapters.length ?? 0) - 1)
-        ? () {
-            onScrollToTop();
-            s.nextChapter();
-          }
-        : null;
+    return null;
   }
 
   VoidCallback? _previous(ReadingStateProvider s) {
-    if (s.chapterIndex == null) {
-      return null;
-    }
-
-    return s.chapterIndex! > 0
-        ? () {
-            onScrollToTop();
-            s.previousChapter();
-          }
-        : null;
+    return null;
   }
 
   @override

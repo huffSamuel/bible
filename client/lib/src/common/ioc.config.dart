@@ -13,6 +13,7 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:objectbox/objectbox.dart' as _i1034;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
+import '../features/bible/translations/data/bible_repository.dart' as _i1068;
 import '../features/select_version/domain/bible_version.dart' as _i633;
 import 'data/object_box.dart' as _i798;
 import 'ioc.dart' as _i319;
@@ -39,6 +40,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i1034.Box<_i633.MetaBible>>(
         () => registerModule.versionBox(gh<_i798.ObjectBox>()));
+    gh.singleton<_i1068.BibleRepository>(() => _i1068.BibleRepository(
+          box: gh<_i1034.Box<_i633.MetaBible>>(),
+          prefs: gh<_i460.SharedPreferences>(),
+        ));
     return this;
   }
 }

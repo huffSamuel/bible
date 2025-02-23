@@ -6,8 +6,8 @@ import '../../../../common/data/bible_state.dart';
 import '../../../../common/data/optional.dart';
 import '../../../../common/invariant/invariant.dart';
 import '../../../../common/ioc.dart';
-import '../../translations/data/bible_repository.dart';
-import '../../translations/domain/meta_book.dart';
+import '../../../bible/translations/data/bible_repository.dart';
+import '../../../bible/translations/domain/meta_book.dart';
 
 ChangeNotifierProvider<BibleProvider> get metaTranslationProvider =>
     ChangeNotifierProvider(

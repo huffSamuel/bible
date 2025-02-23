@@ -1,7 +1,7 @@
 import 'package:provider/provider.dart';
 
-import '../../bible/reader/data/bible_provider.dart';
-import '../../bible/reader/data/reader_state_provider.dart';
+import '../../deprecated/reader/data/bible_provider.dart';
+import '../../deprecated/reader/data/reader_state_provider.dart';
 import '../../bible/translations/domain/meta_book.dart';
 import '../domain/select_book_state.dart';
 import 'select_book_chapter_repository.dart';
