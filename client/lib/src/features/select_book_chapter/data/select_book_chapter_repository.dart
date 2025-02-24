@@ -1,7 +1,8 @@
 import 'dart:convert';
 
-import 'package:bible/src/features/select_book_chapter/domain/select_book_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../domain/select_book_state.dart';
 
 class SelectBookChapterRepository {
   final SharedPreferences _prefs;

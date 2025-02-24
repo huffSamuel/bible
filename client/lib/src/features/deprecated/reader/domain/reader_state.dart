@@ -1,4 +1,4 @@
-import 'package:bible/src/common/data/optional.dart';
+import '../../../../common/data/optional.dart';
 
 class ReaderState {
   final double scrollOffset;

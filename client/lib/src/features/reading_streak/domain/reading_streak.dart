@@ -1,4 +1,4 @@
-import 'package:bible/src/features/reading_streak/domain/reading_day.dart';
+import 'reading_day.dart';
 
 class ReadingStreak {
   final int consecutiveDays;

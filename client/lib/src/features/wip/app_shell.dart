@@ -1,11 +1,10 @@
-import 'package:bible/src/features/bible/reader2/presentation/bible_page.dart';
 import 'package:flutter/material.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../../common/common/shared/separated_row.dart';
 import '../../common/presentation/bottom_sheet_host.dart';
-import '../deprecated/reader/data/reader_state_provider.dart';
+import '../bible/reader2/presentation/bible_page.dart';
 import '../select_book_chapter/presentation/select_book_chapter.dart';
 import '../settings/presentation/settings_view.dart';
 import '../theme/data/theme_provider.dart';
@@ -154,15 +153,15 @@ class ReadingControlsView extends StatelessWidget {
     required this.onScrollToTop,
   });
 
-  String _location(ReadingStateProvider p) {
+  String _location(dynamic p) {
     return 'BOOK';
   }
 
-  VoidCallback? _next(ReadingStateProvider s) {
+  VoidCallback? _next(dynamic s) {
     return null;
   }
 
-  VoidCallback? _previous(ReadingStateProvider s) {
+  VoidCallback? _previous(dynamic s) {
     return null;
   }
 
@@ -170,7 +169,7 @@ class ReadingControlsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Consumer<ReadingStateProvider>(
+    return Consumer<dynamic>(
       builder: (innerContext, state, _) => SeparatedBuilder(
         builder: (context, children) => Row(
           children: children,

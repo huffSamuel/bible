@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'reader_settings_repository.dart';
 import '../domain/reader_settings.dart';
 import '../domain/reader_text_theme.dart';
+import 'reader_settings_repository.dart';
 
 const _scaleStep = 0.05;
 

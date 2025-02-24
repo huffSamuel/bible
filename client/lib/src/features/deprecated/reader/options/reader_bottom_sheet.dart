@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../common/common/shared/bottom_sheet_content.dart';
-import 'reader_select_font_view.dart';
 import 'reader_bottom_sheet_root_view.dart';
+import 'reader_select_font_view.dart';
 
 class ReaderBottomSheet extends StatefulWidget {
   const ReaderBottomSheet({super.key});

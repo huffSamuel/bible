@@ -1,14 +1,15 @@
 import 'dart:collection';
 
-import 'package:bible/src/common/common/shared/bottom_sheet_content.dart';
-import 'package:bible/src/common/common/shared/separated_row.dart';
-import 'package:bible/src/features/deprecated/reader/data/reader_state_provider.dart';
 import 'package:flutter/material.dart';
+
+import 'shared/bottom_sheet_content.dart';
+import 'shared/separated_row.dart';
 
 class SelectionProvider with ChangeNotifier {
   SelectionProvider(
     this.context,
-    ReadingStateProvider readingStateProvider,
+    // TODO: Fix
+    dynamic readingStateProvider,
   ) {
     readingStateProvider.addListener(_updateLocation);
   }

@@ -1,10 +1,10 @@
-import 'package:bible/src/extensions/brightness_extension.dart';
-import 'package:bible/src/features/theme/domain/reader_color_scheme.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../extensions/brightness_extension.dart';
 import '../../../theme/data/theme_provider.dart';
 import '../../../theme/domain/colors.dart';
+import '../../../theme/domain/reader_color_scheme.dart';
 
 class ReaderThemePreview extends StatelessWidget {
   final ReaderColorScheme readerColorScheme;

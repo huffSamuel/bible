@@ -1,4 +1,4 @@
-import 'package:bible/src/features/nearby_churches/domain/nearby_church.dart';
+import '../domain/nearby_church.dart';
 
 class NearbyChurchRepository {
   List<NearbyChurch> getAll() {

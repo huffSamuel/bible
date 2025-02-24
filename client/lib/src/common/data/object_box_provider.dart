@@ -1,5 +1,6 @@
-import 'package:bible/src/common/data/object_box.dart';
 import 'package:provider/provider.dart';
+
+import 'object_box.dart';
 
 Provider<ObjectBox> objectBoxProvider(
   ObjectBox objectBox,

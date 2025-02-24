@@ -1,5 +1,6 @@
-import 'package:bible/src/common/collection/zip.dart';
 import 'package:flutter/widgets.dart';
+
+import '../../collection/zip.dart';
 
 class SeparatedRow extends StatelessWidget {
   final Widget Function(BuildContext context) separatorBuilder;

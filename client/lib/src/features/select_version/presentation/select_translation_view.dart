@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../deprecated/reader/data/bible_provider.dart';
 import '../../../extensions/build_context_extension.dart';
 import '../data/version_repository.dart';
 import '../domain/bible_version.dart';
@@ -30,9 +29,10 @@ class SelectTranslationView extends StatelessWidget {
         ),
         actions: [
           FilledButton.tonalIcon(
-              label: Text('English'),
-              icon: Icon(Icons.language_rounded),
-              onPressed: () {})
+            label: Text('English'),
+            icon: Icon(Icons.language_rounded),
+            onPressed: () {},
+          )
         ],
       ),
       body: CustomScrollView(
@@ -51,11 +51,11 @@ class SelectTranslationView extends StatelessWidget {
                   translation: translations[index],
                   isDownloaded: true,
                   onTap: () {
-                    context
-                        .read<BibleProvider>()
-                        .selectVersion(translations[index].id);
+                    // context
+                    //     .read<BibleProvider>()
+                    //     .selectVersion(translations[index].id);
 
-                    Navigator.of(context).pop();
+                    // Navigator.of(context).pop();
                   }),
               childCount: translations.length,
             ),

@@ -1,8 +1,9 @@
-import 'package:bible/src/features/bible/reader2/presentation/dan.dart';
-import 'package:bible/src/features/select_version/presentation/select_translation_button.dart';
 import 'package:flutter/material.dart';
-import 'package:usfm_flutter/usfm_flutter.dart';
 import 'package:usfm/usfm.dart' as usfm;
+import 'package:usfm_flutter/usfm_flutter.dart';
+
+import '../../../select_version/presentation/select_translation_button.dart';
+import 'dan.dart';
 
 class _ReaderAppBar extends StatelessWidget {
   final VoidCallback showBottomSheet;

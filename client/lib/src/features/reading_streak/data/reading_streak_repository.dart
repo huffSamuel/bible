@@ -1,6 +1,6 @@
-import 'package:bible/src/extensions/date_time.dart';
-import 'package:bible/src/features/reading_streak/domain/reading_day.dart';
-import 'package:bible/src/features/reading_streak/domain/reading_streak.dart';
+import '../../../extensions/date_time.dart';
+import '../domain/reading_day.dart';
+import '../domain/reading_streak.dart';
 import 'package:intl/intl.dart';
 
 final _format = DateFormat('ccccc');

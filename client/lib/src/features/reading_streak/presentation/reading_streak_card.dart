@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import '../../../extensions/build_context_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
+import '../../../extensions/build_context_extension.dart';
 import '../data/reading_streak_repository.dart';
 import '../domain/reading_day.dart';
 
