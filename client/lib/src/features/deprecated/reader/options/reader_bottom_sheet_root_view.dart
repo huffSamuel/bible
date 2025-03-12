@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../theme/data/theme_provider.dart';
 import '../data/reader_settings_provider.dart';
 import 'reader_theme_preview.dart';
 
-class ReaderBottomSheetRootView extends StatelessWidget {
+class ReaderBottomSheetRootView extends ConsumerWidget {
   final VoidCallback openFontTab;
   final VoidCallback openThemeTab;
 
@@ -30,7 +30,10 @@ class ReaderBottomSheetRootView extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final readerSettings = ref.watch(readerSettingsProvider);
+    final themeSettings = ref.watch(themeProvider);
+
     return Column(
       children: [
         Padding(
@@ -47,7 +50,7 @@ class ReaderBottomSheetRootView extends StatelessWidget {
                   ),
                   child: const Icon(Icons.text_decrease),
                   onPressed: () {
-                    context.read<ReaderSettingsProvider>().scaleDown();
+                    ref.read(readerSettingsProvider).scaleDown();
                   },
                 ),
               ),
@@ -61,7 +64,7 @@ class ReaderBottomSheetRootView extends StatelessWidget {
                     shape: _endButtonShape,
                   ),
                   onPressed: () {
-                    context.read<ReaderSettingsProvider>().scaleUp();
+                    ref.read(readerSettingsProvider).scaleUp();
                   },
                   child: const Icon(Icons.text_increase),
                 ),
@@ -69,28 +72,24 @@ class ReaderBottomSheetRootView extends StatelessWidget {
             ],
           ),
         ),
-        Consumer<ReaderSettingsProvider>(
-          builder: (context, theme, child) => ListTile(
-            title: const Text('Font'),
-            subtitle: Text(theme.textTheme.fontFamily),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => openFontTab(),
-          ),
+        ListTile(
+          title: const Text('Font'),
+          subtitle: Text(readerSettings.textTheme.fontFamily),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => openFontTab(),
         ),
-        Consumer<ThemeProvider>(
-          builder: (c, t, _) => Padding(
-            padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                ...t.readerColorSchemes.map(
-                  (x) => ReaderThemePreview(
-                    readerColorScheme: x,
-                    selected: x.id == t.readerColorScheme.id,
-                  ),
+        Padding(
+          padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              ...themeSettings.readerColorSchemes.map(
+                (x) => ReaderThemePreview(
+                  readerColorScheme: x,
+                  selected: x.id == themeSettings.readerColorScheme.id,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         const Spacer(),

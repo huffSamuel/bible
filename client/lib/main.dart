@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'src/common/data/object_box_provider.dart';
 import 'src/common/ioc.dart';
-import 'src/features/deprecated/reader/data/reader_settings_provider.dart';
-import 'src/features/deprecated/reader/data/reader_settings_repository.dart';
-import 'src/features/select_version/data/version_repository.dart';
 import 'src/features/theme/data/theme_provider.dart';
-import 'src/features/theme/data/theme_repository.dart';
 import 'src/features/wip/app_shell.dart';
 
 Future<void> main() async {
@@ -15,44 +10,24 @@ Future<void> main() async {
 
   await configureDependencies();
 
-  runApp(MyApp());
+  runApp(ProviderScope(child: MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({
     super.key,
   });
 
   // This widget is the root of your application.
   @override
-  Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        themeProvider(ThemeRepository(prefs: ioc())),
-        readerSettingsProvider(ReaderSettingsRepository(prefs: ioc())),
-        // metaTranslationProvider,
-        // readingStateProvider(
-        //   ReaderStateRepository(prefs: ioc()),
-        //   ioc(),
-        // ),
-        // selectBookChapterProvider(SelectBookChapterRepository(
-        //   prefs: ioc(),
-        // )),
-        objectBoxProvider(ioc()),
-        Provider<VersionRepository>(
-          create: (_) => VersionRepository(
-            box: ioc(),
-          ),
-        ),
-      ],
-      child: Consumer<ThemeProvider>(builder: (context, state, _) {
-        return MaterialApp(
-          title: 'Flutter Demo',
-          debugShowCheckedModeBanner: false,
-          theme: state.themeData,
-          home: AppShell(),
-        );
-      }),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = ref.read(themeProvider);
+
+    return MaterialApp(
+      title: 'Flutter Demo',
+      debugShowCheckedModeBanner: false,
+      theme: theme.themeData,
+      home: AppShell(),
     );
   }
 }

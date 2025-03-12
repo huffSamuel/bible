@@ -1,5 +1,6 @@
+import 'package:bible/src/common/ioc.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/reader_settings.dart';
 import '../domain/reader_text_theme.dart';
@@ -7,13 +8,9 @@ import 'reader_settings_repository.dart';
 
 const _scaleStep = 0.05;
 
-ChangeNotifierProvider<ReaderSettingsProvider> readerSettingsProvider(
-  ReaderSettingsRepository repository,
-) {
-  return ChangeNotifierProvider(
-    create: (c) => ReaderSettingsProvider(repository),
-  );
-}
+final readerSettingsProvider = Provider<ReaderSettingsProvider>((ref) {
+  return ReaderSettingsProvider(ioc());
+});
 
 const _maxScale = 2.0;
 const _minScale = 0.75;

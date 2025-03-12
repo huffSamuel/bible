@@ -1,3 +1,4 @@
+import 'package:injectable/injectable.dart';
 import 'package:objectbox/objectbox.dart';
 
 import '../domain/bible_version.dart';
@@ -26,6 +27,7 @@ final _esv = MetaBible(
   title: 'English Standard Version',
 );
 
+@injectable
 class VersionRepository {
   final Box<MetaBible> box;
 

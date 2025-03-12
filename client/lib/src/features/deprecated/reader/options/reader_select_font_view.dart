@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../extensions/brightness_extension.dart';
 import '../../../theme/domain/colors.dart';
 import '../data/reader_settings_provider.dart';
 
-class ReaderSelectFontView extends StatelessWidget {
+class ReaderSelectFontView extends ConsumerWidget {
   final VoidCallback onBackTapped;
 
   const ReaderSelectFontView({
@@ -14,10 +14,18 @@ class ReaderSelectFontView extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Consumer<ReaderSettingsProvider>(
-      builder: (context, theme, child) => ListView(children: [
-        child!,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = ref.watch(readerSettingsProvider);
+
+    return ListView(
+      children: [
+        Align(
+          alignment: Alignment.topLeft,
+          child: IconButton(
+            icon: Icon(Icons.chevron_left),
+            onPressed: onBackTapped,
+          ),
+        ),
         ...theme.fontFamilies.map(
           (x) => FontSelectListTile(
             fontFamily: x,
@@ -30,14 +38,7 @@ class ReaderSelectFontView extends StatelessWidget {
           onTap: () {},
           available: false,
         )
-      ]),
-      child: Align(
-        alignment: Alignment.topLeft,
-        child: IconButton(
-          icon: Icon(Icons.chevron_left),
-          onPressed: onBackTapped,
-        ),
-      ),
+      ],
     );
   }
 }

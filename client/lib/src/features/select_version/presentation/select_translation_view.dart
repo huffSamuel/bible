@@ -1,5 +1,6 @@
+import 'package:bible/src/common/ioc.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../extensions/build_context_extension.dart';
 import '../data/version_repository.dart';
@@ -9,12 +10,12 @@ void showSelectTranslationDialog(BuildContext context) {
   showDialog(context: context, builder: (_) => SelectTranslationView());
 }
 
-class SelectTranslationView extends StatelessWidget {
+class SelectTranslationView extends ConsumerWidget {
   const SelectTranslationView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final repo = context.read<VersionRepository>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final repo = ioc<VersionRepository>();
 
     final translations = repo.getOnDevice();
     final allTranslations = repo.getAll();

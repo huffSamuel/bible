@@ -1,5 +1,7 @@
+import 'package:bible/src/common/ioc.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:injectable/injectable.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../domain/colors.dart';
 import '../domain/reader_color_scheme.dart';
@@ -7,13 +9,11 @@ import '../domain/scheme_mode.dart';
 import '../domain/theme_settings.dart';
 import 'theme_repository.dart';
 
-ChangeNotifierProvider<ThemeProvider> themeProvider(
-  ThemeRepository repo,
-) =>
-    ChangeNotifierProvider(
-      create: (_) => ThemeProvider(repository: repo),
-    );
+final themeProvider = Provider<ThemeProvider>((ref) {
+  return ThemeProvider(repository: ioc());
+});
 
+@injectable
 class ThemeProvider with ChangeNotifier {
   final ThemeRepository repository;
 

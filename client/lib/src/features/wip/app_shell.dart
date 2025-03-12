@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
-import 'package:provider/provider.dart';
 
 import '../../common/common/shared/separated_row.dart';
 import '../../common/presentation/bottom_sheet_host.dart';
@@ -12,14 +12,16 @@ import '../theme/domain/scheme_mode.dart';
 import 'home_view.dart';
 import 'my_church.dart';
 
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<ConsumerStatefulWidget> createState() {
+    return _AppShellState();
+  }
 }
 
-class _AppShellState extends State<AppShell>
+class _AppShellState extends ConsumerState<AppShell>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
   late final ScrollController _childScrollController;
@@ -50,7 +52,8 @@ class _AppShellState extends State<AppShell>
 
   void _changeTab(int index) {
     _tabController.animateTo(index);
-    context.read<ThemeProvider>().setSchemeMode(
+
+    ref.read(themeProvider).setSchemeMode(
           index == 1 ? SchemeMode.reader : SchemeMode.app,
         );
     setState(() {});
@@ -153,15 +156,15 @@ class ReadingControlsView extends StatelessWidget {
     required this.onScrollToTop,
   });
 
-  String _location(dynamic p) {
+  String _location() {
     return 'BOOK';
   }
 
-  VoidCallback? _next(dynamic s) {
+  VoidCallback? _next() {
     return null;
   }
 
-  VoidCallback? _previous(dynamic s) {
+  VoidCallback? _previous() {
     return null;
   }
 
@@ -169,40 +172,38 @@ class ReadingControlsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Consumer<dynamic>(
-      builder: (innerContext, state, _) => SeparatedBuilder(
-        builder: (context, children) => Row(
-          children: children,
-        ),
-        separatorBuilder: (_) => SizedBox(width: 8),
-        children: [
-          Expanded(
-            child: TextButton(
-              child: Text(
-                _location(state),
-                style: theme.textTheme.bodyLarge!.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 18.0,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              onPressed: () => showTableOfContents(context),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(
-              Icons.chevron_left_rounded,
-            ),
-            onPressed: _previous(state),
-          ),
-          IconButton(
-            icon: const Icon(
-              Icons.chevron_right_rounded,
-            ),
-            onPressed: _next(state),
-          ),
-        ],
+    return SeparatedBuilder(
+      builder: (context, children) => Row(
+        children: children,
       ),
+      separatorBuilder: (_) => SizedBox(width: 8),
+      children: [
+        Expanded(
+          child: TextButton(
+            child: Text(
+              _location(),
+              style: theme.textTheme.bodyLarge!.copyWith(
+                fontWeight: FontWeight.w600,
+                fontSize: 18.0,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            onPressed: () => showTableOfContents(context),
+          ),
+        ),
+        IconButton(
+          icon: const Icon(
+            Icons.chevron_left_rounded,
+          ),
+          onPressed: _previous(),
+        ),
+        IconButton(
+          icon: const Icon(
+            Icons.chevron_right_rounded,
+          ),
+          onPressed: _next(),
+        ),
+      ],
     );
   }
 }

@@ -2,12 +2,14 @@ import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/colors.dart';
 import '../domain/reader_color_scheme.dart';
 import '../domain/theme_settings.dart';
 
+@injectable
 class ThemeRepository {
   final SharedPreferences prefs;
 

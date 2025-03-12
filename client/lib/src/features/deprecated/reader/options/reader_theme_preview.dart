@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../extensions/brightness_extension.dart';
 import '../../../theme/data/theme_provider.dart';
 import '../../../theme/domain/colors.dart';
 import '../../../theme/domain/reader_color_scheme.dart';
 
-class ReaderThemePreview extends StatelessWidget {
+class ReaderThemePreview extends ConsumerWidget {
   final ReaderColorScheme readerColorScheme;
   final bool selected;
 
@@ -27,12 +27,12 @@ class ReaderThemePreview extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = readerColorScheme.colorScheme;
 
     return GestureDetector(
       onTap: () {
-        context.read<ThemeProvider>().setReaderScheme(readerColorScheme);
+        ref.read(themeProvider).setReaderScheme(readerColorScheme);
       },
       child: Column(
         children: [

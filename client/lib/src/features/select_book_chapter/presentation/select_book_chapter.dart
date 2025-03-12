@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:provider/provider.dart';
 
 import '../../../extensions/global_key.dart';
 import '../../bible/domain/meta_book.dart';

@@ -8,13 +8,7 @@ class BottomSheetHost extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // body: ChangeNotifierProvider(
-      //   create: (context) => SelectionProvider(
-      //     context,
-      //     context.read<ReadingStateProvider>(),
-      //   ),
-      //   child: child,
-      // ),
+      body: child,
     );
   }
 }
