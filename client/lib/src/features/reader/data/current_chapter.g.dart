@@ -6,7 +6,42 @@ part of 'current_chapter.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$currentChapterHash() => r'0582eec5751db0e288c0c7408ee92e8452ec1d16';
+String _$canPreviousChapterHash() =>
+    r'2fabeaa8998d93e3f708d75e8608b40f301b2b03';
+
+/// See also [canPreviousChapter].
+@ProviderFor(canPreviousChapter)
+final canPreviousChapterProvider = AutoDisposeProvider<bool>.internal(
+  canPreviousChapter,
+  name: r'canPreviousChapterProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$canPreviousChapterHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef CanPreviousChapterRef = AutoDisposeProviderRef<bool>;
+String _$canNextChapterHash() => r'25abb829175a0ca18aac6880f37c30fc2735f652';
+
+/// See also [canNextChapter].
+@ProviderFor(canNextChapter)
+final canNextChapterProvider = AutoDisposeProvider<bool>.internal(
+  canNextChapter,
+  name: r'canNextChapterProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$canNextChapterHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef CanNextChapterRef = AutoDisposeProviderRef<bool>;
+String _$currentChapterHash() => r'd5a81cfa39bc823b29e7fc1afd4af7472ceb842c';
 
 /// See also [CurrentChapter].
 @ProviderFor(CurrentChapter)

@@ -29,8 +29,6 @@ class _ReaderViewState extends ConsumerState<ReaderView>
     final readerText = ref.watch(readerTextProvider);
     final readerScale = ref.watch(readerScaleProvider);
 
-    print(readerScale);
-
     return CustomScrollView(
       slivers: [
         SliverAppBar(

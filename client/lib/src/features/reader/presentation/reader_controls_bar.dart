@@ -1,9 +1,10 @@
-import 'package:bible/src/common/common/shared/separated_row.dart';
-import 'package:bible/src/features/reader/data/current_book.dart';
-import 'package:bible/src/features/reader/presentation/reader_navigation_dialog.dart';
-import 'package:bible/src/features/wip/select_book_chapter/presentation/select_book_chapter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../common/common/shared/separated_row.dart';
+import '../data/current_book.dart';
+import '../data/current_chapter.dart';
+import 'reader_navigation_dialog.dart';
 
 class ReaderControlsBar extends ConsumerWidget {
   final Duration duration;
@@ -15,17 +16,16 @@ class ReaderControlsBar extends ConsumerWidget {
     required this.onScrollToTop,
   });
 
-  VoidCallback? _next() {
-    return null;
-  }
-
-  VoidCallback? _previous() {
-    return null;
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+
+    final canNext = ref.watch(canNextChapterProvider);
+    final canPrevious = ref.watch(canPreviousChapterProvider);
+    final currentBook = ref.watch(currentBookProvider);
+
+    final currentChapter = ref.read(currentChapterProvider.notifier);
+  
 
     return SeparatedBuilder(
       builder: (context, children) => Row(
@@ -36,7 +36,7 @@ class ReaderControlsBar extends ConsumerWidget {
         Expanded(
           child: TextButton(
             child: Text(
-              ref.read(currentBookProvider)?.name ?? '',
+              currentBook?.name ?? '',
               style: theme.textTheme.bodyLarge!.copyWith(
                 fontWeight: FontWeight.w600,
                 fontSize: 18.0,
@@ -50,13 +50,13 @@ class ReaderControlsBar extends ConsumerWidget {
           icon: const Icon(
             Icons.chevron_left_rounded,
           ),
-          onPressed: _previous(),
+          onPressed: canPrevious ? currentChapter.previous : null,
         ),
         IconButton(
           icon: const Icon(
             Icons.chevron_right_rounded,
           ),
-          onPressed: _next(),
+          onPressed: canNext ? currentChapter.next : null,
         ),
       ],
     );
