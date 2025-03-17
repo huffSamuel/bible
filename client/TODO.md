@@ -1,24 +1,27 @@
-## Table of Contents
-[x] Persist scroll state
-[x] Persist book expanded state
-[ ] Show verse picker after chapter select
-[ ] Shift state off into Provider
+## Features
 
-## Reader
-[ ] Tap to select verses
-[ ] Verse actions
-    - Highlight
-    - Favorite
-    - Share
-    - Make notes
-[ ] Refactor parsing paragraph components (like \d)
-[ ] Sidebar that can align widgets with RichText.
-    This will need to be 2 custom widgets, one for the Text, one for the Sidebar
+### Core
+[x] Select light/dark/system theme
 
-## USFM Parsing
-[ ] - Allow multi-line processing of markers. 
-      Example:
-        ```
-        \v 1 Some thing that \add this is text  
-        that should parse\add* even though they are separate lines
-        ```
+### First Launch
+
+### Startup
+[x] Copy assets to support dir
+[ ] Hash file to compare if bundled assets are included
+[ ] Restore app state
+    [ ] Current book
+    [ ] Current chapter
+    [ ] Scroll position
+    [x] Theme
+[ ] Splash screen
+[ ] Splash service
+    [ ] Run FirstLaunch
+    [ ] Run initialization
+
+### Reader
+[x] Show text
+[ ] Navigate to book
+[ ] Navigate to chapter
+[ ] Navigate to verse
+[ ] Select reader theme (different from app theme)
+    

@@ -8,6 +8,11 @@ class InvariantError extends Error {
   final String? message;
 
   InvariantError(this.message);
+
+  @override
+  String toString() {
+    return message ?? 'Invariant error';
+  }
 }
 
 String? _resolveMessage(dynamic message) {

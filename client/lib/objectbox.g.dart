@@ -14,7 +14,7 @@ import 'package:objectbox/internal.dart'
 import 'package:objectbox/objectbox.dart' as obx;
 import 'package:objectbox_flutter_libs/objectbox_flutter_libs.dart';
 
-import 'src/features/select_version/domain/bible_version.dart';
+import 'src/features/wip/select_version/domain/bible_version.dart';
 
 export 'package:objectbox/objectbox.dart'; // so that callers only have to import this file
 

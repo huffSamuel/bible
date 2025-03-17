@@ -13,12 +13,16 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:objectbox/objectbox.dart' as _i1034;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
-import '../features/select_version/data/version_repository.dart' as _i166;
-import '../features/select_version/domain/bible_version.dart' as _i633;
-import '../features/theme/data/theme_provider.dart' as _i343;
-import '../features/theme/data/theme_repository.dart' as _i232;
+import '../features/core/data/theme_service.dart' as _i473;
+import '../features/reader/data/reader_text.dart' as _i647;
+import '../features/startup/data/first_launch_service.dart' as _i605;
+import '../features/wip/select_version/data/version_repository.dart' as _i176;
+import '../features/wip/select_version/domain/bible_version.dart' as _i440;
+import '../features/wip/theme/data/theme_provider.dart' as _i749;
+import '../features/wip/theme/data/theme_repository.dart' as _i25;
 import 'data/object_box.dart' as _i798;
 import 'ioc.dart' as _i319;
+import 'service/file_system_service.dart' as _i1055;
 
 extension GetItInjectableX on _i174.GetIt {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -32,6 +36,7 @@ extension GetItInjectableX on _i174.GetIt {
       environmentFilter,
     );
     final registerModule = _$RegisterModule();
+    gh.factory<_i1055.FileSystemService>(() => _i1055.FileSystemService());
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => registerModule.sharedPreferences,
       preResolve: true,
@@ -40,14 +45,19 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.objectBox,
       preResolve: true,
     );
-    gh.factory<_i1034.Box<_i633.MetaBible>>(
+    gh.factory<_i605.FirstLaunchService>(() => _i605.FirstLaunchService());
+    gh.factory<_i1034.Box<_i440.MetaBible>>(
         () => registerModule.versionBox(gh<_i798.ObjectBox>()));
-    gh.factory<_i232.ThemeRepository>(
-        () => _i232.ThemeRepository(prefs: gh<_i460.SharedPreferences>()));
-    gh.factory<_i166.VersionRepository>(
-        () => _i166.VersionRepository(box: gh<_i1034.Box<_i633.MetaBible>>()));
-    gh.factory<_i343.ThemeProvider>(
-        () => _i343.ThemeProvider(repository: gh<_i232.ThemeRepository>()));
+    gh.factory<_i473.ThemeService>(() =>
+        _i473.ThemeService(sharedPreferences: gh<_i460.SharedPreferences>()));
+    gh.factory<_i25.ThemeRepository>(
+        () => _i25.ThemeRepository(prefs: gh<_i460.SharedPreferences>()));
+    gh.factory<_i176.VersionRepository>(
+        () => _i176.VersionRepository(box: gh<_i1034.Box<_i440.MetaBible>>()));
+    gh.factory<_i647.TextRepository>(() => _i647.TextRepository(
+        fileSystemService: gh<_i1055.FileSystemService>()));
+    gh.factory<_i749.ThemeProvider>(
+        () => _i749.ThemeProvider(repository: gh<_i25.ThemeRepository>()));
     return this;
   }
 }

@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:objectbox/objectbox.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../features/select_version/domain/bible_version.dart';
+import '../features/wip/select_version/domain/bible_version.dart';
 import 'data/object_box.dart';
 import 'ioc.config.dart';
 

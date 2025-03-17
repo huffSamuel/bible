@@ -4,7 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../objectbox.g.dart';
-import '../../features/select_version/domain/bible_version.dart';
+import '../../features/wip/select_version/domain/bible_version.dart';
 
 final _kjv = MetaBible(
   id: 1,

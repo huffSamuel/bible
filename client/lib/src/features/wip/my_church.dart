@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../extensions/build_context_extension.dart';
-import '../nearby_churches/presentation/nearby_church_card.dart';
+import 'nearby_churches/presentation/nearby_church_card.dart';
 
 class MyChurchView extends StatelessWidget {
   @override
