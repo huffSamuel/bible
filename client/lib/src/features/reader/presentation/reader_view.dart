@@ -1,5 +1,7 @@
+import 'package:bible/src/features/reader/data/reader_font.dart';
 import 'package:bible/src/features/reader/data/reader_scale.dart';
 import 'package:bible/src/features/reader/presentation/reader_settings_bottom_sheet.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../data/reader_text.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +30,7 @@ class _ReaderViewState extends ConsumerState<ReaderView>
 
     final readerText = ref.watch(readerTextProvider);
     final readerScale = ref.watch(readerScaleProvider);
+    final readerFont = ref.watch(readerFontProvider);
 
     return CustomScrollView(
       slivers: [
@@ -55,37 +58,40 @@ class _ReaderViewState extends ConsumerState<ReaderView>
               left: 8.0,
               right: 8.0,
             ),
-            child: Usfm(
-              data: readerText.value ?? '',
-              styleSheet: StyleSheet(
-                v: MarkerStyle(
-                  style: TextStyle(
-                    fontWeight: FontWeight.w300,
-                    color: Colors.grey[500],
-                    fontFeatures: [
-                      FontFeature.superscripts(),
-                    ],
+            child: DefaultTextStyle(
+              style: DefaultTextStyle.of(context).style.merge(readerFont),
+              child: Usfm(
+                data: readerText.value ?? '',
+                styleSheet: StyleSheet(
+                  v: MarkerStyle(
+                    style: TextStyle(
+                      fontWeight: FontWeight.w300,
+                      color: Colors.grey[500],
+                      fontFeatures: [
+                        FontFeature.superscripts(),
+                      ],
+                    ),
                   ),
+                  textScaler: TextScaler.linear(readerScale),
+                  selectionStyle: {
+                    WidgetState.hovered: TextStyle(
+                      backgroundColor: Colors.lightBlue[100],
+                    ),
+                    WidgetState.selected: const TextStyle(
+                      decoration: TextDecoration.underline,
+                    ),
+                  },
                 ),
-                textScaler: TextScaler.linear(readerScale),
-                selectionStyle: {
-                  WidgetState.hovered: TextStyle(
-                    backgroundColor: Colors.lightBlue[100],
-                  ),
-                  WidgetState.selected: const TextStyle(
-                    decoration: TextDecoration.underline,
-                  ),
+                builders: {
+                  'id': NoBuildElementBuilder(),
+                  'toc1': NoBuildElementBuilder(),
+                  'toc2': NoBuildElementBuilder(),
+                  'toc3': NoBuildElementBuilder(),
+                  'ide': NoBuildElementBuilder(),
+                  'h': NoBuildElementBuilder(),
+                  'c': ChapterElementBuilder(),
                 },
               ),
-              builders: {
-                'id': NoBuildElementBuilder(),
-                'toc1': NoBuildElementBuilder(),
-                'toc2': NoBuildElementBuilder(),
-                'toc3': NoBuildElementBuilder(),
-                'ide': NoBuildElementBuilder(),
-                'h': NoBuildElementBuilder(),
-                'c': ChapterElementBuilder(),
-              },
             ),
           ),
         ),

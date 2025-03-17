@@ -1,6 +1,7 @@
 import 'package:bible/src/features/reader/data/reader_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../wip/theme/domain/reader_color_scheme.dart';
 
@@ -10,7 +11,28 @@ void showReaderSettingsBottomSheet(BuildContext context) =>
       builder: (_) => ReaderSettingsBottomSheet(),
     );
 
-class ReaderSettingsBottomSheet extends ConsumerWidget {
+class ReaderSettingsBottomSheet extends ConsumerStatefulWidget {
+  const ReaderSettingsBottomSheet({super.key});
+
+  @override
+  ConsumerState<ReaderSettingsBottomSheet> createState() =>
+      _ReaderSettingsBottomSheetState();
+}
+
+class _ReaderSettingsBottomSheetState
+    extends ConsumerState<ReaderSettingsBottomSheet>
+    with SingleTickerProviderStateMixin {
+  late final TabController _controller;
+
+  @override
+  void initState() {
+    _controller = TabController(
+      length: 2,
+      vsync: this,
+    );
+    super.initState();
+  }
+
   void _scaleUp(WidgetRef ref) {
     ref.read(readerScaleProvider.notifier).scaleUp();
   }
@@ -19,7 +41,9 @@ class ReaderSettingsBottomSheet extends ConsumerWidget {
     ref.read(readerScaleProvider.notifier).scaleDown();
   }
 
-  void _openFontTab() {}
+  void _openFontTab() {
+    _controller.animateTo(1);
+  }
 
   void _openAllSettings(BuildContext context) {
     Navigator.of(context).pop();
@@ -29,67 +53,109 @@ class ReaderSettingsBottomSheet extends ConsumerWidget {
   void _selectReaderColorScheme(ReaderColorScheme scheme) {}
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final canScaleUp = ref.watch(canScaleUpProvider);
     final canScaleDown = ref.watch(canScaleDownProvider);
 
     return BottomSheet(
       onClosing: () {},
       builder: (_) {
-        return Column(
+        return TabBarView(
+          physics: NeverScrollableScrollPhysics(),
+          controller: _controller,
           children: [
-            const SizedBox(height: 12.0),
-            ListTile(
-              title: Text('Font'),
-              subtitle: Text('Default'),
-              trailing: Icon(Icons.chevron_right_rounded),
-              onTap: _openFontTab,
-            ),
-            const SizedBox(height: 8),
-            _FontScaleControl(
-              scaleUp: canScaleUp ? () => _scaleUp(ref): null,
-              scaleDown: canScaleDown ? () => _scaleDown(ref) : null,
-            ),
-            const SizedBox(height: 8),
-            _ReaderColorSchemeControl(
-              schemeSelected: _selectReaderColorScheme,
-              options: [
-                _ReaderColorSchemeOption(
-                  readerColorScheme: ReaderColorScheme(
-                    id: 1,
-                    colorScheme: ColorScheme.fromSeed(
-                      seedColor: Colors.red,
+            Column(
+              children: [
+                const SizedBox(height: 12.0),
+                ListTile(
+                  title: Text('Font'),
+                  subtitle: Text('Default'),
+                  trailing: Icon(Icons.chevron_right_rounded),
+                  onTap: _openFontTab,
+                ),
+                const SizedBox(height: 8),
+                _FontScaleControl(
+                  scaleUp: canScaleUp ? () => _scaleUp(ref) : null,
+                  scaleDown: canScaleDown ? () => _scaleDown(ref) : null,
+                ),
+                const SizedBox(height: 8),
+                _ReaderColorSchemeControl(
+                  schemeSelected: _selectReaderColorScheme,
+                  options: [
+                    _ReaderColorSchemeOption(
+                      readerColorScheme: ReaderColorScheme(
+                        id: 1,
+                        colorScheme: ColorScheme.fromSeed(
+                          seedColor: Colors.red,
+                        ),
+                      ),
+                      selected: false,
+                    ),
+                    _ReaderColorSchemeOption(
+                      readerColorScheme: ReaderColorScheme(
+                        id: 2,
+                        colorScheme:
+                            ColorScheme.fromSwatch(primarySwatch: Colors.blue),
+                      ),
+                      selected: false,
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 8.0),
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => _openAllSettings(context),
+                      icon: Icon(Icons.chevron_right),
+                      iconAlignment: IconAlignment.end,
+                      label: Text('More Setttings'),
                     ),
                   ),
-                  selected: false,
                 ),
-                _ReaderColorSchemeOption(
-                  readerColorScheme: ReaderColorScheme(
-                    id: 2,
-                    colorScheme:
-                        ColorScheme.fromSwatch(primarySwatch: Colors.blue),
-                  ),
-                  selected: false,
-                ),
+                const SizedBox(height: 12.0),
               ],
             ),
-            const Spacer(),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 8.0),
-                child: FilledButton.tonalIcon(
-                  onPressed: () => _openAllSettings(context),
-                  icon: Icon(Icons.chevron_right),
-                  iconAlignment: IconAlignment.end,
-                  label: Text('More Setttings'),
+            ListView(
+              children: [
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: IconButton(
+                    icon: Icon(Icons.chevron_left),
+                    onPressed: () => _controller.animateTo(0),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 12.0),
+                _FontListTile(onTap: () {}),
+                _FontListTile(onTap: () {}, textStyle: GoogleFonts.montserrat(),),
+                _FontListTile(onTap: () {}, textStyle: GoogleFonts.arvo()),
+                _FontListTile(onTap: () {}, textStyle: TextStyle(fontFamily: 'OpenDyslexic')),
+              ],
+            )
           ],
         );
       },
+    );
+  }
+}
+
+class _FontListTile extends StatelessWidget {
+  final TextStyle? textStyle;
+  final VoidCallback onTap;
+
+  const _FontListTile({
+    super.key,
+    this.textStyle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text(textStyle?.fontFamily ?? 'Default'),
+      subtitleTextStyle: DefaultTextStyle.of(context).style.merge(textStyle),
+      subtitle: Text('The quick brown fox jumps over the lazy dog'),
+      onTap: onTap,
     );
   }
 }
@@ -99,7 +165,6 @@ class _FontScaleControl extends StatelessWidget {
   final VoidCallback? scaleDown;
 
   const _FontScaleControl({
-    super.key,
     required this.scaleUp,
     required this.scaleDown,
   });
@@ -115,8 +180,8 @@ class _FontScaleControl extends StatelessWidget {
               style: FilledButton.styleFrom(
                 shape: _firstButtonShape,
               ),
-              child: const Icon(Icons.text_decrease),
               onPressed: scaleDown,
+              child: const Icon(Icons.text_decrease),
             ),
           ),
           const SizedBox(width: 2),
