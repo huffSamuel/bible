@@ -1,3 +1,4 @@
+import 'package:bible/src/features/reader/data/reader_scale.dart';
 import 'package:bible/src/features/reader/presentation/reader_settings_bottom_sheet.dart';
 
 import '../data/reader_text.dart';
@@ -26,6 +27,9 @@ class _ReaderViewState extends ConsumerState<ReaderView>
     super.build(context);
 
     final readerText = ref.watch(readerTextProvider);
+    final readerScale = ref.watch(readerScaleProvider);
+
+    print(readerScale);
 
     return CustomScrollView(
       slivers: [
@@ -65,7 +69,7 @@ class _ReaderViewState extends ConsumerState<ReaderView>
                     ],
                   ),
                 ),
-                textScaler: TextScaler.linear(1.0),
+                textScaler: TextScaler.linear(readerScale),
                 selectionStyle: {
                   WidgetState.hovered: TextStyle(
                     backgroundColor: Colors.lightBlue[100],

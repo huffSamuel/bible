@@ -1,3 +1,4 @@
+import 'package:bible/src/features/reader/data/reader_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,19 +10,29 @@ void showReaderSettingsBottomSheet(BuildContext context) =>
       builder: (_) => ReaderSettingsBottomSheet(),
     );
 
-class ReaderSettingsBottomSheet extends StatelessWidget {
-  void _scaleUp() {}
+class ReaderSettingsBottomSheet extends ConsumerWidget {
+  void _scaleUp(WidgetRef ref) {
+    ref.read(readerScaleProvider.notifier).scaleUp();
+  }
 
-  void _scaleDown() {}
+  void _scaleDown(WidgetRef ref) {
+    ref.read(readerScaleProvider.notifier).scaleDown();
+  }
 
   void _openFontTab() {}
 
-  void _openAllSettings() {}
+  void _openAllSettings(BuildContext context) {
+    Navigator.of(context).pop();
+    // Navigate to settings tab
+  }
 
   void _selectReaderColorScheme(ReaderColorScheme scheme) {}
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final canScaleUp = ref.watch(canScaleUpProvider);
+    final canScaleDown = ref.watch(canScaleDownProvider);
+
     return BottomSheet(
       onClosing: () {},
       builder: (_) {
@@ -36,8 +47,8 @@ class ReaderSettingsBottomSheet extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _FontScaleControl(
-              scaleUp: _scaleUp,
-              scaleDown: _scaleDown,
+              scaleUp: canScaleUp ? () => _scaleUp(ref): null,
+              scaleDown: canScaleDown ? () => _scaleDown(ref) : null,
             ),
             const SizedBox(height: 8),
             _ReaderColorSchemeControl(
@@ -46,7 +57,9 @@ class ReaderSettingsBottomSheet extends StatelessWidget {
                 _ReaderColorSchemeOption(
                   readerColorScheme: ReaderColorScheme(
                     id: 1,
-                    colorScheme: ColorScheme.fromSeed(seedColor: Colors.red,),
+                    colorScheme: ColorScheme.fromSeed(
+                      seedColor: Colors.red,
+                    ),
                   ),
                   selected: false,
                 ),
@@ -66,7 +79,7 @@ class ReaderSettingsBottomSheet extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(right: 8.0),
                 child: FilledButton.tonalIcon(
-                  onPressed: _openAllSettings,
+                  onPressed: () => _openAllSettings(context),
                   icon: Icon(Icons.chevron_right),
                   iconAlignment: IconAlignment.end,
                   label: Text('More Setttings'),
@@ -82,11 +95,14 @@ class ReaderSettingsBottomSheet extends StatelessWidget {
 }
 
 class _FontScaleControl extends StatelessWidget {
-  final VoidCallback scaleUp;
-  final VoidCallback scaleDown;
+  final VoidCallback? scaleUp;
+  final VoidCallback? scaleDown;
 
-  const _FontScaleControl(
-      {super.key, required this.scaleUp, required this.scaleDown});
+  const _FontScaleControl({
+    super.key,
+    required this.scaleUp,
+    required this.scaleDown,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +116,7 @@ class _FontScaleControl extends StatelessWidget {
                 shape: _firstButtonShape,
               ),
               child: const Icon(Icons.text_decrease),
-              onPressed: () {},
+              onPressed: scaleDown,
             ),
           ),
           const SizedBox(width: 2),
@@ -110,7 +126,7 @@ class _FontScaleControl extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 shape: _endButtonShape,
               ),
-              onPressed: () {},
+              onPressed: scaleUp,
               child: const Icon(Icons.text_increase),
             ),
           ),

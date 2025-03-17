@@ -6,7 +6,7 @@ part of 'reader_text.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$readerTextHash() => r'c24be3e9ec60cfd3d4a3efaa2ae09eda06adafe6';
+String _$readerTextHash() => r'75a3eebaced28e31029f0f5c991c31a11b8a5549';
 
 /// See also [readerText].
 @ProviderFor(readerText)
