@@ -1,13 +1,12 @@
-import 'package:bible/src/features/reader/data/reader_font.dart';
-import 'package:bible/src/features/reader/data/reader_scale.dart';
-import 'package:bible/src/features/reader/presentation/reader_settings_bottom_sheet.dart';
-import 'package:google_fonts/google_fonts.dart';
-
-import '../data/reader_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:usfm_flutter/usfm_flutter.dart';
 import 'package:usfm/usfm.dart' as usfm;
+import 'package:usfm_flutter/usfm_flutter.dart';
+
+import '../data/reader_scale.dart';
+import '../data/reader_text.dart';
+import '../data/reader_text_style.dart';
+import 'reader_settings_bottom_sheet.dart';
 
 class ReaderView extends ConsumerStatefulWidget {
   @override
@@ -30,7 +29,7 @@ class _ReaderViewState extends ConsumerState<ReaderView>
 
     final readerText = ref.watch(readerTextProvider);
     final readerScale = ref.watch(readerScaleProvider);
-    final readerFont = ref.watch(readerFontProvider);
+    final readerTextStyle = ref.watch(readerTextStyleProvider);
 
     return CustomScrollView(
       slivers: [
@@ -59,7 +58,7 @@ class _ReaderViewState extends ConsumerState<ReaderView>
               right: 8.0,
             ),
             child: DefaultTextStyle(
-              style: DefaultTextStyle.of(context).style.merge(readerFont),
+              style: DefaultTextStyle.of(context).style.merge(readerTextStyle),
               child: Usfm(
                 data: readerText.value ?? '',
                 styleSheet: StyleSheet(

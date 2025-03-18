@@ -1,4 +1,7 @@
-import 'package:bible/src/features/reader/data/reader_scale.dart';
+import 'package:bible/src/features/reader/data/reader_text_style.dart';
+
+import '../data/reader_scale.dart';
+import '../domain/reader_text_style_option.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -126,10 +129,21 @@ class _ReaderSettingsBottomSheetState
                     onPressed: () => _controller.animateTo(0),
                   ),
                 ),
-                _FontListTile(onTap: () {}),
-                _FontListTile(onTap: () {}, textStyle: GoogleFonts.montserrat(),),
-                _FontListTile(onTap: () {}, textStyle: GoogleFonts.arvo()),
-                _FontListTile(onTap: () {}, textStyle: TextStyle(fontFamily: 'OpenDyslexic')),
+                ...readerTextStyleOptions.map((x) {
+                  final style = DefaultTextStyle.of(context).style.copyWith(
+                        fontFamily: x.fontFamily,
+                        wordSpacing: x.wordSpacing,
+                        height: x.height,
+                        fontSize: x.fontSize,
+                      );
+
+                  return _FontListTile(
+                    onTap: () =>
+                        ref.read(readerTextStyleProvider.notifier).set(style),
+                    title: x.name,
+                    textStyle: style,
+                  );
+                }),
               ],
             )
           ],
@@ -140,19 +154,25 @@ class _ReaderSettingsBottomSheetState
 }
 
 class _FontListTile extends StatelessWidget {
+  final String title;
   final TextStyle? textStyle;
   final VoidCallback onTap;
 
   const _FontListTile({
-    super.key,
     this.textStyle,
+    required this.title,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      title: Text(textStyle?.fontFamily ?? 'Default'),
+      title: Text(
+        title,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+      ),
       subtitleTextStyle: DefaultTextStyle.of(context).style.merge(textStyle),
       subtitle: Text('The quick brown fox jumps over the lazy dog'),
       onTap: onTap,
