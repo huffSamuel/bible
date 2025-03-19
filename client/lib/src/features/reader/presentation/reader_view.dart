@@ -15,12 +15,28 @@ class ReaderView extends ConsumerStatefulWidget {
 
 class _ReaderViewState extends ConsumerState<ReaderView>
     with AutomaticKeepAliveClientMixin {
+  final _scrollController = ScrollController();
+  ProviderSubscription<AsyncValue<String?>>? _readerTextSubscription;
+
   @override
   bool get wantKeepAlive => ref.read(readerTextProvider).hasValue;
 
   @override
   void initState() {
+    _readerTextSubscription = ref.listenManual(readerTextProvider, _onReaderTextChanged);
+
     super.initState();
+  }
+
+  @override
+  dispose() {
+    _readerTextSubscription?.close();
+
+    super.dispose();
+  }
+
+  void _onReaderTextChanged(AsyncValue<String?>? _, AsyncValue<String?>? __) {
+    _scrollController.animateTo(0, duration: Duration(milliseconds: 125), curve: Curves.easeOut);
   }
 
   @override
@@ -32,6 +48,7 @@ class _ReaderViewState extends ConsumerState<ReaderView>
     final readerTextStyle = ref.watch(readerTextStyleProvider);
 
     return CustomScrollView(
+      controller: _scrollController,
       slivers: [
         SliverAppBar(
           elevation: 0,

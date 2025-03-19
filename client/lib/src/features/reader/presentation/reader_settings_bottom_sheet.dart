@@ -1,12 +1,11 @@
-import 'package:bible/src/features/reader/data/reader_text_style.dart';
-
-import '../data/reader_scale.dart';
-import '../domain/reader_text_style_option.dart';
+import 'package:bible/src/features/wip/theme/domain/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../wip/theme/domain/reader_color_scheme.dart';
+import '../data/reader_scale.dart';
+import '../data/reader_text_style.dart';
+import '../domain/reader_text_style_option.dart';
 
 void showReaderSettingsBottomSheet(BuildContext context) =>
     showModalBottomSheet(
@@ -46,6 +45,10 @@ class _ReaderSettingsBottomSheetState
 
   void _openFontTab() {
     _controller.animateTo(1);
+  }
+
+  void _setReaderTextStyle(WidgetRef ref, TextStyle style) {
+    ref.read(readerTextStyleProvider.notifier).set(style);
   }
 
   void _openAllSettings(BuildContext context) {
@@ -89,7 +92,9 @@ class _ReaderSettingsBottomSheetState
                       readerColorScheme: ReaderColorScheme(
                         id: 1,
                         colorScheme: ColorScheme.fromSeed(
-                          seedColor: Colors.red,
+                          seedColor: const Color.fromARGB(255, 49, 1, 6),
+                          onSurface: notQuiteBlack,
+                          brightness: Brightness.light,
                         ),
                       ),
                       selected: false,
@@ -113,7 +118,7 @@ class _ReaderSettingsBottomSheetState
                       onPressed: () => _openAllSettings(context),
                       icon: Icon(Icons.chevron_right),
                       iconAlignment: IconAlignment.end,
-                      label: Text('More Setttings'),
+                      label: Text('More Settings'),
                     ),
                   ),
                 ),
@@ -138,8 +143,7 @@ class _ReaderSettingsBottomSheetState
                       );
 
                   return _FontListTile(
-                    onTap: () =>
-                        ref.read(readerTextStyleProvider.notifier).set(style),
+                    onTap: () => _setReaderTextStyle(ref, style),
                     title: x.name,
                     textStyle: style,
                   );
