@@ -1,4 +1,8 @@
 final bookNameMap = {
+  // Meta
+  'Preface': 'FRT',
+
+  // Canonical
   'Genesis': 'GEN',
   'Exodus': 'EXO',
   'Leviticus': 'LEV',
@@ -65,5 +69,21 @@ final bookNameMap = {
   '2 John': '2JN',
   '3 John': '3JN',
   'Jude': 'JUD',
-  'Revelation': 'REV'
+  'Revelation': 'REV',
+
+  // Apochrypha
+  'Tobit': 'TOB',
+  'Judith': 'JDT',
+  'Esther (Greek)': 'ESG',
+  'Wisdom': 'WIS',
+  '1 Esdras': '1ES',
+  '2 Esdras': '2ES',
+  'Manasseh': 'MAN',
+  '1 Maccabees': '1MA',
+  '2 Maccabees': '2MA',
+  'Bel': 'BEL',
+  'Susanna': 'SUS',
+  'Azariah': 'S3Y',
+  'Baruch': 'BAR',
+  'Sirach': 'SIR',
 };

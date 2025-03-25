@@ -4,7 +4,7 @@ import '../internal/read_usfm.dart';
 import '../internal/safe_file_name.dart';
 
 void createChapterFiles() {
-  final abbreviation = 'kjv';
+  final abbreviation = 'kjva';
   final sourcePath = '../data/text/$abbreviation';
   final destPath = './assets/text/$abbreviation';
   final target = Directory(destPath);
@@ -36,6 +36,11 @@ void createChapterFiles() {
     StringBuffer? chapterBuffer;
 
     do {
+      if (line >= lines.length) {
+        chapterBuffer = chapterBuffer ?? StringBuffer(preambleBuffer.toString());
+        break;
+      }
+
       if (lines[line].startsWith('\\c')) {
         if (chapterBuffer != null) {
           writeFile(bookTitle, chapterIndex, destPath, chapterBuffer);
