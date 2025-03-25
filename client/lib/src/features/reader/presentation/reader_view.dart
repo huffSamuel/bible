@@ -1,3 +1,4 @@
+import 'package:bible/src/features/reader/presentation/reader_navigation_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:usfm/usfm.dart' as usfm;
@@ -116,6 +117,10 @@ class _ReaderViewState extends ConsumerState<ReaderView>
             ),
           ),
         ),
+        // TODO: Add attribution/copyright
+        SliverPadding(
+          padding: const EdgeInsets.only(bottom: 24.0),
+        ),
       ],
     );
   }
@@ -138,21 +143,27 @@ class ChapterElementBuilder extends UsfmElementBuilder {
       child: Container(
         padding: EdgeInsets.only(top: text.text == '1' ? 0 : 12),
         width: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              'Chapter',
-              style: style.copyWith(fontSize: 22),
+        child: GestureDetector(
+          onTap: () => showReaderNavigationDialog(context),
+          child: Center(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Chapter',
+                  style: style.copyWith(fontSize: 22),
+                ),
+                Text(
+                  text.text!,
+                  style: style.copyWith(
+                    fontSize: 28,
+                    color: const Color.fromARGB(255, 122, 122, 122),
+                  ),
+                ),
+              ],
             ),
-            Text(
-              text.text!,
-              style: style.copyWith(
-                fontSize: 28,
-                color: const Color.fromARGB(255, 122, 122, 122),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
