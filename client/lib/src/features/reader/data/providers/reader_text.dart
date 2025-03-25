@@ -1,14 +1,14 @@
 import 'current_bible.dart';
 import 'current_book.dart';
 import 'current_chapter.dart';
-import '../domain/bible.dart';
-import '../domain/book.dart';
+import '../../domain/bible.dart';
+import '../../domain/book.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:injectable/injectable.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../common/ioc.dart';
-import '../../../common/service/file_system_service.dart';
+import '../../../../common/ioc.dart';
+import '../../../../common/service/file_system_service.dart';
 
 part 'reader_text.g.dart';
 

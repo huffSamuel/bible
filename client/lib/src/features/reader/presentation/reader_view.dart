@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:usfm/usfm.dart' as usfm;
 import 'package:usfm_flutter/usfm_flutter.dart';
 
-import '../data/reader_scale.dart';
-import '../data/reader_text.dart';
-import '../data/reader_text_style.dart';
+import '../data/providers/reader_scale.dart';
+import '../data/providers/reader_text.dart';
+import '../data/providers/reader_text_style.dart';
 import 'reader_settings_bottom_sheet.dart';
 
 class ReaderView extends ConsumerStatefulWidget {
@@ -23,7 +23,8 @@ class _ReaderViewState extends ConsumerState<ReaderView>
 
   @override
   void initState() {
-    _readerTextSubscription = ref.listenManual(readerTextProvider, _onReaderTextChanged);
+    _readerTextSubscription =
+        ref.listenManual(readerTextProvider, _onReaderTextChanged);
 
     super.initState();
   }
@@ -36,7 +37,8 @@ class _ReaderViewState extends ConsumerState<ReaderView>
   }
 
   void _onReaderTextChanged(AsyncValue<String?>? _, AsyncValue<String?>? __) {
-    _scrollController.animateTo(0, duration: Duration(milliseconds: 125), curve: Curves.easeOut);
+    _scrollController.animateTo(0,
+        duration: Duration(milliseconds: 125), curve: Curves.easeOut);
   }
 
   @override
@@ -46,6 +48,9 @@ class _ReaderViewState extends ConsumerState<ReaderView>
     final readerText = ref.watch(readerTextProvider);
     final readerScale = ref.watch(readerScaleProvider);
     final readerTextStyle = ref.watch(readerTextStyleProvider);
+
+    final readerStyle =
+        DefaultTextStyle.of(context).style.merge(readerTextStyle?.textStyle);
 
     return CustomScrollView(
       controller: _scrollController,
@@ -75,7 +80,7 @@ class _ReaderViewState extends ConsumerState<ReaderView>
               right: 8.0,
             ),
             child: DefaultTextStyle(
-              style: DefaultTextStyle.of(context).style.merge(readerTextStyle),
+              style: readerStyle,
               child: Usfm(
                 data: readerText.value ?? '',
                 styleSheet: StyleSheet(

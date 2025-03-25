@@ -939,7 +939,7 @@ packages:
     source: hosted
     version: "1.3.2"
   usfm:
-    dependency: transitive
+    dependency: "direct main"
     description:
       path: "../../usfm/usfm"
       relative: true

@@ -1,26 +1,63 @@
+import 'package:bible/src/features/reader/data/providers/reader_color_scheme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../common/ioc.dart';
-import '../domain/app_theme.dart';
-import 'theme_service.dart';
+import '../domain/theme_mode.dart';
+import 'app_theme_service.dart';
 
 part 'app_theme.g.dart';
 
 @riverpod
-class AppTheme extends _$AppTheme {
-  final service = ioc<ThemeService>();
+class EffectiveThemeMode extends _$EffectiveThemeMode {
+  final service = ioc<AppThemeModeService>();
 
   @override
-  AppThemeModel build() {
+  ThemeMode build() {
     return service.get();
   }
 
   void set(ThemeMode mode) {
-    state = AppThemeModel(mode: mode);
+    state = mode;
 
-    service.save(state);
+    service.save(mode);
   }
 }
 
-// TODO: Consider a service backed provider to automatically handle ioc of the dependent service
+@riverpod
+class EffectiveAppThemeMode extends _$EffectiveAppThemeMode {
+  @override
+  AppThemeMode build() {
+    return AppThemeMode.app;
+  }
+
+  void set(AppThemeMode themeState) {
+    state = themeState;
+  }
+}
+
+@Riverpod(dependencies: [
+  EffectiveAppThemeMode,
+  EffectiveThemeMode,
+  EffectiveReaderColorScheme,
+])
+ThemeMode appThemeMode(Ref ref) {
+  final themeState = ref.watch(effectiveAppThemeModeProvider);
+  final themeMode = ref.watch(effectiveThemeModeProvider);
+  final readerTheme = ref.watch(effectiveReaderColorSchemeProvider);
+
+  switch (themeState) {
+    case AppThemeMode.app:
+      return themeMode;
+    case AppThemeMode.reader:
+      switch (readerTheme?.colorScheme.brightness) {
+        case Brightness.light:
+          return ThemeMode.light;
+        case Brightness.dark:
+          return ThemeMode.dark;
+        default:
+          return themeMode;
+      }
+  }
+}

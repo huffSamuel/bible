@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../common/common/shared/separated_row.dart';
-import '../data/current_book.dart';
-import '../data/current_chapter.dart';
+import '../data/providers/current_book.dart';
+import '../data/providers/current_chapter.dart';
 import 'reader_navigation_dialog.dart';
 
 class ReaderControlsBar extends ConsumerWidget {

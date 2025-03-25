@@ -1,5 +1,5 @@
-import 'package:bible/src/features/reader/data/book_filter.dart';
-import 'package:bible/src/features/reader/data/current_bible.dart';
+import 'package:bible/src/features/reader/data/providers/book_filter.dart';
+import 'package:bible/src/features/reader/data/providers/current_bible.dart';
 import 'package:bible/src/features/reader/domain/book.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

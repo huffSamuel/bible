@@ -3,10 +3,10 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../extensions/global_key.dart';
-import '../data/book_filter.dart';
-import '../data/current_book.dart';
-import '../data/current_chapter.dart';
-import '../data/filtered_books.dart';
+import '../data/providers/book_filter.dart';
+import '../data/providers/current_book.dart';
+import '../data/providers/current_chapter.dart';
+import '../data/providers/filtered_books.dart';
 import '../domain/book.dart';
 
 const _chapterTargetSize = 52;
@@ -25,6 +25,13 @@ class _ReaderNavigationDialog extends ConsumerStatefulWidget {
 
 class _ReaderNavigationDialogState
     extends ConsumerState<_ReaderNavigationDialog> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     final filter = ref.read(bookFilterProvider.notifier);
@@ -40,6 +47,8 @@ class _ReaderNavigationDialogState
         forceMaterialTransparency: true,
       ),
       body: CustomScrollView(
+        controller: _scrollController,
+        shrinkWrap: true,
         slivers: [
           SliverPersistentHeader(
             pinned: true,
@@ -49,6 +58,7 @@ class _ReaderNavigationDialogState
           ),
           _BookSelectList(
             books: books,
+            controller: _scrollController,
             bookSelected: ref.read(currentBookProvider.notifier).set,
             chapterSelected: (x) {
               ref.read(currentChapterProvider.notifier).select(x);
@@ -61,45 +71,71 @@ class _ReaderNavigationDialogState
   }
 }
 
-class _BookSelectList extends StatefulWidget {
+class _BookSelectList extends ConsumerStatefulWidget {
   final List<Book> books;
   final void Function(Book) bookSelected;
   final void Function(int) chapterSelected;
+  final ScrollController controller;
 
   const _BookSelectList({
     required this.books,
     required this.bookSelected,
     required this.chapterSelected,
+    required this.controller,
   });
 
   @override
-  State<_BookSelectList> createState() => _BookSelectListState();
+  ConsumerState<_BookSelectList> createState() => _BookSelectListState();
 }
 
 const _kExpand = Duration(milliseconds: 200);
+const _kCollapsedTileExtent = 48.0;
 
-class _BookSelectListState extends State<_BookSelectList> {
-  String? _initiallyExpanded;
+class _BookSelectListState extends ConsumerState<_BookSelectList> {
   final _bookKeys = <GlobalKey>[];
   final _controllers = <ExpansionTileController>[];
 
   ExpansionTileController? _expanded;
+  String? _initiallyExpanded;
 
   @override
   void initState() {
+    final currentBook = ref.read(currentBookProvider);
+
+    _initiallyExpanded = currentBook?.name;
+
     for (var i = 0; i < widget.books.length; ++i) {
       final controller = ExpansionTileController();
       _bookKeys.add(GlobalKey());
       _controllers.add(controller);
 
-      // if (provider.selectedBookId == widget.books[i].id) {
-      //   _expanded = controller;
-      // }
+      if (widget.books[i].name == _initiallyExpanded) {
+        _expanded = controller;
+
+        SchedulerBinding.instance.addPostFrameCallback((_) async {
+          _scrollToElement(i);
+        });
+      }
     }
 
-    // _initiallyExpanded = provider.initiallyExpandedBookId;
-
     super.initState();
+  }
+
+  Future<void> _scrollToElement(int index) async {
+    final screenHeight = MediaQuery.of(context).size.height;
+    var offset = _kCollapsedTileExtent * index;
+
+    if (offset > screenHeight) {
+      offset -= screenHeight;
+    }
+
+    await widget.controller.animateTo(
+      offset,
+      duration: _kExpand,
+      curve: Curves.easeOut,
+    );
+
+    Future.delayed(_kExpand).then((_) => _bookKeys[index].ensureContentVisible());
   }
 
   void _onExpansionChanged(bool expanded, int index) {
@@ -124,8 +160,9 @@ class _BookSelectListState extends State<_BookSelectList> {
 
     _tryCollapse(_expanded);
     _expanded = _controllers[index];
-    // provider.selectBook(widget.books[index]);
+    _initiallyExpanded = widget.books[index].name;
     widget.bookSelected(widget.books[index]);
+
     Future.delayed(delay).then((_) => _bookKeys[index].ensureContentVisible());
   }
 
@@ -144,7 +181,8 @@ class _BookSelectListState extends State<_BookSelectList> {
               curve: Curves.easeIn,
               duration: _kExpand,
             ),
-            // controller: _controllers[index],
+            initiallyExpanded: _initiallyExpanded == widget.books[index].name,
+            controller: _controllers[index],
             shape: Border.all(
               color: Colors.transparent,
               width: 0,
@@ -154,7 +192,6 @@ class _BookSelectListState extends State<_BookSelectList> {
               width: 0,
             ),
             key: _bookKeys[index],
-            // initiallyExpanded: _initiallyExpanded == widget.books[index].id,
             onExpansionChanged: (expanded) => _onExpansionChanged(
               expanded,
               index,
@@ -178,7 +215,6 @@ class _BookSelectListState extends State<_BookSelectList> {
                   maxValue: widget.books[index].chapters.length + 1,
                   onSelected: (i) {
                     widget.chapterSelected(i);
-                    // store page offset
                   },
                 ),
               ),
@@ -214,7 +250,7 @@ class _SearchSliverPersistentHeader extends SliverPersistentHeaderDelegate {
           end: Alignment.bottomCenter,
           colors: [
             theme.colorScheme.surface,
-            theme.colorScheme.surface.withOpacity(0),
+            theme.colorScheme.surface.withValues(alpha: 0),
           ],
         ),
       ),

@@ -23,6 +23,8 @@ dependencies:
   path: ^1.9.0
   get_it: ^8.0.2
   injectable: ^2.5.0
+  usfm:
+    path: ../../usfm/usfm
   usfm_flutter:
     path: ../../usfm/usfm_flutter
   freezed_annotation: ^2.4.4

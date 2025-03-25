@@ -13,8 +13,8 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:objectbox/objectbox.dart' as _i1034;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
-import '../features/core/data/theme_service.dart' as _i473;
-import '../features/reader/data/reader_text.dart' as _i647;
+import '../features/core/data/app_theme_service.dart' as _i260;
+import '../features/reader/data/providers/reader_text.dart' as _i647;
 import '../features/startup/data/first_launch_service.dart' as _i605;
 import '../features/wip/select_version/data/version_repository.dart' as _i176;
 import '../features/wip/select_version/domain/bible_version.dart' as _i440;
@@ -48,8 +48,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i605.FirstLaunchService>(() => _i605.FirstLaunchService());
     gh.factory<_i1034.Box<_i440.MetaBible>>(
         () => registerModule.versionBox(gh<_i798.ObjectBox>()));
-    gh.factory<_i473.ThemeService>(() =>
-        _i473.ThemeService(sharedPreferences: gh<_i460.SharedPreferences>()));
+    gh.factory<_i260.AppThemeModeService>(() => _i260.AppThemeModeService(
+        sharedPreferences: gh<_i460.SharedPreferences>()));
     gh.factory<_i25.ThemeRepository>(
         () => _i25.ThemeRepository(prefs: gh<_i460.SharedPreferences>()));
     gh.factory<_i176.VersionRepository>(

@@ -1,32 +1,33 @@
-import 'package:bible/src/features/reader/presentation/reader_controls_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
 import 'common/presentation/bottom_sheet_host.dart';
+import 'features/core/data/app_theme.dart';
+import 'features/core/domain/theme_mode.dart';
 import 'features/core/presentation/settings_view.dart';
-import 'features/reader/data/current_book.dart';
-import 'features/reader/data/current_chapter.dart';
+import 'features/reader/data/providers/current_book.dart';
+import 'features/reader/data/providers/current_chapter.dart';
+import 'features/reader/presentation/reader_controls_bar.dart';
 import 'features/reader/presentation/reader_navigation_dialog.dart';
 import 'features/reader/presentation/reader_view.dart';
-import 'features/wip/bible/reading_controls.dart';
 import 'features/wip/home_view.dart';
-import 'features/wip/theme/data/theme_provider.dart';
-import 'features/wip/theme/domain/scheme_mode.dart';
 
-typedef Predicate<TIn, TOut> = TOut Function(TIn);
+typedef Predicate<TIn, TIn2, TOut> = TOut Function(TIn, TIn2);
 
 class TabRoute {
   final Widget view;
   final IconData iconData;
   final String title;
-  final Predicate<WidgetRef, bool>? predicate;
+  final AppThemeMode appThemeMode;
+  final Predicate<BuildContext, WidgetRef, Future<bool>>? predicate;
 
   TabRoute({
     required this.view,
     required this.iconData,
     required this.title,
     this.predicate,
+    this.appThemeMode = AppThemeMode.app,
   });
 }
 
@@ -37,11 +38,20 @@ final _tabRoutes = [
     view: HomeView(),
   ),
   TabRoute(
-    iconData: LineAwesomeIcons.bible_solid,
-    title: 'Bible',
-    view: ReaderView(),
-    predicate: (WidgetRef ref) => ref.read(currentChapterProvider) == null || ref.read(currentBookProvider) == null,
-  ),
+      iconData: LineAwesomeIcons.bible_solid,
+      title: 'Bible',
+      view: ReaderView(),
+      appThemeMode: AppThemeMode.reader,
+      predicate: (BuildContext context, WidgetRef ref) async {
+        final currentChapter = ref.read(currentChapterProvider);
+        final currentBook = ref.read(currentBookProvider);
+
+        if (currentChapter != null && currentBook != null) {
+          return Future.value(true);
+        }
+
+        return (await showReaderNavigationDialog(context)) ?? false;
+      }),
   TabRoute(
     iconData: Icons.settings_outlined,
     title: 'Settings',
@@ -61,12 +71,9 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
-  late final ScrollController _childScrollController;
 
   @override
   void initState() {
-    _childScrollController = ScrollController();
-
     _tabController = TabController(
       length: _tabRoutes.length,
       initialIndex: 0,
@@ -77,14 +84,12 @@ class _AppShellState extends ConsumerState<AppShell>
   }
 
   Future<void> _navigateToView(int index) async {
-    final predicate = _tabRoutes[index].predicate ?? (_) => false;
+    final predicate =
+        _tabRoutes[index].predicate ?? (_, __) => Future.value(true);
+    final predicateResult = await predicate(context, ref);
 
-    if (predicate(ref)) {
-      final navigate = (await showReaderNavigationDialog(context)) == true;
-      
-      if (!navigate) {
-        return;
-      }
+    if (!predicateResult) {
+      return;
     }
 
     _changeTab(index);
@@ -93,9 +98,10 @@ class _AppShellState extends ConsumerState<AppShell>
   void _changeTab(int index) {
     _tabController.animateTo(index);
 
-    ref.read(themeProvider).setSchemeMode(
-          index == 1 ? SchemeMode.reader : SchemeMode.app,
-        );
+    ref
+        .read(effectiveAppThemeModeProvider.notifier)
+        .set(_tabRoutes[index].appThemeMode);
+
     setState(() {});
   }
 
@@ -122,7 +128,6 @@ class _MyNavigationBar extends StatelessWidget {
   final void Function(int) onTap;
 
   const _MyNavigationBar({
-    super.key,
     required this.currentIndex,
     required this.onTap,
   });
@@ -159,11 +164,12 @@ class _MyNavigationBar extends StatelessWidget {
             onDestinationSelected: onTap,
             elevation: 0,
             backgroundColor: Theme.of(context).colorScheme.surface,
-            destinations: _tabRoutes.map((x) => NavigationDestination(
-              icon: Icon(x.iconData),
-              label: x.title,
-            )).toList(),
-            
+            destinations: _tabRoutes
+                .map((x) => NavigationDestination(
+                      icon: Icon(x.iconData),
+                      label: x.title,
+                    ))
+                .toList(),
           ),
         ],
       ),
