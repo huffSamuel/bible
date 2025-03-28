@@ -36,7 +36,7 @@ class TextRepository {
   CurrentBook,
   CurrentChapter
 ])
-Future<String?> readerText(Ref ref) {
+Future<String?> readerText(Ref ref) async {
   final repository = ioc<TextRepository>();
 
   final bible = ref.watch(currentBibleProvider);
@@ -47,5 +47,7 @@ Future<String?> readerText(Ref ref) {
     return Future.value(null);
   }
 
-  return repository.get(bible, book, chapter);
+  final text = await repository.get(bible, book, chapter);
+
+  return text;
 }

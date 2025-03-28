@@ -4,7 +4,7 @@ import '../internal/read_usfm.dart';
 import '../internal/safe_file_name.dart';
 
 void createChapterFiles() {
-  final abbreviation = 'kjva';
+  final abbreviation = 'asv';
   final sourcePath = '../data/text/$abbreviation';
   final destPath = './assets/text/$abbreviation';
   final target = Directory(destPath);

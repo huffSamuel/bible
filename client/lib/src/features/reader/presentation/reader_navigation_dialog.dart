@@ -11,11 +11,25 @@ import '../domain/book.dart';
 
 const _chapterTargetSize = 52;
 
-Future<bool?> showReaderNavigationDialog(BuildContext context) =>
-    showDialog<bool>(
-      context: context,
-      builder: (_) => _ReaderNavigationDialog(),
-    );
+// TODO: Not an ideal solution. Consider a dialog service.
+bool _navigationDialogDisplayed = false;
+
+Future<bool?> showReaderNavigationDialog(BuildContext context) async {
+  if (_navigationDialogDisplayed) {
+    return false;
+  }
+
+  _navigationDialogDisplayed = true;
+
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (_) => _ReaderNavigationDialog(),
+  );
+
+  _navigationDialogDisplayed = false;
+
+  return result;
+}
 
 class _ReaderNavigationDialog extends ConsumerStatefulWidget {
   @override
@@ -135,7 +149,8 @@ class _BookSelectListState extends ConsumerState<_BookSelectList> {
       curve: Curves.easeOut,
     );
 
-    Future.delayed(_kExpand).then((_) => _bookKeys[index].ensureContentVisible());
+    Future.delayed(_kExpand)
+        .then((_) => _bookKeys[index].ensureContentVisible());
   }
 
   void _onExpansionChanged(bool expanded, int index) {

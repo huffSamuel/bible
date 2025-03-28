@@ -84,13 +84,13 @@ class _AppShellState extends ConsumerState<AppShell>
   }
 
   Future<void> _navigateToView(int index) async {
-    final predicate =
-        _tabRoutes[index].predicate ?? (_, __) => Future.value(true);
-    final predicateResult = await predicate(context, ref);
+    // final predicate =
+    //     _tabRoutes[index].predicate ?? (_, __) => Future.value(true);
+    // final predicateResult = await predicate(context, ref);
 
-    if (!predicateResult) {
-      return;
-    }
+    // if (!predicateResult) {
+    //   return;
+    // }
 
     _changeTab(index);
   }

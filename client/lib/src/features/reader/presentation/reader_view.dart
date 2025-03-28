@@ -1,5 +1,5 @@
-import 'package:bible/src/features/reader/presentation/reader_navigation_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:usfm/usfm.dart' as usfm;
 import 'package:usfm_flutter/usfm_flutter.dart';
@@ -7,7 +7,8 @@ import 'package:usfm_flutter/usfm_flutter.dart';
 import '../data/providers/reader_scale.dart';
 import '../data/providers/reader_text.dart';
 import '../data/providers/reader_text_style.dart';
-import 'reader_settings_bottom_sheet.dart';
+import 'reader_app_bar.dart';
+import 'reader_navigation_dialog.dart';
 
 class ReaderView extends ConsumerStatefulWidget {
   @override
@@ -50,30 +51,17 @@ class _ReaderViewState extends ConsumerState<ReaderView>
     final readerScale = ref.watch(readerScaleProvider);
     final readerTextStyle = ref.watch(readerTextStyleProvider);
 
-    final readerStyle =
-        DefaultTextStyle.of(context).style.merge(readerTextStyle?.textStyle);
+    final readerStyle = DefaultTextStyle.of(context)
+        .style
+        .merge(readerTextStyle?.textStyle)
+        .copyWith(
+          height: 2,
+        );
 
     return CustomScrollView(
       controller: _scrollController,
       slivers: [
-        SliverAppBar(
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          forceMaterialTransparency: true,
-          surfaceTintColor: Colors.transparent,
-          automaticallyImplyLeading: false,
-          snap: true,
-          actions: [
-            IconButton.filledTonal(
-              onPressed: () => showReaderSettingsBottomSheet(context),
-              icon: const Icon(
-                Icons.text_fields_rounded,
-              ),
-            ),
-            const SizedBox(width: 4.0),
-          ],
-          floating: true,
-        ),
+        ReaderAppBar(),
         SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.only(
@@ -82,37 +70,9 @@ class _ReaderViewState extends ConsumerState<ReaderView>
             ),
             child: DefaultTextStyle(
               style: readerStyle,
-              child: Usfm(
-                data: readerText.value ?? '',
-                styleSheet: StyleSheet(
-                  v: MarkerStyle(
-                    style: TextStyle(
-                      fontWeight: FontWeight.w300,
-                      color: Colors.grey[500],
-                      fontFeatures: [
-                        FontFeature.superscripts(),
-                      ],
-                    ),
-                  ),
-                  textScaler: TextScaler.linear(readerScale),
-                  selectionStyle: {
-                    WidgetState.hovered: TextStyle(
-                      backgroundColor: Colors.lightBlue[100],
-                    ),
-                    WidgetState.selected: const TextStyle(
-                      decoration: TextDecoration.underline,
-                    ),
-                  },
-                ),
-                builders: {
-                  'id': NoBuildElementBuilder(),
-                  'toc1': NoBuildElementBuilder(),
-                  'toc2': NoBuildElementBuilder(),
-                  'toc3': NoBuildElementBuilder(),
-                  'ide': NoBuildElementBuilder(),
-                  'h': NoBuildElementBuilder(),
-                  'c': ChapterElementBuilder(),
-                },
+              child: _Reader(
+                text: readerText.value,
+                textScale: readerScale,
               ),
             ),
           ),
@@ -122,6 +82,79 @@ class _ReaderViewState extends ConsumerState<ReaderView>
           padding: const EdgeInsets.only(bottom: 24.0),
         ),
       ],
+    );
+  }
+}
+
+class _Reader extends StatefulWidget {
+  final String? text;
+  final double textScale;
+
+  const _Reader({super.key, this.text, required this.textScale});
+
+  @override
+  State<_Reader> createState() => _ReaderState();
+}
+
+class _ReaderState extends State<_Reader> {
+
+  @override
+  void initState() {
+    if (widget.text == null) {
+      _showNavigationDialog();
+    }
+
+    super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant _Reader oldWidget) {
+    if (widget.text == null && widget.text != oldWidget.text) {
+      _showNavigationDialog();
+    }
+
+    super.didUpdateWidget(oldWidget);
+  }
+
+  void _showNavigationDialog() {
+          SchedulerBinding.instance
+          .addPostFrameCallback((_) => showReaderNavigationDialog(context));
+
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Usfm(
+      data: widget.text ?? '',
+      styleSheet: StyleSheet(
+        v: MarkerStyle(
+          style: TextStyle(
+            fontWeight: FontWeight.w300,
+            color: Colors.grey[500],
+            fontFeatures: [
+              FontFeature.superscripts(),
+            ],
+          ),
+        ),
+        textScaler: TextScaler.linear(widget.textScale),
+        selectionStyle: {
+          WidgetState.hovered: TextStyle(
+            backgroundColor: Colors.lightBlue[100],
+          ),
+          WidgetState.selected: const TextStyle(
+            decoration: TextDecoration.underline,
+          ),
+        },
+      ),
+      builders: {
+        'id': NoBuildElementBuilder(),
+        'toc1': NoBuildElementBuilder(),
+        'toc2': NoBuildElementBuilder(),
+        'toc3': NoBuildElementBuilder(),
+        'ide': NoBuildElementBuilder(),
+        'h': NoBuildElementBuilder(),
+        'c': ChapterElementBuilder(),
+      },
     );
   }
 }
@@ -152,7 +185,10 @@ class ChapterElementBuilder extends UsfmElementBuilder {
               children: [
                 Text(
                   'Chapter',
-                  style: style.copyWith(fontSize: 22),
+                  style: style.copyWith(
+                    fontSize: 22,
+                    height: 1,
+                  ),
                 ),
                 Text(
                   text.text!,
