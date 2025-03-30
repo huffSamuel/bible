@@ -25,40 +25,42 @@ class ReaderControlsBar extends ConsumerWidget {
     final currentBook = ref.watch(currentBookProvider);
 
     final currentChapter = ref.read(currentChapterProvider.notifier);
-  
 
-    return SeparatedBuilder(
-      builder: (context, children) => Row(
-        children: children,
-      ),
-      separatorBuilder: (_) => SizedBox(width: 8),
-      children: [
-        Expanded(
-          child: TextButton(
-            child: Text(
-              currentBook?.name ?? '',
-              style: theme.textTheme.bodyLarge!.copyWith(
-                fontWeight: FontWeight.w600,
-                fontSize: 18.0,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+    return Container(
+      color: Theme.of(context).colorScheme.surface,
+      child: SeparatedBuilder(
+        builder: (context, children) => Row(
+          children: children,
+        ),
+        separatorBuilder: (_) => SizedBox(width: 8),
+        children: [
+          Expanded(
+            child: TextButton(
+              child: Text(
+                currentBook?.name ?? '',
+                style: theme.textTheme.bodyLarge!.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 18.0,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
+              onPressed: () => showReaderNavigationDialog(context),
             ),
-            onPressed: () => showReaderNavigationDialog(context),
           ),
-        ),
-        IconButton(
-          icon: const Icon(
-            Icons.chevron_left_rounded,
+          IconButton(
+            icon: const Icon(
+              Icons.chevron_left_rounded,
+            ),
+            onPressed: canPrevious ? currentChapter.previous : null,
           ),
-          onPressed: canPrevious ? currentChapter.previous : null,
-        ),
-        IconButton(
-          icon: const Icon(
-            Icons.chevron_right_rounded,
+          IconButton(
+            icon: const Icon(
+              Icons.chevron_right_rounded,
+            ),
+            onPressed: canNext ? currentChapter.next : null,
           ),
-          onPressed: canNext ? currentChapter.next : null,
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

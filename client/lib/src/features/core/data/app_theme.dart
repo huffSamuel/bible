@@ -61,3 +61,20 @@ ThemeMode appThemeMode(Ref ref) {
       }
   }
 }
+
+@Riverpod(dependencies: [
+  EffectiveAppThemeMode,
+  EffectiveThemeMode,
+  EffectiveReaderColorScheme,
+])
+ColorScheme? appColorScheme(Ref ref) {
+  final themeState = ref.watch(effectiveAppThemeModeProvider);
+  final readerTheme = ref.watch(effectiveReaderColorSchemeProvider);
+
+  switch (themeState) {
+    case AppThemeMode.app:
+      return null;
+    case AppThemeMode.reader:
+      return readerTheme?.colorScheme;
+  }
+}

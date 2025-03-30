@@ -1,24 +1,37 @@
+import 'package:bible/src/common/ioc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/book.dart';
 import 'current_book.dart';
 
 part 'current_chapter.g.dart';
 
-@Riverpod(keepAlive: true)
+@Riverpod(keepAlive: true, dependencies: [CurrentBook])
 class CurrentChapter extends _$CurrentChapter {
+  final _sharedPreferences = ioc<SharedPreferences>();
+
   @override
   int? build() {
-    ref.listen(currentBookProvider, (a, b) => _onBookChange(a, b));
+    ref.listen(
+      currentBookProvider,
+      (a, b) => _onBookChange(a, b),
+      fireImmediately: true,
+    );
 
-    return null;
+    return _sharedPreferences.getInt('current_chapter');
   }
 
+  // TODO: This is breaking 
   void _onBookChange(Book? oldBook, Book? newBook) {
-    if (newBook == null || newBook.name != oldBook?.name) {
+    bool isResettingChange = (newBook == null && oldBook != null) || (oldBook != null && newBook?.name != oldBook.name);
+
+    if (isResettingChange) {
       _select(null);
     }
+
+    
   }
 
   void next() {
@@ -26,7 +39,7 @@ class CurrentChapter extends _$CurrentChapter {
       return;
     }
 
-    state = state! + 1;
+    _select(state! + 1);
   }
 
   void previous() {
@@ -34,10 +47,16 @@ class CurrentChapter extends _$CurrentChapter {
       return;
     }
 
-    state = state! - 1;
+    _select(state! - 1);
   }
 
-  void _select(int? chapter) {
+  Future<void> _select(int? chapter) async {
+    if (chapter == null) {
+      await _sharedPreferences.remove('current_chapter');
+    } else {
+      await _sharedPreferences.setInt('current_chapter', chapter);
+    }
+
     state = chapter;
   }
 

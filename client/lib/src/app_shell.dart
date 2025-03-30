@@ -11,7 +11,7 @@ import 'features/reader/data/providers/current_chapter.dart';
 import 'features/reader/presentation/reader_controls_bar.dart';
 import 'features/reader/presentation/reader_navigation_dialog.dart';
 import 'features/reader/presentation/reader_view.dart';
-import 'features/wip/home_view.dart';
+import 'features/home/presentation/home_view.dart';
 
 typedef Predicate<TIn, TIn2, TOut> = TOut Function(TIn, TIn2);
 

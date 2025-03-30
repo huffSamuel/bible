@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:bible/src/features/reader/data/providers/current_bible.dart';
-import 'package:bible/src/features/reader/domain/bible.dart';
+import '../data/bible_repository.dart';
+import '../data/providers/current_bible.dart';
+import '../domain/bible.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart';
 
 const _allowDownloadTranslations = false;
 
@@ -14,7 +14,8 @@ Future<void> showSelectTranslationDialog(BuildContext context) => showDialog(
     );
 
 class SelectTranslationDialog extends ConsumerWidget {
-  final downloaded = [kjv, asv, kjva];
+  final _localBibleRepository = LocalBibleRepository();
+
   final downloadable = [kjva];
 
   void _setTranslation(BuildContext context, WidgetRef ref, Bible translation) {
@@ -36,7 +37,7 @@ class SelectTranslationDialog extends ConsumerWidget {
       )),
       body: ListView(
         children: [
-          ...downloaded.map((x) => _TranslationListTile(
+          ..._localBibleRepository.getAll().map((x) => _TranslationListTile(
                 translation: x,
                 onTap: () => _setTranslation(context, ref, x),
                 selected: currentBible == x,

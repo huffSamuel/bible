@@ -58,30 +58,33 @@ class _ReaderViewState extends ConsumerState<ReaderView>
           height: 2,
         );
 
-    return CustomScrollView(
-      controller: _scrollController,
-      slivers: [
-        ReaderAppBar(),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.only(
-              left: 8.0,
-              right: 8.0,
-            ),
-            child: DefaultTextStyle(
-              style: readerStyle,
-              child: _Reader(
-                text: readerText.value,
-                textScale: readerScale,
+    return Container(
+      color: Theme.of(context).colorScheme.surface,
+      child: CustomScrollView(
+        controller: _scrollController,
+        slivers: [
+          ReaderAppBar(),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 8.0,
+                right: 8.0,
+              ),
+              child: DefaultTextStyle(
+                style: readerStyle,
+                child: _Reader(
+                  text: readerText.value,
+                  textScale: readerScale,
+                ),
               ),
             ),
           ),
-        ),
-        // TODO: Add attribution/copyright
-        SliverPadding(
-          padding: const EdgeInsets.only(bottom: 24.0),
-        ),
-      ],
+          // TODO: Add attribution/copyright
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 24.0),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -97,7 +100,6 @@ class _Reader extends StatefulWidget {
 }
 
 class _ReaderState extends State<_Reader> {
-
   @override
   void initState() {
     if (widget.text == null) {
@@ -117,9 +119,8 @@ class _ReaderState extends State<_Reader> {
   }
 
   void _showNavigationDialog() {
-          SchedulerBinding.instance
-          .addPostFrameCallback((_) => showReaderNavigationDialog(context));
-
+    SchedulerBinding.instance
+        .addPostFrameCallback((_) => showReaderNavigationDialog(context));
   }
 
   @override

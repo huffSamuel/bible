@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../common/presentation/card_container.dart';
-import 'reading_plan/presentation/active_reading_plan_card.dart';
-import 'reading_plan/presentation/advertise_reading_plan_card.dart';
-import 'reading_streak/presentation/reading_streak_card.dart';
-import 'verse_of_the_day/presentation/verse_of_the_day_card.dart';
+import '../../reading_streak/presentation/reading_streak.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -22,6 +18,12 @@ class HomeView extends StatelessWidget {
             )
           ],
         ),
+        SliverToBoxAdapter(child: ReadingStreakListTile()),
+        SliverToBoxAdapter(
+            child: ListTile(
+          title: Text('foo'),
+          trailing: Icon(Icons.chevron_right),
+        )),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 8.0),
           sliver: SliverList(

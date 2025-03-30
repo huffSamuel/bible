@@ -1,0 +1,18 @@
+{
+	"folders": [
+		{
+			"path": "../../../../.."
+		},
+		{
+			"path": "../../../../../../data"
+		},
+		{
+			"path": "../../../../../../../usfm"
+		}
+	],
+	"settings": {
+		"java.project.sourcePaths": [
+			"lib/src/features/splash"
+		]
+	}
+}

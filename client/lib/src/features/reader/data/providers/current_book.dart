@@ -1,4 +1,6 @@
+import 'package:bible/src/common/ioc.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/bible.dart';
 import '../../domain/book.dart';
@@ -8,24 +10,42 @@ part 'current_book.g.dart';
 
 @Riverpod(keepAlive: true, dependencies: [CurrentBible])
 class CurrentBook extends _$CurrentBook {
+  final _sharedPreferences = ioc<SharedPreferences>();
+
   @override
   Book? build() {
-    ref.listen(currentBibleProvider, (a, b) => _onBibleChanged(b));
+    ref.listen(
+      currentBibleProvider,
+      (a, b) => _onBibleChanged(b),
+      fireImmediately: true,
+    );
 
     return null;
   }
 
-  void _onBibleChanged(Bible b) {
-    if (state == null) {
-      return;
+  Book? _bookFromBible(Bible? bible) {
+    final bookName = _sharedPreferences.getString('current_book_name');
+
+    if (bookName == null && state == null || bible == null) {
+      return null;
     }
 
-    var book = b.books.where((x) => x.name == state!.name);
-
-    set(book.isEmpty ? null : book.single);
+    return bible.books.where((x) => x.name == bookName).singleOrNull;
   }
 
-  void set(Book? book) {
+  void _onBibleChanged(Bible? b) {
+    _set(_bookFromBible(b));
+  }
+
+  Future<void> set(Book book) => _set(book);
+
+  Future<void> _set(Book? book) async {
+    if (book == null) {
+      await _sharedPreferences.remove('current_book_name');
+    } else {
+      await _sharedPreferences.setString('current_book_name', book.name);
+    }
+
     state = book;
   }
 }
