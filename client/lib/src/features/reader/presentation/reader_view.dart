@@ -11,6 +11,8 @@ import 'reader_app_bar.dart';
 import 'reader_navigation_dialog.dart';
 
 class ReaderView extends ConsumerStatefulWidget {
+  const ReaderView({super.key});
+
   @override
   ConsumerState<ReaderView> createState() => _ReaderViewState();
 }
