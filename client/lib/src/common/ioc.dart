@@ -22,7 +22,6 @@ abstract class RegisterModule {
   Future<SharedPreferences> get sharedPreferences =>
       SharedPreferences.getInstance();
 
-  @preResolve
   Future<ObjectBox> get objectBox => ObjectBox.create();
 
   Box<MetaBible> versionBox(ObjectBox objectBox) => objectBox.versionBox;

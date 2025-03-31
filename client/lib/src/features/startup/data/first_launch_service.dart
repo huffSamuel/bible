@@ -1,48 +1,66 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
 
+Future<Map<String, dynamic>> getAssetManifest() async {
+  final manifestJson = await rootBundle.loadString('AssetManifest.json');
+  final manifest = jsonDecode(manifestJson) as Map<String, dynamic>;
+
+  return manifest;
+
+  // final items = <DropdownMenuItem<String>>[];
+
+  // for (final entry in manifest.entries) {
+  //   final values = entry.value as List<dynamic>;
+  //   final value = values[0] as String;
+  //   final paths = value.split('/');
+  //   final fileName = paths[paths.length - 1];
+
+  //   if (!fileName.endsWith('usfm')) {
+  //     continue;
+  //   }
+
+  //   items.add(
+  //     DropdownMenuItem(child: Text(fileName), value: value),
+  //   );
+  // }
+}
+
 @injectable
 class FirstLaunchService {
   Future<void> _copyFiles(Directory dest) async {
-    final source = Directory('assets/text');
 
-    for (final subdir
-        in source.listSync(followLinks: false).whereType<Directory>()) {
-      for (final f in subdir.listSync(followLinks: false).whereType<File>()) {
-        final segments = f.path.split('/');
+    final assetManifest = await getAssetManifest();
+    final textFiles = assetManifest.entries.where((e) => e.key.endsWith('.usfm'));
 
-        if (!segments.last.endsWith('.usfm')) {
-          continue;
-        }
+    for(final textFile in textFiles) {
+      final segments = textFile.key.split('/');
+      final targetPath = path.join(dest.path, segments[segments.length - 2], segments.last);
+      final target = File(targetPath);
 
-        final target = File(
-          path.join(
-            dest.path,
-            segments[segments.length - 2],
-            segments.last,
-          ),
-        );
-
-        if (!(await target.parent.exists())) {
-          await target.create(recursive: true);
-        }
-
-        await target.writeAsBytes(await f.readAsBytes());
+      if (await target.exists()) {
+        continue;
       }
+
+      if (! (await target.parent.exists())) {
+        await target.create(recursive: true);
+      }
+      
+      final bytes = await rootBundle.load(textFile.key);
+      await target.writeAsBytes(bytes.buffer.asUint8List());
     }
+
   }
 
   Future<void> maybeInit() async {
     // TODO: This needs to compare some hash file
     final supportDir = await getApplicationSupportDirectory();
     final dest = Directory(path.join(supportDir.path, 'text'));
-
-    if (await dest.exists()) {
-      return;
-    }
 
     await _copyFiles(dest);
   }

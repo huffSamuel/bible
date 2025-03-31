@@ -36,18 +36,15 @@ extension GetItInjectableX on _i174.GetIt {
       environmentFilter,
     );
     final registerModule = _$RegisterModule();
+    gh.factory<_i605.FirstLaunchService>(() => _i605.FirstLaunchService());
     gh.factory<_i1055.FileSystemService>(() => _i1055.FileSystemService());
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => registerModule.sharedPreferences,
       preResolve: true,
     );
-    await gh.factoryAsync<_i798.ObjectBox>(
-      () => registerModule.objectBox,
-      preResolve: true,
-    );
-    gh.factory<_i605.FirstLaunchService>(() => _i605.FirstLaunchService());
-    gh.factory<_i1034.Box<_i440.MetaBible>>(
-        () => registerModule.versionBox(gh<_i798.ObjectBox>()));
+    gh.factoryAsync<_i798.ObjectBox>(() => registerModule.objectBox);
+    gh.factoryAsync<_i1034.Box<_i440.MetaBible>>(() async =>
+        registerModule.versionBox(await getAsync<_i798.ObjectBox>()));
     gh.factory<_i260.AppThemeModeService>(() => _i260.AppThemeModeService(
         sharedPreferences: gh<_i460.SharedPreferences>()));
     gh.factory<_i25.ThemeRepository>(
