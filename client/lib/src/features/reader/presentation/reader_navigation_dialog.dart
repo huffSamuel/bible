@@ -73,9 +73,10 @@ class _ReaderNavigationDialogState
           _BookSelectList(
             books: books,
             controller: _scrollController,
-            bookSelected: ref.read(currentBookProvider.notifier).set,
-            chapterSelected: (x) {
-              ref.read(currentChapterProvider.notifier).select(x);
+            chapterSelected: (book, chapter) {
+              ref.read(currentBookProvider.notifier).set(book);
+              ref.read(currentChapterProvider.notifier).select(chapter);
+
               Navigator.of(context).pop(true);
             },
           ),
@@ -87,13 +88,11 @@ class _ReaderNavigationDialogState
 
 class _BookSelectList extends ConsumerStatefulWidget {
   final List<Book> books;
-  final void Function(Book) bookSelected;
-  final void Function(int) chapterSelected;
+  final void Function(Book, int) chapterSelected;
   final ScrollController controller;
 
   const _BookSelectList({
     required this.books,
-    required this.bookSelected,
     required this.chapterSelected,
     required this.controller,
   });
@@ -176,7 +175,6 @@ class _BookSelectListState extends ConsumerState<_BookSelectList> {
     _tryCollapse(_expanded);
     _expanded = _controllers[index];
     _initiallyExpanded = widget.books[index].name;
-    widget.bookSelected(widget.books[index]);
 
     Future.delayed(delay).then((_) => _bookKeys[index].ensureContentVisible());
   }
@@ -229,7 +227,7 @@ class _BookSelectListState extends ConsumerState<_BookSelectList> {
                 child: _NumberGrid(
                   maxValue: widget.books[index].chapters.length + 1,
                   onSelected: (i) {
-                    widget.chapterSelected(i);
+                    widget.chapterSelected(widget.books[index], i);
                   },
                 ),
               ),

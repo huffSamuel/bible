@@ -1,3 +1,4 @@
+import 'package:bible/src/common/common/predicate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
@@ -13,14 +14,12 @@ import 'features/reader/presentation/reader_navigation_dialog.dart';
 import 'features/reader/presentation/reader_view.dart';
 import 'features/home/presentation/home_view.dart';
 
-typedef Predicate<TIn, TIn2, TOut> = TOut Function(TIn, TIn2);
-
 class TabRoute {
   final Widget view;
   final IconData iconData;
   final String title;
   final AppThemeMode appThemeMode;
-  final Predicate<BuildContext, WidgetRef, Future<bool>>? predicate;
+  final Predicate2<BuildContext, WidgetRef, Future<bool>>? predicate;
 
   TabRoute({
     required this.view,

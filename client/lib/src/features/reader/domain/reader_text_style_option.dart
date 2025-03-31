@@ -7,12 +7,13 @@ class ReaderTextStyleOption {
   final double? wordSpacing;
   final double? height;
   final double? fontSize;
+  
 
   TextStyle get textStyle => TextStyle(
         fontFamily: fontFamily,
         wordSpacing: wordSpacing,
         height: height,
-        fontSize: fontSize,
+        fontSize: fontSize
       );
 
   ReaderTextStyleOption({
