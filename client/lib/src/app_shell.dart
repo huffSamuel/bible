@@ -62,9 +62,12 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+  late final List<ScrollController> _scrollControllers;
 
   @override
   void initState() {
+    _scrollControllers = _tabRoutes.map((x) => ScrollController()).toList();
+
     _tabController = TabController(
       length: _tabRoutes.length,
       initialIndex: 0,
@@ -88,11 +91,12 @@ class _AppShellState extends ConsumerState<AppShell>
   Widget build(BuildContext context) {
     return BottomSheetHost(
       child: Scaffold(
-        body: TabBarView(
-          physics: const NeverScrollableScrollPhysics(),
-          controller: _tabController,
-          children: _tabRoutes.map((x) => x.view).toList(),
-        ),
+        body: _tabRoutes[_tabController.index].view,
+        // body: TabBarView(
+        //   physics: const NeverScrollableScrollPhysics(),
+        //   controller: _tabController,
+        //   children: _tabRoutes.map((x) => x.view).toList(),
+        // ),
         bottomNavigationBar: _MyNavigationBar(
           currentIndex: _tabController.index,
           onTap: _changeTab,
@@ -184,51 +188,20 @@ class _MyNavigationBarState extends State<_MyNavigationBar> {
             duration: Duration(milliseconds: 275),
             reverseDuration: Duration(milliseconds: 275),
           ),
-          _NavigationBar(
-            currentIndex: widget.currentIndex,
-            onTap: widget.onTap,
+          NavigationBar(
+            selectedIndex: widget.currentIndex,
+            onDestinationSelected: widget.onTap,
+            elevation: 0,
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            destinations: _tabRoutes
+                .map((x) => NavigationDestination(
+                      icon: Icon(x.iconData),
+                      label: x.title,
+                    ))
+                .toList(),
           ),
         ],
       ),
     );
-  }
-}
-
-class _NavigationBar extends StatefulWidget {
-  final int currentIndex;
-  final Callback<int> onTap;
-
-  const _NavigationBar({
-    super.key,
-    required this.currentIndex,
-    required this.onTap,
-  });
-
-  @override
-  State<_NavigationBar> createState() => _NavigationBarState();
-}
-
-class _NavigationBarState extends State<_NavigationBar> {
-  @override
-  Widget build(BuildContext context) {
-    // The navigation bar
-    // This needs to animate down as the user scrolls down,
-    // Up as the user scrolls up
-    // Snap UP with the user stops and releases when scrolling and it isn't fully collapsed
-
-    final navigationBar = NavigationBar(
-      selectedIndex: widget.currentIndex,
-      onDestinationSelected: widget.onTap,
-      elevation: 0,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      destinations: _tabRoutes
-          .map((x) => NavigationDestination(
-                icon: Icon(x.iconData),
-                label: x.title,
-              ))
-          .toList(),
-    );
-
-    return navigationBar;
   }
 }
