@@ -1,39 +1,32 @@
 import 'dart:async';
-import 'dart:ui';
 
-import 'package:bible/src/common/common/callback.dart';
-import 'package:bible/src/common/common/predicate.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
+import 'common/common/callback.dart';
+import 'common/common/predicate.dart';
 import 'common/presentation/bottom_sheet_host.dart';
 import 'features/core/data/app_theme.dart';
 import 'features/core/domain/theme_mode.dart';
 import 'features/core/presentation/settings_view.dart';
+import 'features/home/presentation/home_view.dart';
 import 'features/reader/data/providers/current_book.dart';
 import 'features/reader/data/providers/current_chapter.dart';
 import 'features/reader/presentation/reader_controls_bar.dart';
 import 'features/reader/presentation/reader_navigation_dialog.dart';
 import 'features/reader/presentation/reader_view.dart';
-import 'features/home/presentation/home_view.dart';
-
-import 'dart:math' as math;
 
 class TabRoute {
   final Widget view;
   final IconData iconData;
   final String title;
   final AppThemeMode appThemeMode;
-  final Predicate2<BuildContext, WidgetRef, Future<bool>>? predicate;
 
   TabRoute({
     required this.view,
     required this.iconData,
     required this.title,
-    this.predicate,
     this.appThemeMode = AppThemeMode.app,
   });
 }
@@ -45,20 +38,11 @@ final _tabRoutes = [
     view: HomeView(),
   ),
   TabRoute(
-      iconData: LineAwesomeIcons.bible_solid,
-      title: 'Bible',
-      view: ReaderView(),
-      appThemeMode: AppThemeMode.reader,
-      predicate: (BuildContext context, WidgetRef ref) async {
-        final currentChapter = ref.read(currentChapterProvider);
-        final currentBook = ref.read(currentBookProvider);
-
-        if (currentChapter != null && currentBook != null) {
-          return Future.value(true);
-        }
-
-        return (await showReaderNavigationDialog(context)) ?? false;
-      }),
+    iconData: LineAwesomeIcons.bible_solid,
+    title: 'Bible',
+    view: ReaderView(),
+    appThemeMode: AppThemeMode.reader,
+  ),
   TabRoute(
     iconData: Icons.settings_outlined,
     title: 'Settings',
@@ -136,7 +120,6 @@ class _MyNavigationBarState extends State<_MyNavigationBar> {
 
   @override
   void initState() {
-
     super.initState();
   }
 
