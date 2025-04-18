@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../domain/bible.dart';
+import '../../../core/data/bible.dart';
 import '../bible_repository.dart';
 
 part 'current_bible.g.dart';

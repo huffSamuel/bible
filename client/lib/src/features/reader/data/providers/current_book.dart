@@ -1,9 +1,9 @@
-import 'package:bible/src/common/ioc.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../domain/bible.dart';
-import '../../domain/book.dart';
+import '../../../../common/ioc.dart';
+import '../../../core/data/bible.dart';
+import '../../../core/data/book.dart';
 import 'current_bible.dart';
 
 part 'current_book.g.dart';
@@ -34,6 +34,10 @@ class CurrentBook extends _$CurrentBook {
   }
 
   void _onBibleChanged(Bible? b) {
+    if (b == null) {
+      return;
+    }
+
     _set(_bookFromBible(b));
   }
 

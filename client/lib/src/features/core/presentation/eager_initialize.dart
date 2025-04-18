@@ -1,9 +1,10 @@
-import 'package:bible/src/features/reader/data/providers/current_bible.dart';
-import 'package:bible/src/features/reader/data/providers/current_book.dart';
-import 'package:bible/src/features/reader/data/providers/current_chapter.dart';
-import 'package:bible/src/features/reader/data/providers/reader_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../reader/data/providers/current_bible.dart';
+import '../../reader/data/providers/current_book.dart';
+import '../../reader/data/providers/current_chapter.dart';
+import '../../reader/data/providers/reader_text.dart';
 
 class EagerInitialization extends ConsumerWidget {
   const EagerInitialization({required this.child});

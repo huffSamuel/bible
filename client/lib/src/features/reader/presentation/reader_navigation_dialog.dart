@@ -7,7 +7,7 @@ import '../data/providers/book_filter.dart';
 import '../data/providers/current_book.dart';
 import '../data/providers/current_chapter.dart';
 import '../data/providers/filtered_books.dart';
-import '../domain/book.dart';
+import '../../core/data/book.dart';
 
 const _chapterTargetSize = 52;
 
@@ -73,9 +73,9 @@ class _ReaderNavigationDialogState
           _BookSelectList(
             books: books,
             controller: _scrollController,
-            chapterSelected: (book, chapter) {
-              ref.read(currentBookProvider.notifier).set(book);
-              ref.read(currentChapterProvider.notifier).select(chapter);
+            chapterSelected: (book, chapter) async {
+              await ref.read(currentBookProvider.notifier).set(book);
+              await ref.read(currentChapterProvider.notifier).select(chapter);
 
               Navigator.of(context).pop(true);
             },

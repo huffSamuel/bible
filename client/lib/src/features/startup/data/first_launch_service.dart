@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:bible/src/common/data/object_box.dart';
+import 'package:bible/src/common/ioc.dart';
+import 'package:bible/src/features/core/data/bible.dart';
 import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
@@ -33,33 +35,70 @@ Future<Map<String, dynamic>> getAssetManifest() async {
 
 @injectable
 class FirstLaunchService {
+  final ObjectBox _database = ioc();
+
   Future<void> _copyFiles(Directory dest) async {
-
     final assetManifest = await getAssetManifest();
-    final textFiles = assetManifest.entries.where((e) => e.key.endsWith('.usfm'));
+    final translations = assetManifest.entries.where((e) => e.key.startsWith('assets/text'));
+    final textFiles = translations.where((e) => e.key.endsWith('.usfm'));
 
-    for(final textFile in textFiles) {
+    for (final textFile in textFiles) {
       final segments = textFile.key.split('/');
-      final targetPath = path.join(dest.path, segments[segments.length - 2], segments.last);
+      final targetPath =
+          path.join(dest.path, segments[segments.length - 2], segments.last);
       final target = File(targetPath);
 
       if (await target.exists()) {
         continue;
       }
 
-      if (! (await target.parent.exists())) {
+      if (!(await target.parent.exists())) {
         await target.create(recursive: true);
       }
-      
+
       final bytes = await rootBundle.load(textFile.key);
       await target.writeAsBytes(bytes.buffer.asUint8List());
     }
 
+    final metaFiles = translations.where((x) => x.key.endsWith('meta.json'));
+
+    for (final metaEntry in metaFiles) {
+      final meta = await rootBundle.loadString(metaEntry.key);
+      final bible = Bible.fromJson(jsonDecode(meta));
+
+      final bibleEntity = bible.toEntity();
+      bibleEntity.books.addAll(bible.books.map((x) => x.toEntity()));
+
+      _database.bibles.put(bibleEntity);
+    }
+
+    final hash = await rootBundle.load('assets/textVersion');
+    final hashFile = File(path.join(dest.parent.path, 'textVersion'));
+
+    hashFile.writeAsBytes(hash.buffer.asUint8List());
+  }
+
+  Future<bool> _shouldInit(Directory supportDir) async {
+    final hashfile = File(path.join(supportDir.path, 'textVersion'));
+
+    if (!await hashfile.exists()) {
+      return true;
+    }
+
+    final assetHash = await rootBundle.loadString('assets/textVersion');
+
+    final hash = await hashfile.readAsString();
+
+    return hash != assetHash;
   }
 
   Future<void> maybeInit() async {
-    // TODO: This needs to compare some hash file
     final supportDir = await getApplicationSupportDirectory();
+
+    if (!await _shouldInit(supportDir)) {
+      return;
+    }
+
     final dest = Directory(path.join(supportDir.path, 'text'));
 
     await _copyFiles(dest);

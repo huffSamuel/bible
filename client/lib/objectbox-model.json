@@ -31,11 +31,75 @@
         }
       ],
       "relations": []
+    },
+    {
+      "id": "3:3587540793093215223",
+      "lastPropertyId": "4:3559686362397435512",
+      "name": "BibleEntity",
+      "properties": [
+        {
+          "id": "1:6691112816648407597",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:7574762342860762629",
+          "name": "abbreviation",
+          "type": 9
+        },
+        {
+          "id": "3:8997533796454772414",
+          "name": "language",
+          "type": 9
+        },
+        {
+          "id": "4:3559686362397435512",
+          "name": "title",
+          "type": 9
+        }
+      ],
+      "relations": [
+        {
+          "id": "1:8943427219482835564",
+          "name": "books",
+          "targetId": "4:6234943278624356385"
+        }
+      ]
+    },
+    {
+      "id": "4:6234943278624356385",
+      "lastPropertyId": "4:3403666843380394623",
+      "name": "BookEntity",
+      "properties": [
+        {
+          "id": "1:902651888397618575",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:7203114767493051304",
+          "name": "chapters",
+          "type": 27
+        },
+        {
+          "id": "3:5127895507113367388",
+          "name": "abbreviation",
+          "type": 9
+        },
+        {
+          "id": "4:3403666843380394623",
+          "name": "name",
+          "type": 9
+        }
+      ],
+      "relations": []
     }
   ],
-  "lastEntityId": "2:2929922813572389475",
+  "lastEntityId": "4:6234943278624356385",
   "lastIndexId": "0:0",
-  "lastRelationId": "0:0",
+  "lastRelationId": "1:8943427219482835564",
   "lastSequenceId": "0:0",
   "modelVersion": 5,
   "modelVersionParserMinimum": 5,

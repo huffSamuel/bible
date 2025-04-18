@@ -1,8 +1,8 @@
-import 'package:bible/src/features/reader/data/providers/current_chapter.dart';
-import 'package:bible/src/features/reader/data/providers/reader_text.dart';
-import 'package:bible/src/features/reader/presentation/reader_navigation_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../presentation/reader_navigation_dialog.dart';
+import 'providers/reader_text.dart';
 
 Future<bool> readerPredicate(BuildContext context, WidgetRef ref) async {
   final readerText = ref.read(readerTextProvider);

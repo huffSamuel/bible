@@ -1,17 +1,12 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
-import 'common/common/callback.dart';
-import 'common/common/predicate.dart';
 import 'common/presentation/bottom_sheet_host.dart';
 import 'features/core/data/app_theme.dart';
 import 'features/core/domain/theme_mode.dart';
 import 'features/core/presentation/settings_view.dart';
 import 'features/home/presentation/home_view.dart';
-import 'features/reader/data/providers/current_book.dart';
 import 'features/reader/data/providers/current_chapter.dart';
 import 'features/reader/presentation/reader_controls_bar.dart';
 import 'features/reader/presentation/reader_navigation_dialog.dart';
@@ -77,7 +72,16 @@ class _AppShellState extends ConsumerState<AppShell>
     super.initState();
   }
 
-  void _changeTab(int index) {
+
+  Future<void> _changeTab(int index) async {
+    if (index == 1 && ref.read(currentChapterProvider) == null) {
+      final allowNavigation = await showReaderNavigationDialog(context);
+
+      if (allowNavigation != true) {
+        return;
+      }
+    }
+
     _tabController.animateTo(index);
 
     ref
@@ -91,7 +95,10 @@ class _AppShellState extends ConsumerState<AppShell>
   Widget build(BuildContext context) {
     return BottomSheetHost(
       child: Scaffold(
-        body: _tabRoutes[_tabController.index].view,
+        body: Container(
+          color: Theme.of(context).colorScheme.surface,
+          child: _tabRoutes[_tabController.index].view,
+          ),
         // body: TabBarView(
         //   physics: const NeverScrollableScrollPhysics(),
         //   controller: _tabController,

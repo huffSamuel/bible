@@ -67,7 +67,6 @@ class _ReadingStreakIcon extends StatelessWidget {
   final int streakCount;
 
   const _ReadingStreakIcon({
-    super.key,
     required this.streakCount,
   });
 

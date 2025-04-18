@@ -1,9 +1,7 @@
 import 'package:objectbox/objectbox.dart';
 
-import '../../../../common/data/entity.dart';
-
 @Entity()
-class MetaBible extends EquatableEntity {
+class MetaBible  {
   @Id(assignable: true)
   int id;
   String abbreviation;

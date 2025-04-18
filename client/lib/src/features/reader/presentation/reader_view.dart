@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:usfm/usfm.dart' as usfm;
 import 'package:usfm_flutter/usfm_flutter.dart';
@@ -95,36 +94,13 @@ class _Reader extends StatefulWidget {
   final String? text;
   final double textScale;
 
-  const _Reader({super.key, this.text, required this.textScale});
+  const _Reader({this.text, required this.textScale});
 
   @override
   State<_Reader> createState() => _ReaderState();
 }
 
 class _ReaderState extends State<_Reader> {
-  @override
-  void initState() {
-    if (widget.text == null) {
-      _showNavigationDialog();
-    }
-
-    super.initState();
-  }
-
-  @override
-  void didUpdateWidget(covariant _Reader oldWidget) {
-    if (widget.text == null && widget.text != oldWidget.text) {
-      _showNavigationDialog();
-    }
-
-    super.didUpdateWidget(oldWidget);
-  }
-
-  void _showNavigationDialog() {
-    SchedulerBinding.instance
-        .addPostFrameCallback((_) => showReaderNavigationDialog(context));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Usfm(

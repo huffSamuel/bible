@@ -7,7 +7,7 @@ part 'reader_text_style.g.dart';
 @riverpod
 class ReaderTextStyle extends _$ReaderTextStyle {
   @override
-  ReaderTextStyleOption? build() => null;
+  ReaderTextStyleOption? build() => defaultReaderTextStyle;
 
   void set(ReaderTextStyleOption style) {
     state = style;

@@ -1,6 +1,5 @@
-import 'package:bible/src/features/reader/domain/bible.dart';
+import 'package:bible/src/features/core/data/bible.dart';
 
-import '../commands/build_metadata.dart';
 import 'domain/meta_book.dart';
 
 class BibleBuilder {

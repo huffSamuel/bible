@@ -1,22 +1,23 @@
 import 'dart:async';
 
-import '../data/bible_repository.dart';
-import '../data/providers/current_bible.dart';
-import '../domain/bible.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/bible_repository.dart';
+import '../data/providers/current_bible.dart';
+import '../../core/data/bible.dart';
 
 const _allowDownloadTranslations = false;
 
 Future<void> showSelectTranslationDialog(BuildContext context) => showDialog(
       context: context,
-      builder: (_) => SelectTranslationDialog(),
+      builder: (_) => _SelectTranslationDialog(),
     );
 
-class SelectTranslationDialog extends ConsumerWidget {
+class _SelectTranslationDialog extends ConsumerWidget {
   final _localBibleRepository = LocalBibleRepository();
 
-  final downloadable = [kjva];
+  final downloadable = [];
 
   void _setTranslation(BuildContext context, WidgetRef ref, Bible translation) {
     final currentBible = ref.read(currentBibleProvider.notifier);
@@ -35,27 +36,30 @@ class SelectTranslationDialog extends ConsumerWidget {
         icon: Icon(Icons.close),
         onPressed: () => Navigator.of(context).pop(),
       )),
-      body: ListView(
-        children: [
-          ..._localBibleRepository.getAll().map((x) => _TranslationListTile(
-                translation: x,
-                onTap: () => _setTranslation(context, ref, x),
-                selected: currentBible == x,
-              )),
-          if (_allowDownloadTranslations)
-            ...downloadable.map(
-              (x) => _DownloadTranslationListTile(
+      body: Container(
+        color: Theme.of(context).colorScheme.surface,
+        child: ListView(
+          children: [
+            ..._localBibleRepository.getAll().map((x) => _TranslationListTile(
                   translation: x,
-                  onDownload: () {
-                    final completer = Completer();
-
-                    Future.delayed(Duration(seconds: 2))
-                        .then((_) => completer.complete());
-
-                    return completer;
-                  }),
-            )
-        ].toList(),
+                  onTap: () => _setTranslation(context, ref, x),
+                  selected: currentBible == x,
+                )),
+            if (_allowDownloadTranslations)
+              ...downloadable.map(
+                (x) => _DownloadTranslationListTile(
+                    translation: x,
+                    onDownload: () {
+                      final completer = Completer();
+        
+                      Future.delayed(Duration(seconds: 2))
+                          .then((_) => completer.complete());
+        
+                      return completer;
+                    }),
+              )
+          ].toList(),
+        ),
       ),
     );
   }
@@ -66,7 +70,6 @@ class _DownloadTranslationListTile extends StatefulWidget {
   final Completer Function() onDownload;
 
   const _DownloadTranslationListTile({
-    super.key,
     required this.translation,
     required this.onDownload,
   });
@@ -134,7 +137,6 @@ class _TranslationListTile extends StatelessWidget {
   final bool selected;
 
   const _TranslationListTile({
-    super.key,
     required this.translation,
     required this.selected,
     required this.onTap,
@@ -146,6 +148,7 @@ class _TranslationListTile extends StatelessWidget {
       title: Text(translation.title),
       onTap: onTap,
       selected: selected,
+      trailing: selected ? Icon(Icons.check) : null,
     );
   }
 }

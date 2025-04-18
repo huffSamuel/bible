@@ -1,9 +1,7 @@
-import 'package:bible/src/common/ioc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../extensions/build_context_extension.dart';
-import '../data/version_repository.dart';
 import '../domain/bible_version.dart';
 
 void showSelectTranslationDialog(BuildContext context) {
@@ -15,10 +13,8 @@ class SelectTranslationView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final repo = ioc<VersionRepository>();
-
-    final translations = repo.getOnDevice();
-    final allTranslations = repo.getAll();
+    final translations = <MetaBible>[];
+    final allTranslations = <MetaBible>[];
     final availableTranslations =
         allTranslations.where((x) => !translations.contains(x)).toList();
 
@@ -90,7 +86,6 @@ class _DownloadedTranslationListTile extends StatelessWidget {
   final VoidCallback onTap;
 
   const _DownloadedTranslationListTile({
-    super.key,
     required this.translation,
     this.isDownloaded = false,
     required this.onTap,

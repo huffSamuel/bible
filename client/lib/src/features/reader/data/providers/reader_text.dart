@@ -1,8 +1,8 @@
 import 'current_bible.dart';
 import 'current_book.dart';
 import 'current_chapter.dart';
-import '../../domain/bible.dart';
-import '../../domain/book.dart';
+import '../../../core/data/bible.dart';
+import '../../../core/data/book.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:injectable/injectable.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

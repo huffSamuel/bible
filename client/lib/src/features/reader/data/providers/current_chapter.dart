@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../domain/book.dart';
+import '../../../core/data/book.dart';
 import 'current_book.dart';
 
 part 'current_chapter.g.dart';
@@ -23,15 +23,12 @@ class CurrentChapter extends _$CurrentChapter {
     return _sharedPreferences.getInt('current_chapter');
   }
 
-  // TODO: This is breaking 
   void _onBookChange(Book? oldBook, Book? newBook) {
     bool isResettingChange = (newBook == null && oldBook != null) || (oldBook != null && newBook?.name != oldBook.name);
 
     if (isResettingChange) {
       _select(null);
     }
-
-    
   }
 
   void next() {
@@ -60,7 +57,7 @@ class CurrentChapter extends _$CurrentChapter {
     state = chapter;
   }
 
-  void select(int chapter) => _select(chapter);
+  Future<void> select(int chapter) => _select(chapter);
 }
 
 @riverpod

@@ -121,7 +121,6 @@ class _StaggeredAnimation extends StatelessWidget {
   final Animation<double> opacity;
 
   _StaggeredAnimation({
-    super.key,
     required this.controller,
     required this.child,
   })  : opacity = Tween<double>(

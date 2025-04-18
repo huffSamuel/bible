@@ -7,16 +7,14 @@ class ReaderTextStyleOption {
   final double? wordSpacing;
   final double? height;
   final double? fontSize;
-  
 
   TextStyle get textStyle => TextStyle(
-        fontFamily: fontFamily,
-        wordSpacing: wordSpacing,
-        height: height,
-        fontSize: fontSize
-      );
+      fontFamily: fontFamily,
+      wordSpacing: wordSpacing,
+      height: height,
+      fontSize: fontSize);
 
-  ReaderTextStyleOption({
+  const ReaderTextStyleOption({
     this.fontFamily,
     required this.name,
     this.wordSpacing,
@@ -25,14 +23,16 @@ class ReaderTextStyleOption {
   });
 }
 
-final List<ReaderTextStyleOption> readerTextStyleOptions = [
-  ReaderTextStyleOption(
+final defaultReaderTextStyle = ReaderTextStyleOption(
     fontFamily: GoogleFonts.montserratTextTheme().displayMedium!.fontFamily,
-    name: 'Montserrat',
+    name: 'Default',
     wordSpacing: 0.75,
     height: 1.6,
-    fontSize: 16.0,
-  ),
+    fontSize: 18.0,
+  );
+
+final List<ReaderTextStyleOption> readerTextStyleOptions = [
+  defaultReaderTextStyle,
   ReaderTextStyleOption(
     fontFamily: 'OpenDyslexic',
     name: 'OpenDyslexic',
