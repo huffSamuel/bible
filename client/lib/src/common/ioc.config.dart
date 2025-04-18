@@ -14,6 +14,9 @@ import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 import '../features/core/data/app_theme_service.dart' as _i260;
 import '../features/reader/data/providers/reader_text.dart' as _i862;
+import '../features/reading_streak/data/reading_streak_repository.dart'
+    as _i360;
+import '../features/reading_streak/data/reading_streak_service.dart' as _i125;
 import '../features/startup/data/first_launch_service.dart' as _i605;
 import '../features/wip/theme/data/theme_provider.dart' as _i749;
 import '../features/wip/theme/data/theme_repository.dart' as _i25;
@@ -43,6 +46,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.objectBox,
       preResolve: true,
     );
+    gh.factory<_i360.LastInteractionRepository>(
+        () => _i360.LastInteractionRepository());
+    gh.factory<_i125.ReadingStreakService>(() => _i125.ReadingStreakService(
+        repo: gh<_i360.LastInteractionRepository>()));
     gh.factory<_i260.AppThemeModeService>(() => _i260.AppThemeModeService(
         sharedPreferences: gh<_i460.SharedPreferences>()));
     gh.factory<_i25.ThemeRepository>(

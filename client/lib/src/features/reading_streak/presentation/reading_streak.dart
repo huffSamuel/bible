@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
-import '../domain/reading_streak.dart';
+import '../data/current_streak.dart';
 
-class ReadingStreakListTile extends StatelessWidget {
+class ReadingStreakListTile extends ConsumerWidget {
   const ReadingStreakListTile({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentStreak = ref.watch(currentStreakProvider);
+
     return ListTile(
-      title: ReadingStreakCounter(),
+      title: ReadingStreakCounter(
+        streak: currentStreak,
+      ),
       trailing: IconTheme(
         data: Theme.of(context).iconTheme,
         child: Icon(Icons.chevron_right),
@@ -19,11 +24,12 @@ class ReadingStreakListTile extends StatelessWidget {
 }
 
 class ReadingStreakCounter extends StatelessWidget {
-  final readingStreak = ReadingStreak(
-    count: 12,
-  );
+  final int streak;
 
-  ReadingStreakCounter({super.key});
+  ReadingStreakCounter({
+    super.key,
+    required this.streak,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,13 +41,13 @@ class ReadingStreakCounter extends StatelessWidget {
         Row(
           children: [
             _ReadingStreakIcon(
-              streakCount: readingStreak.count,
+              streakCount: streak,
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  readingStreak.count.toString(),
+                  streak.toString(),
                   style: theme.displaySmall!.copyWith(
                     fontWeight: FontWeight.bold,
                     height: 1,

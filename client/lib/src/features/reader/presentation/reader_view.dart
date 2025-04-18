@@ -1,3 +1,4 @@
+import 'package:bible/src/features/reading_streak/data/current_streak.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:usfm/usfm.dart' as usfm;
@@ -28,6 +29,10 @@ class _ReaderViewState extends ConsumerState<ReaderView>
   void initState() {
     _readerTextSubscription =
         ref.listenManual(readerTextProvider, _onReaderTextChanged);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(currentStreakProvider.notifier).interact();
+    });
 
     super.initState();
   }

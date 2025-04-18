@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:bible/src/common/data/object_box.dart';
-import 'package:bible/src/common/ioc.dart';
-import 'package:bible/src/features/core/data/bible.dart';
+import '../../../common/data/object_box.dart';
+import '../../../common/ioc.dart';
+import '../../core/data/async_init_service.dart';
+import '../../core/data/bible.dart';
 import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
@@ -34,7 +35,7 @@ Future<Map<String, dynamic>> getAssetManifest() async {
 }
 
 @injectable
-class FirstLaunchService {
+class FirstLaunchService implements AsyncInitService {
   final ObjectBox _database = ioc();
 
   Future<void> _copyFiles(Directory dest) async {
@@ -92,7 +93,8 @@ class FirstLaunchService {
     return hash != assetHash;
   }
 
-  Future<void> maybeInit() async {
+  @override
+  Future<void> init() async {
     final supportDir = await getApplicationSupportDirectory();
 
     if (!await _shouldInit(supportDir)) {
