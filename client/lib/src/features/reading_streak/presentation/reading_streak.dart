@@ -13,7 +13,7 @@ class ReadingStreakListTile extends ConsumerWidget {
 
     return ListTile(
       title: ReadingStreakCounter(
-        streak: currentStreak,
+        streak: currentStreak.count,
       ),
       trailing: IconTheme(
         data: Theme.of(context).iconTheme,
@@ -26,7 +26,7 @@ class ReadingStreakListTile extends ConsumerWidget {
 class ReadingStreakCounter extends StatelessWidget {
   final int streak;
 
-  ReadingStreakCounter({
+  const ReadingStreakCounter({
     super.key,
     required this.streak,
   });

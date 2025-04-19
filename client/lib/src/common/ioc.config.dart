@@ -46,10 +46,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.objectBox,
       preResolve: true,
     );
-    gh.factory<_i360.LastInteractionRepository>(
-        () => _i360.LastInteractionRepository());
-    gh.factory<_i125.ReadingStreakService>(() => _i125.ReadingStreakService(
-        repo: gh<_i360.LastInteractionRepository>()));
+    gh.factory<_i360.ReadingStreakRepository>(
+        () => _i360.ReadingStreakRepository());
+    gh.factory<_i125.ReadingStreakService>(() =>
+        _i125.ReadingStreakService(repo: gh<_i360.ReadingStreakRepository>()));
     gh.factory<_i260.AppThemeModeService>(() => _i260.AppThemeModeService(
         sharedPreferences: gh<_i460.SharedPreferences>()));
     gh.factory<_i25.ThemeRepository>(

@@ -1,11 +1,17 @@
-import 'package:bible/src/extensions/date_time.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ReadingStreak {
-  final int count;
-  final DateTime lastCheckIn;
+part 'reading_streak.freezed.dart';
+part 'reading_streak.g.dart';
 
-  ReadingStreak({
-    required this.count,
-    required DateTime lastCheckIn,
-  }) : lastCheckIn = lastCheckIn.dateOnly();
+@freezed
+class ReadingStreak with _$ReadingStreak {
+  const factory ReadingStreak({
+    required int count,
+    DateTime? lastInteraction,
+  }) = _ReadingStreak;
+
+  factory ReadingStreak.zero() => ReadingStreak(count: 0);
+
+  factory ReadingStreak.fromJson(Map<String, dynamic> json) =>
+      _$ReadingStreakFromJson(json);
 }

@@ -3,10 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
+import '../domain/reading_streak.dart';
+
 class ReadingStreakWeek extends StatelessWidget {
   final streak = ReadingStreak(
-    streak: 12,
-    lastRead: DateTime.now(),
+    count: 12,
+    lastInteraction: DateTime.now(),
   );
 
   @override
@@ -26,7 +28,7 @@ class ReadingStreakWeek extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  streak.streak.toString(),
+                  streak.count.toString(),
                   style: theme.displaySmall!.copyWith(
                     fontWeight: FontWeight.bold,
                     height: 1,
@@ -99,14 +101,4 @@ class ReadingStreakDay extends StatelessWidget {
       ],
     );
   }
-}
-
-class ReadingStreak {
-  final int streak;
-  final DateTime lastRead;
-
-  ReadingStreak({
-    required this.streak,
-    required this.lastRead,
-  });
 }

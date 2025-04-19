@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../common/ioc.dart';
+import '../domain/reading_streak.dart';
 import 'reading_streak_service.dart';
 
 part 'current_streak.g.dart';
@@ -10,13 +11,11 @@ class CurrentStreak extends _$CurrentStreak {
   final _service = ioc<ReadingStreakService>();
 
   @override
-  int build() {
+  ReadingStreak build() {
     return _service.getCurrentStreak();
   }
 
   Future<void> interact() async {
-    await _service.interact();
-
-    state = _service.getCurrentStreak();
+    state = await _service.interact();
   }
 }

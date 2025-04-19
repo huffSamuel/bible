@@ -1,30 +1,30 @@
-import 'package:injectable/injectable.dart';
+import 'dart:convert';
 
-import '../../../common/ioc.dart';
-import '../../../extensions/date_time.dart';
+import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../common/ioc.dart';
+import '../domain/reading_streak.dart';
+
+const _readingStreak = 'reading_streak';
+
 @injectable
-class LastInteractionRepository {
+class ReadingStreakRepository {
   final _sharedPreferences = ioc<SharedPreferences>();
 
-  DateTime? get() {
-    final value = _sharedPreferences.getString('last_interaction_date');
+  ReadingStreak get() {
+    final json = _sharedPreferences.getString(_readingStreak);
 
-    if (value == null) {
-      return null;
-    }
-
-    return DateTime.parse(value).dateOnly();
+    return json == null
+        ? ReadingStreak.zero()
+        : ReadingStreak.fromJson(jsonDecode(json));
   }
 
-  Future<void> delete() {
-    return _sharedPreferences.remove('last_interaction_date');
+  Future<void> delete() async {
+    await _sharedPreferences.remove(_readingStreak);
   }
 
-  Future<void> set(DateTime value) {
-    final str = value.toIso8601String();
-
-    return _sharedPreferences.setString('last_interaction_date', str);
+  Future<void> update(ReadingStreak streak) {
+    return _sharedPreferences.setString(_readingStreak, jsonEncode(streak.toJson()));
   }
 }

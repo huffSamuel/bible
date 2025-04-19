@@ -4,19 +4,16 @@
 [x] Select light/dark/system theme
 
 ### First Launch
+[x] Ensure book assets in support dir
 
 ### Startup
 [x] Copy assets to support dir
 [ ] Hash file to compare if bundled assets are included
 [ ] Restore app state
-    [ ] Current book
-    [ ] Current chapter
+    [x] Current book
+    [x] Current chapter
     [ ] Scroll position
     [x] Theme
-[ ] Splash screen
-[ ] Splash service
-    [ ] Run FirstLaunch
-    [ ] Run initialization
 
 ### Reader
 [x] Show text Navigate to book
@@ -25,7 +22,7 @@
 [ ] Select reader theme (different from app theme)
 
 ### Reading Streak
-[ ] (home) Show the current streak
+[x] (home) Show the current streak
 [ ] Show the current week's streak
 [ ] (home) Show a "It's been awhile since you read"
     [ ] Find a reading buddy to help
