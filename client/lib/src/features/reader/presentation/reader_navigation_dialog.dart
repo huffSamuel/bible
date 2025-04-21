@@ -1,32 +1,21 @@
+import 'package:bible/src/common/common/callback.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../extensions/global_key.dart';
+import '../../core/data/book.dart';
+import '../../core/presentation/number_grid.dart';
 import '../data/providers/book_filter.dart';
 import '../data/providers/current_book.dart';
 import '../data/providers/current_chapter.dart';
 import '../data/providers/filtered_books.dart';
-import '../../core/data/book.dart';
-
-const _chapterTargetSize = 52;
-
-// TODO: Not an ideal solution. Consider a dialog service.
-bool _navigationDialogDisplayed = false;
 
 Future<bool?> showReaderNavigationDialog(BuildContext context) async {
-  if (_navigationDialogDisplayed) {
-    return false;
-  }
-
-  _navigationDialogDisplayed = true;
-
   final result = await showDialog<bool>(
     context: context,
     builder: (_) => _ReaderNavigationDialog(),
   );
-
-  _navigationDialogDisplayed = false;
 
   return result;
 }
@@ -40,48 +29,94 @@ class _ReaderNavigationDialog extends ConsumerStatefulWidget {
 class _ReaderNavigationDialogState
     extends ConsumerState<_ReaderNavigationDialog> {
   final ScrollController _scrollController = ScrollController();
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  Book? _book;
+  int? _chapter;
 
   @override
   void initState() {
     super.initState();
   }
 
+  void _selectVerse() {
+    _navigatorKey.currentState!.pushNamed('select_verse');
+  }
+
+  Route<Widget> _onGenerateRoute(RouteSettings settings) {
+    final page = switch (settings.name) {
+      'select_book' => _BookChapterSelect(
+          controller: _scrollController,
+          onChapterSelected: (book, chapter) async {
+            await ref.read(currentBookProvider.notifier).set(book);
+            await ref.read(currentChapterProvider.notifier).select(chapter);
+
+            Navigator.of(context).pop(true);
+
+            // _selectVerse
+          },
+        ),
+      'select_verse' => Text('Select verse'),
+      _ => Text('foo'),
+    };
+
+    return MaterialPageRoute(
+      builder: (c) => page,
+      settings: settings,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final filter = ref.read(bookFilterProvider.notifier);
-    final books = ref.watch(filteredBooksProvider);
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: Icon(Icons.close),
           onPressed: () => Navigator.of(context).pop(false),
         ),
+        title: _book == null ? null : Text('Verse'),
         surfaceTintColor: Colors.transparent,
         forceMaterialTransparency: true,
       ),
-      body: CustomScrollView(
-        controller: _scrollController,
-        shrinkWrap: true,
-        slivers: [
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _SearchSliverPersistentHeader(
-              onChanged: filter.filter,
-            ),
-          ),
-          _BookSelectList(
-            books: books,
-            controller: _scrollController,
-            chapterSelected: (book, chapter) async {
-              await ref.read(currentBookProvider.notifier).set(book);
-              await ref.read(currentChapterProvider.notifier).select(chapter);
-
-              Navigator.of(context).pop(true);
-            },
-          ),
-        ],
+      body: Navigator(
+        key: _navigatorKey,
+        initialRoute: 'select_book',
+        onGenerateRoute: _onGenerateRoute,
       ),
+    );
+  }
+}
+
+class _BookChapterSelect extends ConsumerWidget {
+  final ScrollController controller;
+  final Callback2<Book, int> onChapterSelected;
+
+  const _BookChapterSelect({
+    required this.controller,
+    required this.onChapterSelected,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filter = ref.read(bookFilterProvider.notifier);
+    final books = ref.watch(filteredBooksProvider);
+
+    return CustomScrollView(
+      controller: controller,
+      shrinkWrap: true,
+      slivers: [
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: _SearchSliverPersistentHeader(
+            onChanged: filter.filter,
+          ),
+        ),
+        _BookSelectList(
+          books: books,
+          controller: controller,
+          chapterSelected: onChapterSelected,
+        ),
+      ],
     );
   }
 }
@@ -101,7 +136,7 @@ class _BookSelectList extends ConsumerStatefulWidget {
   ConsumerState<_BookSelectList> createState() => _BookSelectListState();
 }
 
-const _kExpand = Duration(milliseconds: 200);
+const _kExpand = Duration(milliseconds: 250);
 const _kCollapsedTileExtent = 48.0;
 
 class _BookSelectListState extends ConsumerState<_BookSelectList> {
@@ -135,21 +170,36 @@ class _BookSelectListState extends ConsumerState<_BookSelectList> {
   }
 
   Future<void> _scrollToElement(int index) async {
-    final screenHeight = MediaQuery.of(context).size.height;
-    var offset = _kCollapsedTileExtent * index;
+    return Future.delayed(_kExpand).then((_) async {
+      final tileAnchor = _kCollapsedTileExtent * index;
 
-    if (offset > screenHeight) {
-      offset -= screenHeight;
-    }
+      final ro =
+          _bookKeys[index].currentContext!.findRenderObject() as RenderBox;
+      final tileExtent = ro.size.height + _kCollapsedTileExtent;
 
-    await widget.controller.animateTo(
-      offset,
-      duration: _kExpand,
-      curve: Curves.easeOut,
-    );
+      if (_bookKeys[index].shouldEnsureVisible()) {
+        final offset =
+            (tileExtent > widget.controller.position.viewportDimension)
+                ? tileAnchor
+                : tileAnchor +
+                    tileExtent -
+                    widget.controller.position.viewportDimension;
 
-    Future.delayed(_kExpand)
-        .then((_) => _bookKeys[index].ensureContentVisible());
+        await widget.controller.animateTo(
+          offset,
+          duration: Duration(milliseconds: 200),
+          curve: Curves.easeIn,
+        );
+      }
+
+      if (tileAnchor < widget.controller.offset) {
+        await widget.controller.animateTo(
+          tileAnchor,
+          duration: Duration(milliseconds: 200),
+          curve: Curves.easeIn,
+        );
+      }
+    });
   }
 
   void _onExpansionChanged(bool expanded, int index) {
@@ -176,7 +226,7 @@ class _BookSelectListState extends ConsumerState<_BookSelectList> {
     _expanded = _controllers[index];
     _initiallyExpanded = widget.books[index].name;
 
-    Future.delayed(delay).then((_) => _bookKeys[index].ensureContentVisible());
+    _scrollToElement(index);
   }
 
   void _collapse(int index) {
@@ -224,7 +274,7 @@ class _BookSelectListState extends ConsumerState<_BookSelectList> {
                   horizontal: 16.0,
                   vertical: 8.0,
                 ),
-                child: _NumberGrid(
+                child: NumberGrid(
                   maxValue: widget.books[index].chapters.length + 1,
                   onSelected: (i) {
                     widget.chapterSelected(widget.books[index], i);
@@ -316,49 +366,3 @@ const borderlessInputDecoration = InputDecoration(
   disabledBorder: InputBorder.none,
   enabledBorder: InputBorder.none,
 );
-
-class _NumberGrid extends StatelessWidget {
-  final void Function(int) onSelected;
-  final int maxValue;
-
-  const _NumberGrid({
-    required this.onSelected,
-    required this.maxValue,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final spacing = 6;
-
-    final width = MediaQuery.of(context).size.width;
-    final count = ((width - spacing) / (_chapterTargetSize + spacing)).floor();
-
-    return GridView.count(
-      physics: NeverScrollableScrollPhysics(),
-      crossAxisSpacing: 6.0,
-      mainAxisSpacing: 6.0,
-      crossAxisCount: count,
-      shrinkWrap: true,
-      children: [
-        for (var i = 1; i < maxValue; ++i)
-          AspectRatio(
-            aspectRatio: 1,
-            child: FilledButton.tonal(
-              style: FilledButton.styleFrom(
-                backgroundColor:
-                    Theme.of(context).colorScheme.surfaceContainerHigh,
-                padding: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.0),
-                ),
-              ),
-              onPressed: () => onSelected(i),
-              child: Text(
-                i.toString(),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}

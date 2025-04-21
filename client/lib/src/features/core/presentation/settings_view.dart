@@ -1,3 +1,4 @@
+import 'package:bible/src/features/core/presentation/coming_soon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
@@ -33,7 +34,9 @@ class SettingsView extends StatelessWidget {
                 child: Icon(LineAwesomeIcons.book_solid),
               ),
               title: Text('Reader'),
-              onTap: () {},
+              onTap: () {
+                showComingSoon(context);
+              },
             )
           ],
         )

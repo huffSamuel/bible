@@ -20,6 +20,16 @@
 [x] Navigate to chapter
 [x] Navigate to verse
 [ ] Select reader theme (different from app theme)
+[ ] Navigate to verse
+
+### Bookmarks
+[ ] Favorite verses
+[ ] Highlighted verses
+[ ] Notes on verses
+
+### VOTD
+[ ] Verse of the day
+[ ] Open reader in verse context
 
 ### Reading Streak
 [x] (home) Show the current streak
@@ -28,3 +38,12 @@
     [ ] Find a reading buddy to help
     [ ] Pick a reading plan to help
 [ ] Different icon/color based on streak length
+[ ] Your best streak
+
+### Reading Plans
+
+### Prayer Journal
+
+### Meditation Mode
+
+### Seasonal Themes

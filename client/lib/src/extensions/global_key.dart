@@ -33,6 +33,19 @@ extension GlobalKeyExtension on GlobalKey {
     );
   }
 
+  bool shouldEnsureVisible() {
+    final context = currentContext;
+
+    if (context == null || !context.mounted) {
+      return false;
+    }
+
+    final renderObject = context.findRenderObject();
+    final mediaQuery = MediaQuery.of(context);
+
+    return _shouldEnsureVisible(renderObject, mediaQuery);
+  }
+
   bool _shouldEnsureVisible(RenderObject? renderObject, MediaQueryData mq) {
     if (renderObject == null) {
       return true;

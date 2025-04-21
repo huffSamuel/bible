@@ -132,6 +132,7 @@ class _ReaderState extends State<_Reader> {
       ),
       builders: {
         'id': NoBuildElementBuilder(),
+        'mt1': NoBuildElementBuilder(),
         'toc1': NoBuildElementBuilder(),
         'toc2': NoBuildElementBuilder(),
         'toc3': NoBuildElementBuilder(),
@@ -157,32 +158,28 @@ class ChapterElementBuilder extends UsfmElementBuilder {
     final style = DefaultTextStyle.of(context).style;
 
     return WidgetSpan(
-      child: Container(
-        padding: EdgeInsets.only(top: text.text == '1' ? 0 : 12),
-        width: double.infinity,
-        child: GestureDetector(
-          onTap: () => showReaderNavigationDialog(context),
-          child: Center(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Chapter',
-                  style: style.copyWith(
-                    fontSize: 22,
-                    height: 1,
-                  ),
+      child: GestureDetector(
+        onTap: () => showReaderNavigationDialog(context),
+        child: Center(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Chapter',
+                style: style.copyWith(
+                  fontSize: 32,
+                  height: 1,
                 ),
-                Text(
-                  text.text!,
-                  style: style.copyWith(
-                    fontSize: 28,
-                    color: const Color.fromARGB(255, 122, 122, 122),
-                  ),
+              ),
+              Text(
+                text.text!,
+                style: style.copyWith(
+                  fontSize: 26,
+                  color: const Color.fromARGB(255, 122, 122, 122),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
