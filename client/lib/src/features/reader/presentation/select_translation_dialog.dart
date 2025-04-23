@@ -7,8 +7,6 @@ import '../data/bible_repository.dart';
 import '../data/providers/current_bible.dart';
 import '../../core/data/bible.dart';
 
-const _allowDownloadTranslations = false;
-
 Future<void> showSelectTranslationDialog(BuildContext context) => showDialog(
       context: context,
       builder: (_) => _SelectTranslationDialog(),
@@ -23,6 +21,7 @@ class _SelectTranslationDialog extends ConsumerWidget {
     final currentBible = ref.read(currentBibleProvider.notifier);
 
     currentBible.set(translation);
+
     Navigator.of(context).pop();
   }
 
@@ -45,20 +44,20 @@ class _SelectTranslationDialog extends ConsumerWidget {
                   onTap: () => _setTranslation(context, ref, x),
                   selected: currentBible == x,
                 )),
-            if (_allowDownloadTranslations)
-              ...downloadable.map(
-                (x) => _DownloadTranslationListTile(
-                    translation: x,
-                    onDownload: () {
-                      final completer = Completer();
-        
-                      Future.delayed(Duration(seconds: 2))
-                          .then((_) => completer.complete());
-        
-                      return completer;
-                    }),
-              )
-          ].toList(),
+            ...downloadable.map(
+              (x) => _DownloadTranslationListTile(
+                translation: x,
+                onDownload: () {
+                  final completer = Completer();
+
+                  Future.delayed(Duration(seconds: 2))
+                      .then((_) => completer.complete());
+
+                  return completer;
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -145,6 +144,7 @@ class _TranslationListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      selectedColor: Colors.green[800],
       title: Text(translation.title),
       onTap: onTap,
       selected: selected,

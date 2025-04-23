@@ -1,3 +1,5 @@
+import 'package:bible/src/extensions/build_context_extension.dart';
+import 'package:bible/src/features/reader/presentation/verse_bottom_sheet.dart';
 import 'package:bible/src/features/reading_streak/data/current_streak.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,11 +108,34 @@ class _Reader extends StatefulWidget {
 }
 
 class _ReaderState extends State<_Reader> {
+  PersistentBottomSheetController? _controller;
+
   @override
   Widget build(BuildContext context) {
     return Usfm(
       data: widget.text ?? '',
+      onSelectionChanged: (verses) {
+        // if (verses.isNotEmpty && _controller == null) {
+        //   _controller = Scaffold.of(context.root).showBottomSheet(
+        //     (_) => VerseBottomSheet(onDismiss: _controller!.close),
+        //     showDragHandle: true,
+        //   );
+        // } else if (verses.isEmpty) {
+        //   // This needs to clear the selection
+        //   _controller?.close();
+        //   _controller = null;
+        // }
+      },
       styleSheet: StyleSheet(
+        h: MarkerStyle(
+          textAlign: TextAlign.center,
+          padding: EdgeInsets.only(top: 24.0),
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            color: Colors.grey[500],
+            height: .5,
+          ),
+        ),
         v: MarkerStyle(
           style: TextStyle(
             fontWeight: FontWeight.w300,
@@ -122,9 +147,6 @@ class _ReaderState extends State<_Reader> {
         ),
         textScaler: TextScaler.linear(widget.textScale),
         selectionStyle: {
-          WidgetState.hovered: TextStyle(
-            backgroundColor: Colors.lightBlue[100],
-          ),
           WidgetState.selected: const TextStyle(
             decoration: TextDecoration.underline,
           ),
@@ -137,7 +159,7 @@ class _ReaderState extends State<_Reader> {
         'toc2': NoBuildElementBuilder(),
         'toc3': NoBuildElementBuilder(),
         'ide': NoBuildElementBuilder(),
-        'h': NoBuildElementBuilder(),
+        // 'h': HeaderElementBuilder(),
         'c': ChapterElementBuilder(),
       },
     );
@@ -160,26 +182,19 @@ class ChapterElementBuilder extends UsfmElementBuilder {
     return WidgetSpan(
       child: GestureDetector(
         onTap: () => showReaderNavigationDialog(context),
-        child: Center(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Chapter',
-                style: style.copyWith(
-                  fontSize: 32,
-                  height: 1,
-                ),
+        child: Padding(
+          padding: const EdgeInsets.only(
+            top: 4.0,
+            bottom: 22.0,
+          ),
+          child: Center(
+            child: Text(
+              text.text!,
+              style: style.copyWith(
+                fontSize: 42,
+                height: 1,
               ),
-              Text(
-                text.text!,
-                style: style.copyWith(
-                  fontSize: 26,
-                  color: const Color.fromARGB(255, 122, 122, 122),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

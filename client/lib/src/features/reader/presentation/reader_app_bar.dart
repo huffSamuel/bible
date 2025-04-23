@@ -1,9 +1,9 @@
-import 'package:bible/src/features/reader/data/providers/current_bible.dart';
-import 'package:bible/src/features/reader/presentation/select_translation_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/providers/current_bible.dart';
 import 'reader_settings_bottom_sheet.dart';
+import 'select_translation_dialog.dart';
 
 class ReaderAppBar extends ConsumerWidget {
   @override

@@ -21,6 +21,10 @@
 [x] Navigate to verse
 [ ] Select reader theme (different from app theme)
 [ ] Navigate to verse
+[ ] USFM Controller
+    [ ] Jump to verse
+    [ ] Clear selection
+    [ ] Selection changed
 
 ### Bookmarks
 [ ] Favorite verses
