@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
@@ -55,13 +56,24 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final TabController _tabController;
   late final List<ScrollController> _scrollControllers;
+  late final AnimationController _controller;
+
+  ScrollDirection? _lastStartedScrollDirection;
+  double? _effectiveScrollOffset = 0;
 
   @override
   void initState() {
     _scrollControllers = _tabRoutes.map((x) => ScrollController()).toList();
+
+    _controller =
+        AnimationController(vsync: this, duration: Duration(milliseconds: 200))
+        ..addListener(() {
+
+        });
+      _updateAnimation(Duration(milliseconds: 200), 0, Curves.easeIn);
 
     _tabController = TabController(
       length: _tabRoutes.length,
@@ -71,7 +83,6 @@ class _AppShellState extends ConsumerState<AppShell>
 
     super.initState();
   }
-
 
   Future<void> _changeTab(int index) async {
     if (index == 1 && ref.read(currentChapterProvider) == null) {
@@ -91,19 +102,62 @@ class _AppShellState extends ConsumerState<AppShell>
     setState(() {});
   }
 
+  void maybeStartSnapAnimation(ScrollDirection direction) {
+    if (direction == ScrollDirection.forward &&
+        _effectiveScrollOffset! <= 0.0) {
+      return;
+    }
+
+    if (direction == ScrollDirection.reverse &&
+        _effectiveScrollOffset! >= 80.0) {
+      return;
+    }
+
+    _updateAnimation(
+      Duration(milliseconds: 200),
+      direction == ScrollDirection.forward ? 0.0 : 80.0,
+      Curves.easeIn,
+    );
+    _controller?.forward(from: 0.0);
+  }
+
+  void maybeStopSnapAnimation(ScrollDirection direction) {}
+
+  void updateScrollStartDirection(ScrollDirection direction) {
+    _lastStartedScrollDirection = direction;
+  }
+
+  void _updateAnimation(Duration duration, double endValue, Curve curve) {}
+
+  bool _onScrollNotification(ScrollNotification notification) {
+    if (_tabController.index != 1) {
+      return true;
+    }
+
+    switch (notification) {
+      case UserScrollNotification usn:
+        if (usn.direction == ScrollDirection.idle) {
+          maybeStopSnapAnimation(usn.direction);
+        } else {
+          updateScrollStartDirection(usn.direction);
+          maybeStartSnapAnimation(usn.direction);
+        }
+    }
+
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
     return BottomSheetHost(
       child: Scaffold(
         body: Container(
           color: Theme.of(context).colorScheme.surface,
-          child: _tabRoutes[_tabController.index].view,
+          child: NotificationListener<ScrollNotification>(
+            child: _tabRoutes[_tabController.index].view,
+            onNotification: _onScrollNotification,
           ),
-        // body: TabBarView(
-        //   physics: const NeverScrollableScrollPhysics(),
-        //   controller: _tabController,
-        //   children: _tabRoutes.map((x) => x.view).toList(),
-        // ),
+        ),
         bottomNavigationBar: _MyNavigationBar(
           currentIndex: _tabController.index,
           onTap: _changeTab,

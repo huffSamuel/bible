@@ -36,6 +36,8 @@ extension GetItInjectableX on _i174.GetIt {
       environmentFilter,
     );
     final registerModule = _$RegisterModule();
+    gh.factory<_i360.ReadingStreakRepository>(
+        () => _i360.ReadingStreakRepository());
     gh.factory<_i605.FirstLaunchService>(() => _i605.FirstLaunchService());
     gh.factory<_i1055.FileSystemService>(() => _i1055.FileSystemService());
     await gh.factoryAsync<_i460.SharedPreferences>(
@@ -46,8 +48,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.objectBox,
       preResolve: true,
     );
-    gh.factory<_i360.ReadingStreakRepository>(
-        () => _i360.ReadingStreakRepository());
     gh.factory<_i125.ReadingStreakService>(() =>
         _i125.ReadingStreakService(repo: gh<_i360.ReadingStreakRepository>()));
     gh.factory<_i260.AppThemeModeService>(() => _i260.AppThemeModeService(
