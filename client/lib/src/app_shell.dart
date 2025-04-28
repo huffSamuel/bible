@@ -14,7 +14,7 @@ import 'features/reader/presentation/reader_navigation_dialog.dart';
 import 'features/reader/presentation/reader_view.dart';
 
 class TabRoute {
-  final Widget view;
+  final Widget Function(ScrollController?) view;
   final IconData iconData;
   final String title;
   final AppThemeMode appThemeMode;
@@ -31,18 +31,18 @@ final _tabRoutes = [
   TabRoute(
     iconData: LineAwesomeIcons.home_solid,
     title: 'Home',
-    view: HomeView(),
+    view: (_) => HomeView(),
   ),
   TabRoute(
     iconData: LineAwesomeIcons.bible_solid,
     title: 'Bible',
-    view: ReaderView(),
+    view: (sc) => ReaderView(scrollController: sc),
     appThemeMode: AppThemeMode.reader,
   ),
   TabRoute(
     iconData: Icons.settings_outlined,
     title: 'Settings',
-    view: SettingsView(),
+    view: (_) => SettingsView(),
   ),
 ];
 
@@ -55,29 +55,37 @@ class AppShell extends ConsumerStatefulWidget {
   }
 }
 
+final maxHeight = 100.0;
+
 class _AppShellState extends ConsumerState<AppShell>
     with TickerProviderStateMixin {
   late final TabController _tabController;
-  late final List<ScrollController> _scrollControllers;
-  late final AnimationController _controller;
+  late final ScrollController _readerScrollController;
 
   ScrollDirection? _lastStartedScrollDirection;
-  double? _effectiveScrollOffset = 0;
+  double? _lastStartedScrollPosition;
+  double? _effectiveHeight = maxHeight;
+  late Animation<double> _animation;
+  late AnimationController? _controller;
+  ScrollPosition? _position;
 
   @override
   void initState() {
-    _scrollControllers = _tabRoutes.map((x) => ScrollController()).toList();
+    _readerScrollController = ScrollController(onAttach: (sp) {
+      _position = sp;
+      _position!.isScrollingNotifier.addListener(_scrollPositionListener);
+    }, onDetach: (sp) {
+      _position?.isScrollingNotifier.removeListener(_scrollPositionListener);
+      _position = null;
+    });
 
     _controller =
-        AnimationController(vsync: this, duration: Duration(milliseconds: 200))
-        ..addListener(() {
-
-        });
-      _updateAnimation(Duration(milliseconds: 200), 0, Curves.easeIn);
+        AnimationController(vsync: this, duration: Duration(milliseconds: 300));
+    _animation = _controller!.drive(Tween<double>(begin: 80, end: 0));
 
     _tabController = TabController(
       length: _tabRoutes.length,
-      initialIndex: 0,
+      initialIndex: 1,
       vsync: this,
     );
 
@@ -102,49 +110,47 @@ class _AppShellState extends ConsumerState<AppShell>
     setState(() {});
   }
 
-  void maybeStartSnapAnimation(ScrollDirection direction) {
-    if (direction == ScrollDirection.forward &&
-        _effectiveScrollOffset! <= 0.0) {
-      return;
-    }
+  void _updateAnimation(double endValue) {
+    final effectiveController = _controller ??
+        AnimationController(vsync: this, duration: Duration(milliseconds: 300))
+      ..addListener(() {
+        _effectiveHeight = _animation.value;
+        setState(() {});
+      });
 
-    if (direction == ScrollDirection.reverse &&
-        _effectiveScrollOffset! >= 80.0) {
-      return;
-    }
+    _animation = effectiveController.drive(Tween<double>(
+      begin: _effectiveHeight,
+      end: endValue,
+    ).chain(CurveTween(curve: Curves.easeInOut)));
 
-    _updateAnimation(
-      Duration(milliseconds: 200),
-      direction == ScrollDirection.forward ? 0.0 : 80.0,
-      Curves.easeIn,
-    );
-    _controller?.forward(from: 0.0);
+    effectiveController.forward(from: 0);
   }
 
-  void maybeStopSnapAnimation(ScrollDirection direction) {}
+  void _maybeStartSnapAnimation(ScrollDirection direction) {
+    _updateAnimation(direction == ScrollDirection.forward ? 80 : 0);
+    _controller?.forward(from: 0);
+  }
 
-  void updateScrollStartDirection(ScrollDirection direction) {
+  void _maybeStopSnapAnimation(ScrollDirection direction) {
+    _controller?.stop();
+  }
+
+  void _updateStartScrollDirection(ScrollDirection direction) {
     _lastStartedScrollDirection = direction;
   }
 
-  void _updateAnimation(Duration duration, double endValue, Curve curve) {}
+  void _updateLastScrollOffset(double offset) {
+    _lastStartedScrollPosition = offset;
+  }
 
-  bool _onScrollNotification(ScrollNotification notification) {
-    if (_tabController.index != 1) {
-      return true;
+  void _scrollPositionListener() {
+    if (_position!.isScrollingNotifier.value) {
+      _updateStartScrollDirection(_position!.userScrollDirection);
+      _updateLastScrollOffset(_position!.pixels);
+      _maybeStopSnapAnimation(_position!.userScrollDirection);
+    } else {
+      _maybeStartSnapAnimation(_position!.userScrollDirection);
     }
-
-    switch (notification) {
-      case UserScrollNotification usn:
-        if (usn.direction == ScrollDirection.idle) {
-          maybeStopSnapAnimation(usn.direction);
-        } else {
-          updateScrollStartDirection(usn.direction);
-          maybeStartSnapAnimation(usn.direction);
-        }
-    }
-
-    return true;
   }
 
   @override
@@ -153,14 +159,13 @@ class _AppShellState extends ConsumerState<AppShell>
       child: Scaffold(
         body: Container(
           color: Theme.of(context).colorScheme.surface,
-          child: NotificationListener<ScrollNotification>(
-            child: _tabRoutes[_tabController.index].view,
-            onNotification: _onScrollNotification,
-          ),
+          child: _tabRoutes[_tabController.index].view(_readerScrollController),
         ),
         bottomNavigationBar: _MyNavigationBar(
           currentIndex: _tabController.index,
           onTap: _changeTab,
+          animationController: _controller,
+          animation: _animation,
         ),
       ),
     );
@@ -170,10 +175,14 @@ class _AppShellState extends ConsumerState<AppShell>
 class _MyNavigationBar extends StatefulWidget {
   final int currentIndex;
   final void Function(int) onTap;
+  final AnimationController? animationController;
+  final Animation<double>? animation;
 
   const _MyNavigationBar({
     required this.currentIndex,
     required this.onTap,
+    required this.animationController,
+    required this.animation,
   });
 
   @override
@@ -249,17 +258,24 @@ class _MyNavigationBarState extends State<_MyNavigationBar> {
             duration: Duration(milliseconds: 275),
             reverseDuration: Duration(milliseconds: 275),
           ),
-          NavigationBar(
-            selectedIndex: widget.currentIndex,
-            onDestinationSelected: widget.onTap,
-            elevation: 0,
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            destinations: _tabRoutes
-                .map((x) => NavigationDestination(
-                      icon: Icon(x.iconData),
-                      label: x.title,
-                    ))
-                .toList(),
+          AnimatedBuilder(
+            animation: widget.animationController!,
+            builder: (context, child) => SizedBox(
+              height: widget.animation!.value,
+              child: child,
+            ),
+            child: NavigationBar(
+              selectedIndex: widget.currentIndex,
+              onDestinationSelected: widget.onTap,
+              elevation: 0,
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              destinations: _tabRoutes
+                  .map((x) => NavigationDestination(
+                        icon: Icon(x.iconData),
+                        label: x.title,
+                      ))
+                  .toList(),
+            ),
           ),
         ],
       ),

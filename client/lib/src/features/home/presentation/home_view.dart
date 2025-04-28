@@ -22,6 +22,10 @@ class HomeView extends StatelessWidget {
           ],
         ),
         SliverToBoxAdapter(child: ReadingStreakListTile()),
+        SliverList.builder(
+          itemCount: 50,
+          itemBuilder: (context, index) => ListTile(title: Text(index.toString())),
+        )
       ],
     );
   }

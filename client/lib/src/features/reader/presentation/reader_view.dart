@@ -1,11 +1,9 @@
-import 'package:bible/src/extensions/build_context_extension.dart';
-import 'package:bible/src/features/reader/presentation/verse_bottom_sheet.dart';
-import 'package:bible/src/features/reading_streak/data/current_streak.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:usfm/usfm.dart' as usfm;
 import 'package:usfm_flutter/usfm_flutter.dart';
 
+import '../../reading_streak/data/current_streak.dart';
 import '../data/providers/reader_scale.dart';
 import '../data/providers/reader_text.dart';
 import '../data/providers/reader_text_style.dart';
@@ -13,7 +11,12 @@ import 'reader_app_bar.dart';
 import 'reader_navigation_dialog.dart';
 
 class ReaderView extends ConsumerStatefulWidget {
-  const ReaderView({super.key});
+  final ScrollController? scrollController;
+
+  const ReaderView({
+    super.key,
+    this.scrollController,
+  });
 
   @override
   ConsumerState<ReaderView> createState() => _ReaderViewState();
@@ -21,7 +24,7 @@ class ReaderView extends ConsumerStatefulWidget {
 
 class _ReaderViewState extends ConsumerState<ReaderView>
     with AutomaticKeepAliveClientMixin {
-  final _scrollController = ScrollController();
+  late final ScrollController _scrollController;
   ProviderSubscription<AsyncValue<String?>>? _readerTextSubscription;
 
   @override
@@ -29,8 +32,12 @@ class _ReaderViewState extends ConsumerState<ReaderView>
 
   @override
   void initState() {
-    _readerTextSubscription =
-        ref.listenManual(readerTextProvider, _onReaderTextChanged);
+    _readerTextSubscription = ref.listenManual(
+      readerTextProvider,
+      _onReaderTextChanged,
+    );
+
+    _scrollController = widget.scrollController ?? ScrollController();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(currentStreakProvider.notifier).interact();
@@ -47,8 +54,11 @@ class _ReaderViewState extends ConsumerState<ReaderView>
   }
 
   void _onReaderTextChanged(AsyncValue<String?>? _, AsyncValue<String?>? __) {
-    _scrollController.animateTo(0,
-        duration: Duration(milliseconds: 125), curve: Curves.easeOut);
+    _scrollController.animateTo(
+      0,
+      duration: Duration(milliseconds: 125),
+      curve: Curves.easeOut,
+    );
   }
 
   @override
