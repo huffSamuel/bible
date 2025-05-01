@@ -95,22 +95,60 @@
         }
       ],
       "relations": []
+    },
+    {
+      "id": "6:2275986085002361347",
+      "lastPropertyId": "5:223660393395641582",
+      "name": "FeatureFlag",
+      "properties": [
+        {
+          "id": "1:7736013140680217155",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:1737018629001786336",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "3:5434311052035204581",
+          "name": "description",
+          "type": 9
+        },
+        {
+          "id": "4:4867693780194154328",
+          "name": "enabled",
+          "type": 1
+        },
+        {
+          "id": "5:223660393395641582",
+          "name": "segment",
+          "type": 9
+        }
+      ],
+      "relations": []
     }
   ],
-  "lastEntityId": "4:6234943278624356385",
+  "lastEntityId": "6:2275986085002361347",
   "lastIndexId": "0:0",
   "lastRelationId": "1:8943427219482835564",
   "lastSequenceId": "0:0",
   "modelVersion": 5,
   "modelVersionParserMinimum": 5,
   "retiredEntityUids": [
-    4162669310026055977
+    4162669310026055977,
+    2840735709666498678
   ],
   "retiredIndexUids": [],
   "retiredPropertyUids": [
     6398470542144926159,
     7047621752610323071,
-    2876379425909179561
+    2876379425909179561,
+    2707765921034956228,
+    7227269152578572654,
+    5630778658883851020
   ],
   "retiredRelationUids": [],
   "version": 1

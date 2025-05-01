@@ -13,6 +13,7 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 import '../features/core/data/app_theme_service.dart' as _i260;
+import '../features/core/data/feature_service.dart' as _i361;
 import '../features/reader/data/providers/reader_text.dart' as _i862;
 import '../features/reading_streak/data/reading_streak_repository.dart'
     as _i360;
@@ -38,7 +39,6 @@ extension GetItInjectableX on _i174.GetIt {
     final registerModule = _$RegisterModule();
     gh.factory<_i360.ReadingStreakRepository>(
         () => _i360.ReadingStreakRepository());
-    gh.factory<_i605.FirstLaunchService>(() => _i605.FirstLaunchService());
     gh.factory<_i1055.FileSystemService>(() => _i1055.FileSystemService());
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => registerModule.sharedPreferences,
@@ -48,8 +48,19 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.objectBox,
       preResolve: true,
     );
-    gh.factory<_i125.ReadingStreakService>(() =>
-        _i125.ReadingStreakService(repo: gh<_i360.ReadingStreakRepository>()));
+    await gh.factoryAsync<_i361.FeatureService>(
+      () => _i361.FeatureService.create(gh<_i798.ObjectBox>()),
+      preResolve: true,
+    );
+    await gh.factoryAsync<_i605.FirstLaunchService>(
+      () => _i605.FirstLaunchService.create(gh<_i798.ObjectBox>()),
+      preResolve: true,
+    );
+    await gh.factoryAsync<_i125.ReadingStreakService>(
+      () =>
+          _i125.ReadingStreakService.crate(gh<_i360.ReadingStreakRepository>()),
+      preResolve: true,
+    );
     gh.factory<_i260.AppThemeModeService>(() => _i260.AppThemeModeService(
         sharedPreferences: gh<_i460.SharedPreferences>()));
     gh.factory<_i25.ThemeRepository>(

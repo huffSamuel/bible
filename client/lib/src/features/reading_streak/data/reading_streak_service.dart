@@ -6,13 +6,25 @@ import '../domain/reading_streak.dart';
 import 'reading_streak_repository.dart';
 
 @injectable
+@preResolve
 class ReadingStreakService implements AsyncInitService {
+  @factoryMethod
+  static Future<ReadingStreakService> crate(
+      ReadingStreakRepository repo) async {
+    final svc = ReadingStreakService(repo);
+
+    await svc.init();
+
+    return svc;
+  }
+
   final ReadingStreakRepository _repo;
 
-  ReadingStreakService({required ReadingStreakRepository repo}) : _repo = repo;
+  const ReadingStreakService(ReadingStreakRepository repo) : _repo = repo;
 
   @override
   Future<void> init() async {
+    print('init reading streak');
     final today = DateTime.now().dateOnly();
     final currentStreak = _repo.get();
 

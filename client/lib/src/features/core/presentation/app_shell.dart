@@ -3,29 +3,18 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
-import 'common/presentation/bottom_sheet_host.dart';
-import 'features/core/data/app_theme.dart';
-import 'features/core/domain/theme_mode.dart';
-import 'features/core/presentation/settings_view.dart';
-import 'features/home/presentation/home_view.dart';
-import 'features/reader/data/providers/current_chapter.dart';
-import 'features/reader/presentation/reader_controls_bar.dart';
-import 'features/reader/presentation/reader_navigation_dialog.dart';
-import 'features/reader/presentation/reader_view.dart';
-
-class TabRoute {
-  final Widget Function(ScrollController?) view;
-  final IconData iconData;
-  final String title;
-  final AppThemeMode appThemeMode;
-
-  TabRoute({
-    required this.view,
-    required this.iconData,
-    required this.title,
-    this.appThemeMode = AppThemeMode.app,
-  });
-}
+import '../../../common/ioc.dart';
+import '../../../common/presentation/bottom_sheet_host.dart';
+import '../../home/presentation/home_view.dart';
+import '../../reader/data/providers/current_chapter.dart';
+import '../../reader/presentation/reader_controls_bar.dart';
+import '../../reader/presentation/reader_navigation_dialog.dart';
+import '../../reader/presentation/reader_view.dart';
+import '../data/app_theme.dart';
+import '../data/feature_service.dart';
+import '../data/tab_route.dart';
+import '../domain/theme_mode.dart';
+import 'settings_view.dart';
 
 final _tabRoutes = [
   TabRoute(
@@ -59,11 +48,11 @@ final maxHeight = 100.0;
 
 class _AppShellState extends ConsumerState<AppShell>
     with TickerProviderStateMixin {
+  final FeatureService _featureService = ioc();
+
   late final TabController _tabController;
   late final ScrollController _readerScrollController;
 
-  ScrollDirection? _lastStartedScrollDirection;
-  double? _lastStartedScrollPosition;
   double? _effectiveHeight = maxHeight;
   late Animation<double> _animation;
   late AnimationController? _controller;
@@ -85,7 +74,7 @@ class _AppShellState extends ConsumerState<AppShell>
 
     _tabController = TabController(
       length: _tabRoutes.length,
-      initialIndex: 1,
+      initialIndex: 0,
       vsync: this,
     );
 
@@ -135,18 +124,8 @@ class _AppShellState extends ConsumerState<AppShell>
     _controller?.stop();
   }
 
-  void _updateStartScrollDirection(ScrollDirection direction) {
-    _lastStartedScrollDirection = direction;
-  }
-
-  void _updateLastScrollOffset(double offset) {
-    _lastStartedScrollPosition = offset;
-  }
-
   void _scrollPositionListener() {
     if (_position!.isScrollingNotifier.value) {
-      _updateStartScrollDirection(_position!.userScrollDirection);
-      _updateLastScrollOffset(_position!.pixels);
       _maybeStopSnapAnimation(_position!.userScrollDirection);
     } else {
       _maybeStartSnapAnimation(_position!.userScrollDirection);
@@ -162,6 +141,9 @@ class _AppShellState extends ConsumerState<AppShell>
           child: _tabRoutes[_tabController.index].view(_readerScrollController),
         ),
         bottomNavigationBar: _MyNavigationBar(
+          hideOnScroll: _featureService
+              .get(FeatureFlags.hideNavigationOnReaderScroll.name)
+              .enabled$,
           currentIndex: _tabController.index,
           onTap: _changeTab,
           animationController: _controller,
@@ -172,112 +154,81 @@ class _AppShellState extends ConsumerState<AppShell>
   }
 }
 
-class _MyNavigationBar extends StatefulWidget {
+class _MyNavigationBar extends StatelessWidget {
   final int currentIndex;
   final void Function(int) onTap;
   final AnimationController? animationController;
   final Animation<double>? animation;
+  final Stream<bool> hideOnScroll;
 
   const _MyNavigationBar({
     required this.currentIndex,
     required this.onTap,
     required this.animationController,
     required this.animation,
+    required this.hideOnScroll,
   });
 
   @override
-  State<_MyNavigationBar> createState() => _MyNavigationBarState();
-}
-
-class _MyNavigationBarState extends State<_MyNavigationBar> {
-  ScrollPosition? _position;
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    if (_position != null) {
-      _position!.isScrollingNotifier.removeListener(_isScrollingListener);
-    }
-
-    _position = Scrollable.maybeOf(context)?.position;
-
-    if (_position != null) {
-      _position!.isScrollingNotifier.addListener(_isScrollingListener);
-    }
-  }
-
-  @override
-  void dispose() {
-    if (_position != null) {
-      _position!.isScrollingNotifier.removeListener(_isScrollingListener);
-    }
-    super.dispose();
-  }
-
-  void _isScrollingListener() {
-    // final header = _headerRenderer();
-    // is context.findAncestorRenderObjectOfType<RenderSliverFLoatingPersistentHeader>();
-    if (_position!.isScrollingNotifier.value) {
-      // header?.updateScrollStartDirection(_position!.userScrollDirection);
-      // header?.maybeStopSnapAnimation(_position!.userScrollDirection);
-    } else {
-      // header?.maybeStartSnapAnimation(_position!.userScrollDirection);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    return SafeArea(
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            ),
           ),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedCrossFade(
-            firstChild: SizedBox(height: 0),
-            secondChild: ReaderControlsBar(
-              duration: Duration.zero,
-              onScrollToTop: () {},
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedCrossFade(
+              firstChild: SizedBox(height: 0),
+              secondChild: ReaderControlsBar(
+                duration: Duration.zero,
+                onScrollToTop: () {},
+              ),
+              crossFadeState: currentIndex == 1
+                  ? CrossFadeState.showSecond
+                  : CrossFadeState.showFirst,
+              firstCurve: Curves.easeIn,
+              secondCurve: Curves.easeIn,
+              duration: Duration(milliseconds: 275),
+              reverseDuration: Duration(milliseconds: 275),
             ),
-            crossFadeState: widget.currentIndex == 1
-                ? CrossFadeState.showSecond
-                : CrossFadeState.showFirst,
-            firstCurve: Curves.easeIn,
-            secondCurve: Curves.easeIn,
-            duration: Duration(milliseconds: 275),
-            reverseDuration: Duration(milliseconds: 275),
-          ),
-          AnimatedBuilder(
-            animation: widget.animationController!,
-            builder: (context, child) => SizedBox(
-              height: widget.animation!.value,
-              child: child,
+            StreamBuilder(
+              stream: hideOnScroll,
+              builder: (context, snapshot) {
+                Widget navbar = NavigationBar(
+                  selectedIndex: currentIndex,
+                  onDestinationSelected: onTap,
+                  elevation: 0,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  destinations: _tabRoutes
+                      .map((x) => NavigationDestination(
+                            icon: Icon(x.iconData),
+                            label: x.title,
+                          ))
+                      .toList(),
+                );
+
+                if (snapshot.data == true) {
+                  navbar = AnimatedBuilder(
+                    animation: animationController!,
+                    builder: (context, child) => SizedBox(
+                      height: animation!.value,
+                      child: child,
+                    ),
+                    child: navbar,
+                  );
+                }
+
+                return navbar;
+              },
             ),
-            child: NavigationBar(
-              selectedIndex: widget.currentIndex,
-              onDestinationSelected: widget.onTap,
-              elevation: 0,
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              destinations: _tabRoutes
-                  .map((x) => NavigationDestination(
-                        icon: Icon(x.iconData),
-                        label: x.title,
-                      ))
-                  .toList(),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

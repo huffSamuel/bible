@@ -4,21 +4,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'src/app_shell.dart';
+import 'src/features/core/presentation/app_shell.dart';
 import 'src/common/ioc.dart';
 import 'src/features/core/data/app_theme.dart';
 import 'src/features/core/data/theme.dart';
 import 'src/features/core/presentation/eager_initialize.dart';
-import 'src/features/reading_streak/data/reading_streak_service.dart';
-import 'src/features/startup/data/first_launch_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await configureDependencies();
-
-  await ioc<FirstLaunchService>().init();
-  await ioc<ReadingStreakService>().init();
 
   runApp(ProviderScope(child: MyApp()));
 }

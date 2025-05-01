@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:get_it/get_it.dart';
+
 import '../../../common/data/object_box.dart';
 import '../../../common/ioc.dart';
 import '../../core/data/async_init_service.dart';
@@ -35,12 +37,25 @@ Future<Map<String, dynamic>> getAssetManifest() async {
 }
 
 @injectable
+@preResolve
 class FirstLaunchService implements AsyncInitService {
-  final ObjectBox _database = ioc();
+  @factoryMethod
+  static Future<FirstLaunchService> create(ObjectBox db) async {
+    final svc = FirstLaunchService(db);
+
+    await svc.init();
+
+    return svc;
+  }
+
+  final ObjectBox _database;
+
+  const FirstLaunchService(ObjectBox db) : _database = db;
 
   Future<void> _copyFiles(Directory dest) async {
     final assetManifest = await getAssetManifest();
-    final translations = assetManifest.entries.where((e) => e.key.startsWith('assets/text'));
+    final translations =
+        assetManifest.entries.where((e) => e.key.startsWith('assets/text'));
     final textFiles = translations.where((e) => e.key.endsWith('.usfm'));
 
     for (final textFile in textFiles) {
@@ -95,6 +110,7 @@ class FirstLaunchService implements AsyncInitService {
 
   @override
   Future<void> init() async {
+    print('init first launch');
     final supportDir = await getApplicationSupportDirectory();
 
     if (!await _shouldInit(supportDir)) {
