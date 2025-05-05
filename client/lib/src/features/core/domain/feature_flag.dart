@@ -1,31 +1,25 @@
 import 'package:objectbox/objectbox.dart';
 
 @Entity()
-class FeatureFlag {
+class Setting {
   @Id()
   int id;
 
   String name;
-  String description;
   bool enabled;
-  String? segment;
 
-  FeatureFlag({
+  Setting({
     this.id = 0,
     required this.name,
-    required this.description,
     required this.enabled,
-    this.segment,
   });
 
-  FeatureFlag copyWith({
+  Setting copyWith({
     bool? enabled,
   }) =>
-      FeatureFlag(
+      Setting(
         id: id,
         name: name,
-        description: description,
         enabled: enabled ?? this.enabled,
-        segment: segment,
       );
 }

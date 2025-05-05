@@ -27,6 +27,7 @@ ThemeData dark(ColorScheme? colorScheme) => _create(
 
 ThemeData _create(ThemeData root, ColorScheme colorScheme) {
   final theme = root.copyWith(
+    scaffoldBackgroundColor: colorScheme.surface,
     colorScheme: colorScheme.copyWith(
       onSurface:
           root.brightness == Brightness.light ? notQuiteBlack : notQuiteWhite,

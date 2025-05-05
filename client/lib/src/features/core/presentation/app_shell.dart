@@ -10,11 +10,11 @@ import '../../reader/data/providers/current_chapter.dart';
 import '../../reader/presentation/reader_controls_bar.dart';
 import '../../reader/presentation/reader_navigation_dialog.dart';
 import '../../reader/presentation/reader_view.dart';
+import '../../settings/presentation/settings_view.dart';
 import '../data/app_theme.dart';
-import '../data/feature_service.dart';
+import '../../settings/data/settings_service.dart';
 import '../data/tab_route.dart';
 import '../domain/theme_mode.dart';
-import 'settings_view.dart';
 
 final _tabRoutes = [
   TabRoute(
@@ -48,7 +48,7 @@ final maxHeight = 100.0;
 
 class _AppShellState extends ConsumerState<AppShell>
     with TickerProviderStateMixin {
-  final FeatureService _featureService = ioc();
+  final SettingsService _featureService = ioc();
 
   late final TabController _tabController;
   late final ScrollController _readerScrollController;
@@ -60,17 +60,16 @@ class _AppShellState extends ConsumerState<AppShell>
 
   @override
   void initState() {
-    _readerScrollController = ScrollController(onAttach: (sp) {
-      _position = sp;
-      _position!.isScrollingNotifier.addListener(_scrollPositionListener);
-    }, onDetach: (sp) {
-      _position?.isScrollingNotifier.removeListener(_scrollPositionListener);
-      _position = null;
-    });
+    _readerScrollController =
+        ScrollController(onAttach: _onScrollAttach, onDetach: _onScrollDetach);
 
-    _controller =
-        AnimationController(vsync: this, duration: Duration(milliseconds: 300));
-    _animation = _controller!.drive(Tween<double>(begin: 80, end: 0));
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: 300),
+    );
+    _animation = _controller!.drive(
+      Tween<double>(begin: 80, end: 0),
+    );
 
     _tabController = TabController(
       length: _tabRoutes.length,
@@ -79,6 +78,26 @@ class _AppShellState extends ConsumerState<AppShell>
     );
 
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    _readerScrollController.dispose();
+    _controller?.dispose();
+    _position?.dispose();
+
+    super.dispose();
+  }
+
+  void _onScrollAttach(ScrollPosition position) {
+    _position = position;
+    _position!.isScrollingNotifier.addListener(_scrollPositionListener);
+  }
+
+  void _onScrollDetach(ScrollPosition position) {
+    _position?.isScrollingNotifier.removeListener(_scrollPositionListener);
+    _position = null;
   }
 
   Future<void> _changeTab(int index) async {
@@ -141,9 +160,8 @@ class _AppShellState extends ConsumerState<AppShell>
           child: _tabRoutes[_tabController.index].view(_readerScrollController),
         ),
         bottomNavigationBar: _MyNavigationBar(
-          hideOnScroll: _featureService
-              .get(FeatureFlags.hideNavigationOnReaderScroll.name)
-              .enabled$,
+          hideOnScroll:
+              _featureService.get(Settings.hideNavigationOnScroll).enabled$,
           currentIndex: _tabController.index,
           onTap: _changeTab,
           animationController: _controller,
@@ -216,9 +234,12 @@ class _MyNavigationBar extends StatelessWidget {
                 if (snapshot.data == true) {
                   navbar = AnimatedBuilder(
                     animation: animationController!,
-                    builder: (context, child) => SizedBox(
-                      height: animation!.value,
-                      child: child,
+                    builder: (context, child) => Opacity(
+                      opacity: animation!.value == 0 ? 0 : 1,
+                      child: SizedBox(
+                        height: animation!.value,
+                        child: child,
+                      ),
                     ),
                     child: navbar,
                   );

@@ -11,11 +11,11 @@ class ObjectBox {
   late final Store store;
 
   late final Box<BibleEntity> bibles;
-  late final Box<FeatureFlag> features;
+  late final Box<Setting> features;
 
   ObjectBox._create(this.store) {
     bibles = store.box<BibleEntity>();
-    features = store.box<FeatureFlag>();
+    features = store.box<Setting>();
   }
 
   static Future<ObjectBox> create() async {

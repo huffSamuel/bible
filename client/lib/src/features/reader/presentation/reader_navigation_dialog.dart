@@ -32,15 +32,10 @@ class _ReaderNavigationDialogState
   final _navigatorKey = GlobalKey<NavigatorState>();
 
   Book? _book;
-  int? _chapter;
 
   @override
   void initState() {
     super.initState();
-  }
-
-  void _selectVerse() {
-    _navigatorKey.currentState!.pushNamed('select_verse');
   }
 
   Route<Widget> _onGenerateRoute(RouteSettings settings) {
@@ -219,9 +214,6 @@ class _BookSelectListState extends ConsumerState<_BookSelectList> {
   }
 
   void _expand(int index) {
-    final delay =
-        (_expanded == null ? _kExpand : _kExpand * 1.1) * timeDilation;
-
     _tryCollapse(_expanded);
     _expanded = _controllers[index];
     _initiallyExpanded = widget.books[index].name;

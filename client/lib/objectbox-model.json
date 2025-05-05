@@ -4,35 +4,6 @@
   "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
   "entities": [
     {
-      "id": "2:2929922813572389475",
-      "lastPropertyId": "4:3554297151022689316",
-      "name": "MetaBible",
-      "properties": [
-        {
-          "id": "1:3014940778826875313",
-          "name": "id",
-          "type": 6,
-          "flags": 129
-        },
-        {
-          "id": "2:8428857099295289409",
-          "name": "abbreviation",
-          "type": 9
-        },
-        {
-          "id": "3:2060208885326220463",
-          "name": "language",
-          "type": 9
-        },
-        {
-          "id": "4:3554297151022689316",
-          "name": "title",
-          "type": 9
-        }
-      ],
-      "relations": []
-    },
-    {
       "id": "3:3587540793093215223",
       "lastPropertyId": "4:3559686362397435512",
       "name": "BibleEntity",
@@ -113,19 +84,9 @@
           "type": 9
         },
         {
-          "id": "3:5434311052035204581",
-          "name": "description",
-          "type": 9
-        },
-        {
           "id": "4:4867693780194154328",
           "name": "enabled",
           "type": 1
-        },
-        {
-          "id": "5:223660393395641582",
-          "name": "segment",
-          "type": 9
         }
       ],
       "relations": []
@@ -139,7 +100,8 @@
   "modelVersionParserMinimum": 5,
   "retiredEntityUids": [
     4162669310026055977,
-    2840735709666498678
+    2840735709666498678,
+    2929922813572389475
   ],
   "retiredIndexUids": [],
   "retiredPropertyUids": [
@@ -148,7 +110,13 @@
     2876379425909179561,
     2707765921034956228,
     7227269152578572654,
-    5630778658883851020
+    5630778658883851020,
+    5434311052035204581,
+    223660393395641582,
+    3014940778826875313,
+    8428857099295289409,
+    2060208885326220463,
+    3554297151022689316
   ],
   "retiredRelationUids": [],
   "version": 1

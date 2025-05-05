@@ -1,4 +1,3 @@
-import 'package:bible/src/features/core/presentation/coming_soon.dart';
 import 'package:flutter/material.dart';
 
 import '../../reading_streak/presentation/reading_streak.dart';

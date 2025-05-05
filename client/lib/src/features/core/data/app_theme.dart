@@ -1,5 +1,6 @@
 import 'package:bible/src/features/reader/data/providers/reader_color_scheme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -47,19 +48,22 @@ ThemeMode appThemeMode(Ref ref) {
   final themeMode = ref.watch(effectiveThemeModeProvider);
   final readerTheme = ref.watch(effectiveReaderColorSchemeProvider);
 
-  switch (themeState) {
-    case AppThemeMode.app:
-      return themeMode;
-    case AppThemeMode.reader:
-      switch (readerTheme?.colorScheme.brightness) {
-        case Brightness.light:
-          return ThemeMode.light;
-        case Brightness.dark:
-          return ThemeMode.dark;
-        default:
-          return themeMode;
+  ThemeMode mode = switch (themeState) {
+    AppThemeMode.app => themeMode,
+    AppThemeMode.reader => switch (readerTheme?.colorScheme.brightness) {
+        Brightness.light => ThemeMode.light,
+        Brightness.dark => ThemeMode.dark,
+        _ => themeMode,
       }
-  }
+  };
+
+  SystemChrome.setSystemUIOverlayStyle(
+    mode == ThemeMode.dark
+        ? SystemUiOverlayStyle.dark
+        : SystemUiOverlayStyle.light,
+  );
+
+  return mode;
 }
 
 @Riverpod(dependencies: [
