@@ -57,11 +57,15 @@ ThemeMode appThemeMode(Ref ref) {
       }
   };
 
-  SystemChrome.setSystemUIOverlayStyle(
-    mode == ThemeMode.dark
-        ? SystemUiOverlayStyle.dark
-        : SystemUiOverlayStyle.light,
-  );
+  final overlayStyle = switch(mode) {
+    ThemeMode.light => SystemUiOverlayStyle.light,
+    ThemeMode.dark => SystemUiOverlayStyle.dark,
+    _ => null,
+  };
+
+  if (overlayStyle != null) {
+    SystemChrome.setSystemUIOverlayStyle(overlayStyle);
+  }
 
   return mode;
 }
