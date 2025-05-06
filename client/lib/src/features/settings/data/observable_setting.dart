@@ -5,7 +5,7 @@ import 'package:rxdart/subjects.dart';
 import '../../../common/common/callback.dart';
 import '../../core/domain/feature_flag.dart';
 
-class ObservableFeatureFlag {
+class ObservableSetting {
   final String name;
 
   final Callback<bool> _onUpdate;
@@ -19,18 +19,18 @@ class ObservableFeatureFlag {
     _subject.add(enabled);
   }
 
-  ObservableFeatureFlag({
+  ObservableSetting({
     required this.name,
     required bool initialValue,
     required Callback<bool> onUpdate,
   })  : _onUpdate = onUpdate,
         _subject = BehaviorSubject.seeded(initialValue);
 
-  factory ObservableFeatureFlag.fromFlag(
+  factory ObservableSetting.fromFlag(
     Setting flag,
     Callback<bool> onUpdate,
   ) {
-    return ObservableFeatureFlag(
+    return ObservableSetting(
       name: flag.name,
       initialValue: flag.enabled,
       onUpdate: onUpdate,

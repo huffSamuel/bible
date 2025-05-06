@@ -14,7 +14,7 @@ class HideOnScrollSettingView extends StatefulWidget {
 }
 
 class _HideOnScrollSettingViewState extends State<HideOnScrollSettingView> {
-  late ObservableFeatureFlag _hideOnScroll;
+  late ObservableSetting _hideOnScroll;
 
   @override
   void initState() {

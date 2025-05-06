@@ -8,11 +8,16 @@ import 'observable_setting.dart';
 
 class Settings {
   static String hideNavigationOnScroll = 'hide_navigation_on_scroll';
+  static String readerWakelock = 'reader_wakelock';
 }
 
 final _featureFlags = <Setting>[
   Setting(
     name: Settings.hideNavigationOnScroll,
+    enabled: false,
+  ),
+  Setting(
+    name: Settings.readerWakelock,
     enabled: false,
   ),
 ];
@@ -21,7 +26,7 @@ final _featureFlags = <Setting>[
 @preResolve
 @singleton
 class SettingsService extends AsyncInitService {
-  final _flagMemo = <String, ObservableFeatureFlag>{};
+  final _flagMemo = <String, ObservableSetting>{};
 
   @factoryMethod
   static Future<SettingsService> create(ObjectBox database) async {
@@ -36,13 +41,15 @@ class SettingsService extends AsyncInitService {
 
   SettingsService(ObjectBox db) : _db = db;
 
-  ObservableFeatureFlag get(String flagName) {
-    if (_flagMemo.containsKey(flagName)) {
-      return _flagMemo[flagName]!;
-    }
+  bool _getOnce(String flagName) {
+    final r = _getSetting(flagName);
 
+    return r.enabled;
+  }
+
+  Setting _getSetting(String flagName) {
     final query =
-        _db.features.query(FeatureFlag_.name.equals(flagName)).build();
+        _db.features.query(Setting_.name.equals(flagName)).build();
 
     final r = query.findFirst();
 
@@ -52,7 +59,17 @@ class SettingsService extends AsyncInitService {
       throw 'Not Found';
     }
 
-    _flagMemo[flagName] = ObservableFeatureFlag.fromFlag(
+    return r;
+  }
+
+  ObservableSetting get(String flagName) {
+    if (_flagMemo.containsKey(flagName)) {
+      return _flagMemo[flagName]!;
+    }
+
+    final r = _getSetting(flagName);
+
+    _flagMemo[flagName] = ObservableSetting.fromFlag(
       r,
       (v) => set(r, v),
     );
@@ -65,9 +82,9 @@ class SettingsService extends AsyncInitService {
     _db.features.put(flag.copyWith(enabled: enabled));
   }
 
-  bool isEnabled(Setting flag) => _db.features.get(flag.id)?.enabled == true;
+  bool isEnabled(String flag) => _getOnce(flag) == true;
 
-  bool isDisabled(Setting flag) => _db.features.get(flag.id)?.enabled == false;
+  bool isDisabled(String flag) => _getOnce(flag) == false;
 
   @override
   Future<void> init() async {

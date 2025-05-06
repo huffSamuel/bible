@@ -34,7 +34,9 @@ ThemeData _create(ThemeData root, ColorScheme colorScheme) {
     ),
   );
 
+  var textTheme = GoogleFonts.montserratTextTheme(theme.textTheme);
+
   return theme.copyWith(
-    textTheme: GoogleFonts.montserratTextTheme(theme.textTheme),
+    textTheme: textTheme,
   );
 }

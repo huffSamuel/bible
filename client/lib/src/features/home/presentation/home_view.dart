@@ -1,3 +1,4 @@
+import 'package:bible/src/features/verse_of_the_day/presentation/verse_of_the_day_card.dart';
 import 'package:flutter/material.dart';
 
 import '../../reading_streak/presentation/reading_streak.dart';
@@ -21,10 +22,7 @@ class HomeView extends StatelessWidget {
           ],
         ),
         SliverToBoxAdapter(child: ReadingStreakListTile()),
-        SliverList.builder(
-          itemCount: 50,
-          itemBuilder: (context, index) => ListTile(title: Text(index.toString())),
-        )
+        SliverToBoxAdapter(child: VerseOfTheDayCard())
       ],
     );
   }

@@ -1,10 +1,10 @@
-import 'package:bible/src/features/reader/data/providers/reader_color_scheme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../common/ioc.dart';
+import '../../reader/data/providers/reader_color_scheme.dart';
 import '../domain/theme_mode.dart';
 import 'app_theme_service.dart';
 

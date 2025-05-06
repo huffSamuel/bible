@@ -13,11 +13,11 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 import '../features/core/data/app_theme_service.dart' as _i260;
-import '../features/settings/data/settings_service.dart' as _i361;
 import '../features/reader/data/providers/reader_text.dart' as _i862;
 import '../features/reading_streak/data/reading_streak_repository.dart'
     as _i360;
 import '../features/reading_streak/data/reading_streak_service.dart' as _i125;
+import '../features/settings/data/settings_service.dart' as _i239;
 import '../features/startup/data/first_launch_service.dart' as _i605;
 import '../features/wip/theme/data/theme_provider.dart' as _i749;
 import '../features/wip/theme/data/theme_repository.dart' as _i25;
@@ -48,8 +48,8 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.objectBox,
       preResolve: true,
     );
-    await gh.factoryAsync<_i361.SettingsService>(
-      () => _i361.SettingsService.create(gh<_i798.ObjectBox>()),
+    await gh.factoryAsync<_i239.SettingsService>(
+      () => _i239.SettingsService.create(gh<_i798.ObjectBox>()),
       preResolve: true,
     );
     await gh.factoryAsync<_i605.FirstLaunchService>(

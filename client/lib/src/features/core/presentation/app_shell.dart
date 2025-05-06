@@ -1,3 +1,4 @@
+import 'package:bible/src/features/reader/utils/tab_control.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +28,7 @@ final _tabRoutes = [
     title: 'Bible',
     view: (sc) => ReaderView(scrollController: sc),
     appThemeMode: AppThemeMode.reader,
+    onActivated: (context) {},
   ),
   TabRoute(
     iconData: Icons.settings_outlined,
@@ -67,6 +69,7 @@ class _AppShellState extends ConsumerState<AppShell>
       vsync: this,
       duration: Duration(milliseconds: 300),
     );
+
     _animation = _controller!.drive(
       Tween<double>(begin: 80, end: 0),
     );
@@ -101,6 +104,8 @@ class _AppShellState extends ConsumerState<AppShell>
   }
 
   Future<void> _changeTab(int index) async {
+    final previousIndex = _tabController.index;
+
     if (index == 1 && ref.read(currentChapterProvider) == null) {
       final allowNavigation = await showReaderNavigationDialog(context);
 
@@ -111,9 +116,11 @@ class _AppShellState extends ConsumerState<AppShell>
 
     _tabController.animateTo(index);
 
-    ref
-        .read(effectiveAppThemeModeProvider.notifier)
-        .set(_tabRoutes[index].appThemeMode);
+    if (index == 1) {
+      activateReader(context, ref);
+    } else if (previousIndex == 1) {
+      deactivateReader(context, ref);
+    }
 
     setState(() {});
   }
