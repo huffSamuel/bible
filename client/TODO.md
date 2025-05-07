@@ -32,7 +32,7 @@
 [ ] Notes on verses
 
 ### VOTD
-[ ] Verse of the day
+[x] Verse of the day
 [ ] Open reader in verse context
 
 ### Reading Streak

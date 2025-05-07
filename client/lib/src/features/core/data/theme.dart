@@ -15,23 +15,28 @@ final _defaultDarkColorScheme = ColorScheme.fromSeed(
   dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
 );
 
-ThemeData light(ColorScheme? colorScheme) => _create(
-      ThemeData.light(),
-      colorScheme ?? _defaultLightColorScheme,
-    );
+ThemeData light(ColorScheme? colorScheme) =>
+    _create(ThemeData.light(), colorScheme ?? _defaultLightColorScheme,
+        extensions: [
+          SettingSwitchThemeData(highlightColor: const Color.fromARGB(145, 180, 230, 253)),
+        ]);
 
-ThemeData dark(ColorScheme? colorScheme) => _create(
-      ThemeData.dark(),
-      colorScheme ?? _defaultDarkColorScheme,
-    );
+ThemeData dark(ColorScheme? colorScheme) =>
+    _create(ThemeData.dark(), colorScheme ?? _defaultDarkColorScheme,
+        extensions: [SettingSwitchThemeData(highlightColor: const Color.fromARGB(170, 0, 91, 133))]);
 
-ThemeData _create(ThemeData root, ColorScheme colorScheme) {
+ThemeData _create(
+  ThemeData root,
+  ColorScheme colorScheme, {
+  List<ThemeExtension<dynamic>> extensions = const [],
+}) {
   final theme = root.copyWith(
     scaffoldBackgroundColor: colorScheme.surface,
     colorScheme: colorScheme.copyWith(
       onSurface:
           root.brightness == Brightness.light ? notQuiteBlack : notQuiteWhite,
     ),
+    extensions: extensions,
   );
 
   var textTheme = GoogleFonts.montserratTextTheme(theme.textTheme);
@@ -39,4 +44,37 @@ ThemeData _create(ThemeData root, ColorScheme colorScheme) {
   return theme.copyWith(
     textTheme: textTheme,
   );
+}
+
+class SettingSwitchThemeData extends ThemeExtension<SettingSwitchThemeData> {
+  final Color? highlightColor;
+
+  SettingSwitchThemeData({required this.highlightColor});
+
+  @override
+  ThemeExtension<SettingSwitchThemeData> copyWith({
+    Color? highlightColor,
+  }) {
+    return SettingSwitchThemeData(
+      highlightColor: highlightColor ?? this.highlightColor,
+    );
+  }
+
+  @override
+  ThemeExtension<SettingSwitchThemeData> lerp(
+    SettingSwitchThemeData? other,
+    double t,
+  ) {
+    if (other == null) {
+      return this;
+    }
+
+    return SettingSwitchThemeData(
+      highlightColor: Color.lerp(
+        highlightColor,
+        other.highlightColor,
+        t,
+      ),
+    );
+  }
 }

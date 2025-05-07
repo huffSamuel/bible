@@ -1,4 +1,5 @@
 import 'package:bible/src/common/common/callback.dart';
+import 'package:bible/src/features/core/data/theme.dart';
 import 'package:flutter/material.dart';
 
 enum SettingListTilePosition {
@@ -30,14 +31,14 @@ class SwitchSettingListTile extends StatelessWidget {
     this.subtitle,
   }) : variant = SwitchSettingListTileVariant.standard;
 
-  const SwitchSettingListTile.highlighted({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.onChanged,
-    this.position = SettingListTilePosition.standalone,
-    this.subtitle
-  }) : variant = SwitchSettingListTileVariant.highlighted;
+  const SwitchSettingListTile.highlighted(
+      {super.key,
+      required this.title,
+      required this.value,
+      required this.onChanged,
+      this.position = SettingListTilePosition.standalone,
+      this.subtitle})
+      : variant = SwitchSettingListTileVariant.highlighted;
 
   BorderRadius get _borderRadius {
     return switch (position) {
@@ -67,7 +68,7 @@ class SwitchSettingListTile extends StatelessWidget {
 
     final backgroundColor = switch (variant) {
       SwitchSettingListTileVariant.highlighted =>
-        Theme.of(context).colorScheme.primaryContainer,
+        Theme.of(context).extension<SettingSwitchThemeData>()?.highlightColor,
       _ => null,
     };
 

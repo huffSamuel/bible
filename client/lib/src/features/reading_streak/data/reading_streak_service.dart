@@ -26,7 +26,7 @@ class ReadingStreakService implements AsyncInitService {
   Future<void> init() async {
     print('init reading streak');
     final today = DateTime.now().dateOnly();
-    final currentStreak = _repo.get();
+    final currentStreak = _repo.getCurrent();
 
     if (currentStreak.lastInteraction == null) {
       return;
@@ -43,7 +43,7 @@ class ReadingStreakService implements AsyncInitService {
 
   Future<ReadingStreak> interact() async {
     final today = DateTime.now().dateOnly();
-    final currentStreak = _repo.get();
+    final currentStreak = _repo.getCurrent();
 
     if (currentStreak.lastInteraction == today) {
       return currentStreak;
@@ -60,6 +60,6 @@ class ReadingStreakService implements AsyncInitService {
   }
 
   ReadingStreak getCurrentStreak() {
-    return _repo.get();
+    return _repo.getCurrent();
   }
 }

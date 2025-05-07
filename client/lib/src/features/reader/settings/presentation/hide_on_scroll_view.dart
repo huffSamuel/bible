@@ -30,7 +30,7 @@ class _HideOnScrollSettingViewState extends State<HideOnScrollSettingView> {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          SliverAppBar.large(title: Text('Hide Navigation')),
+          SliverAppBar.large(title: Text('Hide Navigation Bar')),
           SliverPadding(
             padding: const EdgeInsets.symmetric(
               horizontal: 16.0,
@@ -54,7 +54,7 @@ class _HideOnScrollSettingViewState extends State<HideOnScrollSettingView> {
                 ),
                 const SizedBox(height: 8.0),
                 Text(
-                  'Hides the bottom navigation bar when reading to make more text visible. Scrolling up causes the navigation bar to reappear.',
+                  'Hides the bottom navigation bar when reading to make more text visible. Scrolling up will make the navigation bar reappear.',
                 ),
               ],
             ),

@@ -1,14 +1,11 @@
-import '../../../../common/ioc.dart';
-import 'keep_screen_on_view.dart';
-import '../../../settings/data/settings_service.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../extensions/navigator_extension.dart';
 import 'hide_on_scroll_view.dart';
+import 'keep_screen_on_view.dart';
 
 class ReaderSettingsView extends StatelessWidget {
-  final _s = ioc<SettingsService>();
-
-  ReaderSettingsView({super.key});
+  const ReaderSettingsView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,24 +14,30 @@ class ReaderSettingsView extends StatelessWidget {
       body: ListView(
         children: [
           ListTile(
-            title: Text('Hide navigation'),
+            title: Text('Hide navigation bar'),
             onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (c) => HideOnScrollSettingView(),
-                ),
+              Navigator.of(context).pushView(
+                HideOnScrollSettingView(),
               );
             },
           ),
           ListTile(
             title: Text('Disable screen timeout'),
             onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (c) => DisableScreenTimeoutSettingView(),
-                ),
+              Navigator.of(context).pushView(
+                DisableScreenTimeoutSettingView(),
               );
             },
+          ),
+          SwitchListTile(
+            value: true,
+            onChanged: (_) {},
+            title: Text('Red letters'),
+            subtitle: Text('Show the words of Jesus in red'),
+          ),
+          Divider(),
+          ListTile(
+            title: Text('Manage downloaded versions'),
           ),
         ],
       ),

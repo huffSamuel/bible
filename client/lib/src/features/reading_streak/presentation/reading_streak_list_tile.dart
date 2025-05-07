@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
+import '../../../extensions/navigator_extension.dart';
 import '../data/current_streak.dart';
+import 'reading_streak_view.dart';
 
 class ReadingStreakListTile extends ConsumerWidget {
   const ReadingStreakListTile({super.key});
@@ -15,6 +17,8 @@ class ReadingStreakListTile extends ConsumerWidget {
       title: ReadingStreakCounter(
         streak: currentStreak.count,
       ),
+      onTap: () => Navigator.of(context).pushView(ReadingStreakView()),
+      trailing: Icon(Icons.chevron_right_rounded),
     );
   }
 }
@@ -36,7 +40,7 @@ class ReadingStreakCounter extends StatelessWidget {
       children: [
         Row(
           children: [
-            _ReadingStreakIcon(
+            ReadingStreakIcon(
               streakCount: streak,
             ),
             Column(
@@ -65,10 +69,10 @@ class ReadingStreakCounter extends StatelessWidget {
   }
 }
 
-class _ReadingStreakIcon extends StatelessWidget {
+class ReadingStreakIcon extends StatelessWidget {
   final int streakCount;
 
-  const _ReadingStreakIcon({
+  const ReadingStreakIcon({
     required this.streakCount,
   });
 

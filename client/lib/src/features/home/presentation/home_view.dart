@@ -1,7 +1,7 @@
-import 'package:bible/src/features/verse_of_the_day/presentation/verse_of_the_day_card.dart';
 import 'package:flutter/material.dart';
 
-import '../../reading_streak/presentation/reading_streak.dart';
+import '../../reading_streak/presentation/reading_streak_list_tile.dart';
+import '../../verse_of_the_day/presentation/verse_of_the_day_card.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
