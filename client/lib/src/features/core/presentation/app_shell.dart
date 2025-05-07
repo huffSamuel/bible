@@ -1,4 +1,3 @@
-import 'package:bible/src/features/reader/utils/tab_control.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,9 +10,9 @@ import '../../reader/data/providers/current_chapter.dart';
 import '../../reader/presentation/reader_controls_bar.dart';
 import '../../reader/presentation/reader_navigation_dialog.dart';
 import '../../reader/presentation/reader_view.dart';
-import '../../settings/presentation/settings_view.dart';
-import '../data/app_theme.dart';
+import '../../reader/utils/tab_control.dart';
 import '../../settings/data/settings_service.dart';
+import '../../settings/presentation/settings_view.dart';
 import '../data/tab_route.dart';
 import '../domain/theme_mode.dart';
 
@@ -160,19 +159,26 @@ class _AppShellState extends ConsumerState<AppShell>
 
   @override
   Widget build(BuildContext context) {
-    return BottomSheetHost(
-      child: Scaffold(
-        body: Container(
-          color: Theme.of(context).colorScheme.surface,
-          child: _tabRoutes[_tabController.index].view(_readerScrollController),
-        ),
-        bottomNavigationBar: _MyNavigationBar(
-          hideOnScroll:
-              _featureService.get(Settings.hideNavigationOnScroll).enabled$,
-          currentIndex: _tabController.index,
-          onTap: _changeTab,
-          animationController: _controller,
-          animation: _animation,
+    return PopScope(
+      canPop: _tabController.index == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        _changeTab(0);
+      },
+      child: BottomSheetHost(
+        child: Scaffold(
+          body: Container(
+            color: Theme.of(context).colorScheme.surface,
+            child:
+                _tabRoutes[_tabController.index].view(_readerScrollController),
+          ),
+          bottomNavigationBar: _MyNavigationBar(
+            hideOnScroll:
+                _featureService.get(Settings.hideNavigationOnScroll).enabled$,
+            currentIndex: _tabController.index,
+            onTap: _changeTab,
+            animationController: _controller,
+            animation: _animation,
+          ),
         ),
       ),
     );

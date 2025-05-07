@@ -1,3 +1,4 @@
+import 'package:bible/src/features/core/presentation/coming_soon.dart';
 import 'package:bible/src/features/reader/settings/presentation/manage_offline_versions.dart';
 import 'package:flutter/material.dart';
 
@@ -32,14 +33,14 @@ class ReaderSettingsView extends StatelessWidget {
           ),
           SwitchListTile(
             value: true,
-            onChanged: (_) {},
+            onChanged: (_) => showComingSoon(context),
             title: Text('Red letters'),
             subtitle: Text('Show the words of Jesus in red'),
           ),
           Divider(),
           ListTile(
-            title: Text('Manage downloaded versions'),
-            onTap: () => Navigator.of(context).pushView(ManageOfflineVersionView()),
+            title: Text('Manage downloads'),
+            onTap: () => Navigator.of(context).pushView(ManageDownloadsView()),
           ),
         ],
       ),

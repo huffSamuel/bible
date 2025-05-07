@@ -1,18 +1,21 @@
-import 'package:bible/src/common/ioc.dart';
-import 'package:bible/src/common/service/file_system_service.dart';
-import 'package:bible/src/common/utils/humanize.dart';
-import 'package:bible/src/features/core/data/bible.dart';
-import 'package:bible/src/features/core/presentation/coming_soon.dart';
-import 'package:bible/src/features/reader/data/bible_repository.dart';
 import 'package:flutter/material.dart';
 
-class ManageOfflineVersionView extends StatelessWidget {
+import '../../../../common/ioc.dart';
+import '../../../../common/service/file_system_service.dart';
+import '../../../../common/utils/humanize.dart';
+import '../../../core/data/bible.dart';
+import '../../../core/presentation/coming_soon.dart';
+import '../../data/bible_repository.dart';
+
+class ManageDownloadsView extends StatelessWidget {
   final _repo = ioc<LocalBibleRepository>();
+
+  ManageDownloadsView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Manage Downloaded Versions')),
+      appBar: AppBar(title: Text('Manage Downloads')),
       body: ListView(
         children: _repo
             .getAll()
@@ -28,7 +31,7 @@ class _OfflineVersionListTile extends StatelessWidget {
 
   final Bible bible;
 
-  _OfflineVersionListTile({super.key, required this.bible});
+  _OfflineVersionListTile({required this.bible});
 
   @override
   Widget build(BuildContext context) {
