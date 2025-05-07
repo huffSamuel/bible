@@ -13,6 +13,7 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 import '../features/core/data/app_theme_service.dart' as _i260;
+import '../features/reader/data/bible_repository.dart' as _i769;
 import '../features/reader/data/providers/reader_text.dart' as _i862;
 import '../features/reading_streak/data/reading_streak_repository.dart'
     as _i360;
@@ -37,6 +38,7 @@ extension GetItInjectableX on _i174.GetIt {
       environmentFilter,
     );
     final registerModule = _$RegisterModule();
+    gh.factory<_i769.LocalBibleRepository>(() => _i769.LocalBibleRepository());
     gh.factory<_i360.ReadingStreakRepository>(
         () => _i360.ReadingStreakRepository());
     gh.factory<_i1055.FileSystemService>(() => _i1055.FileSystemService());
@@ -65,6 +67,10 @@ extension GetItInjectableX on _i174.GetIt {
         sharedPreferences: gh<_i460.SharedPreferences>()));
     gh.factory<_i25.ThemeRepository>(
         () => _i25.ThemeRepository(prefs: gh<_i460.SharedPreferences>()));
+    gh.factory<_i769.CurrentBibleRepository>(() => _i769.CurrentBibleRepository(
+          sharedPreferences: gh<_i460.SharedPreferences>(),
+          bibleRepository: gh<_i769.LocalBibleRepository>(),
+        ));
     gh.factory<_i862.TextRepository>(() => _i862.TextRepository(
         fileSystemService: gh<_i1055.FileSystemService>()));
     gh.factory<_i749.ThemeProvider>(

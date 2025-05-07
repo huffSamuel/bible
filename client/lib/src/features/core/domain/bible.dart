@@ -1,5 +1,6 @@
-import 'package:bible/src/features/core/domain/book.dart';
 import 'package:objectbox/objectbox.dart';
+
+import 'book.dart';
 
 @Entity()
 class BibleEntity {

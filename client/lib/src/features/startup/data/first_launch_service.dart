@@ -1,16 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:get_it/get_it.dart';
-
-import '../../../common/data/object_box.dart';
-import '../../../common/ioc.dart';
-import '../../core/data/async_init_service.dart';
-import '../../core/data/bible.dart';
 import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
+
+import '../../../common/data/object_box.dart';
+import '../../core/data/async_init_service.dart';
+import '../../core/data/bible.dart';
 
 Future<Map<String, dynamic>> getAssetManifest() async {
   final manifestJson = await rootBundle.loadString('AssetManifest.json');

@@ -1,3 +1,4 @@
+import 'package:bible/src/features/reader/settings/presentation/manage_offline_versions.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../extensions/navigator_extension.dart';
@@ -38,6 +39,7 @@ class ReaderSettingsView extends StatelessWidget {
           Divider(),
           ListTile(
             title: Text('Manage downloaded versions'),
+            onTap: () => Navigator.of(context).pushView(ManageOfflineVersionView()),
           ),
         ],
       ),
