@@ -1,5 +1,7 @@
+import 'package:bible/src/common/ioc.dart';
 import 'package:bible/src/features/core/presentation/coming_soon.dart';
 import 'package:bible/src/features/reader/settings/presentation/manage_offline_versions.dart';
+import 'package:bible/src/features/settings/data/settings_service.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../extensions/navigator_extension.dart';
@@ -7,10 +9,14 @@ import 'hide_on_scroll_view.dart';
 import 'keep_screen_on_view.dart';
 
 class ReaderSettingsView extends StatelessWidget {
-  const ReaderSettingsView({super.key});
+  final _settings = ioc<SettingsService>();
+
+  ReaderSettingsView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final redLetters = _settings.get(Settings.redLetters);
+
     return Scaffold(
       appBar: AppBar(title: Text('Reader Settings')),
       body: ListView(
@@ -31,11 +37,14 @@ class ReaderSettingsView extends StatelessWidget {
               );
             },
           ),
-          SwitchListTile(
-            value: true,
-            onChanged: (_) => showComingSoon(context),
-            title: Text('Red letters'),
-            subtitle: Text('Show the words of Jesus in red'),
+          StreamBuilder(
+            stream: redLetters.enabled$,
+            builder: (context, snapshot) => SwitchListTile(
+              value: snapshot.data == true,
+              onChanged: (v) => redLetters.set(v),
+              title: Text('Red letters'),
+              subtitle: Text('Show the words of Jesus in red'),
+            ),
           ),
           Divider(),
           ListTile(

@@ -166,32 +166,37 @@ class _BookSelectListState extends ConsumerState<_BookSelectList> {
 
   Future<void> _scrollToElement(int index) async {
     return Future.delayed(_kExpand).then((_) async {
+      // This is where the expansion tile is anchored in the list
       final tileAnchor = _kCollapsedTileExtent * index;
 
-      final ro =
-          _bookKeys[index].currentContext!.findRenderObject() as RenderBox;
-      final tileExtent = ro.size.height + _kCollapsedTileExtent;
+      double? target;
 
-      if (_bookKeys[index].shouldEnsureVisible()) {
-        final offset =
-            (tileExtent > widget.controller.position.viewportDimension)
-                ? tileAnchor
-                : tileAnchor +
-                    tileExtent -
-                    widget.controller.position.viewportDimension;
+      // If the selected tile is ABOVE the current viewport
+      if (tileAnchor < widget.controller.offset) {
+        target = tileAnchor;
+      }
+      // We can assume it is SO FAR below the current viewport 
+      // that the sliver isn't hydrated with a context yet
+      else if (_bookKeys[index].currentContext == null) {
+        // TODO: Approximate a scroll position then figure out how to 
+        // get an exact scroll position
+      } else if (_bookKeys[index].shouldEnsureVisible()) {
+        final rb =
+            _bookKeys[index].currentContext!.findRenderObject() as RenderBox;
+        final extent = rb.size.height + _kCollapsedTileExtent;
 
-        await widget.controller.animateTo(
-          offset,
-          duration: Duration(milliseconds: 200),
-          curve: Curves.easeIn,
-        );
+        target = (extent > widget.controller.position.viewportDimension)
+            ? tileAnchor
+            : tileAnchor +
+                extent -
+                widget.controller.position.viewportDimension;
       }
 
-      if (tileAnchor < widget.controller.offset) {
+      if (target != null) {
         await widget.controller.animateTo(
-          tileAnchor,
+          target,
           duration: Duration(milliseconds: 200),
-          curve: Curves.easeIn,
+          curve: Curves.easeOut,
         );
       }
     });

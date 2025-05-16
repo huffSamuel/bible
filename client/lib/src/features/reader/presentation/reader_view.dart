@@ -1,3 +1,5 @@
+import 'package:bible/src/common/ioc.dart';
+import 'package:bible/src/features/settings/data/settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:usfm/usfm.dart' as usfm;
@@ -118,60 +120,71 @@ class _Reader extends StatefulWidget {
 }
 
 class _ReaderState extends State<_Reader> {
+  final _service = ioc<SettingsService>();
   PersistentBottomSheetController? _controller;
 
   @override
   Widget build(BuildContext context) {
-    return Usfm(
-      data: widget.text ?? '',
-      onSelectionChanged: (verses) {
-        // if (verses.isNotEmpty && _controller == null) {
-        //   _controller = Scaffold.of(context.root).showBottomSheet(
-        //     (_) => VerseBottomSheet(onDismiss: _controller!.close),
-        //     showDragHandle: true,
-        //   );
-        // } else if (verses.isEmpty) {
-        //   // This needs to clear the selection
-        //   _controller?.close();
-        //   _controller = null;
-        // }
-      },
-      styleSheet: StyleSheet(
-        h: MarkerStyle(
-          textAlign: TextAlign.center,
-          padding: EdgeInsets.only(top: 24.0),
-          style: TextStyle(
-            fontWeight: FontWeight.w900,
-            color: Colors.grey[500],
-            height: .5,
+    return StreamBuilder(
+      stream: _service.get(Settings.redLetters).enabled$,
+      builder: (context, snapshot) => Usfm(
+        data: widget.text ?? '',
+        onSelectionChanged: (verses) {
+          // if (verses.isNotEmpty && _controller == null) {
+          //   _controller = Scaffold.of(context.root).showBottomSheet(
+          //     (_) => VerseBottomSheet(onDismiss: _controller!.close),
+          //     showDragHandle: true,
+          //   );
+          // } else if (verses.isEmpty) {
+          //   // This needs to clear the selection
+          //   _controller?.close();
+          //   _controller = null;
+          // }
+        },
+        styleSheet: StyleSheet(
+          wj: MarkerStyle(
+            style: TextStyle(
+              color: (!snapshot.hasData || snapshot.data!)
+                  ? Color.fromARGB(255, 210, 56, 45)
+                  : null,
+            ),
           ),
+          h: MarkerStyle(
+            textAlign: TextAlign.center,
+            padding: EdgeInsets.only(top: 24.0),
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              color: Colors.grey[500],
+              height: .5,
+            ),
+          ),
+          v: MarkerStyle(
+            style: TextStyle(
+              fontWeight: FontWeight.w300,
+              color: Colors.grey[500],
+              fontFeatures: [
+                FontFeature.superscripts(),
+              ],
+            ),
+          ),
+          textScaler: TextScaler.linear(widget.textScale),
+          selectionStyle: {
+            WidgetState.selected: const TextStyle(
+              decoration: TextDecoration.underline,
+            ),
+          },
         ),
-        v: MarkerStyle(
-          style: TextStyle(
-            fontWeight: FontWeight.w300,
-            color: Colors.grey[500],
-            fontFeatures: [
-              FontFeature.superscripts(),
-            ],
-          ),
-        ),
-        textScaler: TextScaler.linear(widget.textScale),
-        selectionStyle: {
-          WidgetState.selected: const TextStyle(
-            decoration: TextDecoration.underline,
-          ),
+        builders: {
+          'id': NoBuildElementBuilder(),
+          'mt1': NoBuildElementBuilder(),
+          'toc1': NoBuildElementBuilder(),
+          'toc2': NoBuildElementBuilder(),
+          'toc3': NoBuildElementBuilder(),
+          'ide': NoBuildElementBuilder(),
+          // 'h': HeaderElementBuilder(),
+          'c': ChapterElementBuilder(),
         },
       ),
-      builders: {
-        'id': NoBuildElementBuilder(),
-        'mt1': NoBuildElementBuilder(),
-        'toc1': NoBuildElementBuilder(),
-        'toc2': NoBuildElementBuilder(),
-        'toc3': NoBuildElementBuilder(),
-        'ide': NoBuildElementBuilder(),
-        // 'h': HeaderElementBuilder(),
-        'c': ChapterElementBuilder(),
-      },
     );
   }
 }

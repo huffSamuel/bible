@@ -9,6 +9,7 @@ import 'observable_setting.dart';
 class Settings {
   static String hideNavigationOnScroll = 'hide_navigation_on_scroll';
   static String readerWakelock = 'reader_wakelock';
+  static String redLetters = 'red_letters';
 }
 
 final _featureFlags = <Setting>[
@@ -20,6 +21,10 @@ final _featureFlags = <Setting>[
     name: Settings.readerWakelock,
     enabled: false,
   ),
+  Setting(
+    name: Settings.redLetters,
+    enabled: true,
+  )
 ];
 
 @injectable
