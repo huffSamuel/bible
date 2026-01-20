@@ -90,9 +90,33 @@
         }
       ],
       "relations": []
+    },
+    {
+      "id": "8:3043327172286480253",
+      "lastPropertyId": "3:8758942684522846152",
+      "name": "SettingsOption",
+      "properties": [
+        {
+          "id": "1:2223128060611434578",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:975069669166800569",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "3:8758942684522846152",
+          "name": "enabled",
+          "type": 1
+        }
+      ],
+      "relations": []
     }
   ],
-  "lastEntityId": "7:6611897998524184494",
+  "lastEntityId": "8:3043327172286480253",
   "lastIndexId": "0:0",
   "lastRelationId": "1:8943427219482835564",
   "lastSequenceId": "0:0",

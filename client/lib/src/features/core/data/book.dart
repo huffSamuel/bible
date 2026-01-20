@@ -6,7 +6,7 @@ part 'book.freezed.dart';
 part 'book.g.dart';
 
 @freezed
-class Book with _$Book {
+abstract class Book with _$Book {
   const Book._();
 
   const factory Book({

@@ -5,7 +5,7 @@ part 'app_theme.freezed.dart';
 part 'app_theme.g.dart';
 
 @freezed
-class AppThemeModel with _$AppThemeModel {
+abstract class AppThemeModel with _$AppThemeModel {
   const factory AppThemeModel({
     required ThemeMode mode,
   }) = _AppThemeModel;
