@@ -1,0 +1,15 @@
+{
+	"folders": [
+		{
+			"path": "client"
+		},
+		{
+			"path": "../usfm"
+		}
+	],
+	"settings": {
+		"cSpell.words": [
+			"Usfm"
+		]
+	}
+}
