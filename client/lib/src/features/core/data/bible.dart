@@ -7,7 +7,7 @@ part 'bible.freezed.dart';
 part 'bible.g.dart';
 
 @freezed
-abstract class Bible with _$Bible {
+class Bible with _$Bible {
   const Bible._();
 
   const factory Bible({

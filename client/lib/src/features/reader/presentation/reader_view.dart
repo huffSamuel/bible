@@ -1,16 +1,11 @@
-import 'dart:async';
-
-import 'package:bible/src/extensions/build_context_extension.dart';
-import 'package:bible/src/features/reader/presentation/footnote_bottom_sheet.dart';
+import 'package:bible/src/common/ioc.dart';
+import 'package:bible/src/features/settings/data/settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 import 'package:usfm/usfm.dart' as usfm;
 import 'package:usfm_flutter/usfm_flutter.dart';
 
-import '../../../common/ioc.dart';
 import '../../reading_streak/data/current_streak.dart';
-import '../../settings/data/settings_service.dart';
 import '../data/providers/reader_scale.dart';
 import '../data/providers/reader_text.dart';
 import '../data/providers/reader_text_style.dart';
@@ -32,7 +27,7 @@ class ReaderView extends ConsumerStatefulWidget {
 class _ReaderViewState extends ConsumerState<ReaderView>
     with AutomaticKeepAliveClientMixin {
   late final ScrollController _scrollController;
-  ProviderSubscription<AsyncValue<UsfmDocument?>>? _readerTextSubscription;
+  ProviderSubscription<AsyncValue<String?>>? _readerTextSubscription;
 
   @override
   bool get wantKeepAlive => ref.read(readerTextProvider).hasValue;
@@ -60,8 +55,7 @@ class _ReaderViewState extends ConsumerState<ReaderView>
     super.dispose();
   }
 
-  void _onReaderTextChanged(
-      AsyncValue<UsfmDocument?>? _, AsyncValue<UsfmDocument?>? __) {
+  void _onReaderTextChanged(AsyncValue<String?>? _, AsyncValue<String?>? __) {
     _scrollController.animateTo(
       0,
       duration: Duration(milliseconds: 125),
@@ -85,91 +79,41 @@ class _ReaderViewState extends ConsumerState<ReaderView>
         );
 
     return Container(
-        color: Theme.of(context).colorScheme.surface,
-        child: ScrollConfiguration(
-          behavior: ScrollConfiguration.of(context).copyWith(
-            scrollbars: false,
-          ),
-          child: CustomScrollView(
-            controller: _scrollController,
-            slivers: [
-              const ReaderAppBar(
+      color: Theme.of(context).colorScheme.surface,
+      child: CustomScrollView(
+        controller: _scrollController,
+        slivers: [
+          ReaderAppBar(),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 8.0,
+                right: 8.0,
               ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                sliver: DefaultTextStyle(
-                  style: readerStyle,
-                  child: _Reader(
-                    textScale: readerScale,
-                    document: readerText.value,
-                  ),
+              child: DefaultTextStyle(
+                style: readerStyle,
+                child: _Reader(
+                  text: readerText.value,
+                  textScale: readerScale,
                 ),
-              )
-            ],
+              ),
+            ),
           ),
-        )
-        // child: NestedScrollView(
-        //   controller: _scrollController,
-        //   floatHeaderSlivers: true,
-        //   headerSliverBuilder: (context, _) => [
-        //     ReaderAppBar(),
-        //   ],
-        //   body: Padding(
-        //     padding: EdgeInsets.symmetric(horizontal: 8.0),
-        //     child: DefaultTextStyle(
-        //       style: readerStyle,
-        //       child: _Reader(
-        //         document: readerText.value,
-        //         textScale: readerScale,
-        //       ),
-        //     ),
-        //   ),
-        // ),
-        // child: CustomScrollView(
-        //   controller: _scrollController,
-        //   slivers: [
-        //     ReaderAppBar(),
-        //     SliverToBoxAdapter(
-        //       child: Padding(
-        //         padding: EdgeInsets.only(
-        //           left: 8.0,
-        //           right: 8.0,
-        //         ),
-        //         child: DefaultTextStyle(
-        //           style: readerStyle,
-        //           child: _Reader(
-        //             text: readerText.value,
-        //             textScale: readerScale,
-        //           ),
-        //         ),
-        //       ),
-        //     ),
-        //     // TODO: Add attribution/copyright
-        //     SliverPadding(
-        //       padding: const EdgeInsets.only(bottom: 24.0),
-        //       sliver: SliverToBoxAdapter(child: _TextAttribution()),
-        //     ),
-        //   ],
-        // ),
-        );
-  }
-}
-
-class _TextAttribution extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Text('Lorem ipsum dolor sit amet');
+          // TODO: Add attribution/copyright
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 24.0),
+          ),
+        ],
+      ),
+    );
   }
 }
 
 class _Reader extends StatefulWidget {
-  final FutureOr<UsfmDocument>? document;
+  final String? text;
   final double textScale;
 
-  const _Reader({
-    this.document,
-    required this.textScale,
-  });
+  const _Reader({this.text, required this.textScale});
 
   @override
   State<_Reader> createState() => _ReaderState();
@@ -183,26 +127,24 @@ class _ReaderState extends State<_Reader> {
   Widget build(BuildContext context) {
     return StreamBuilder(
       stream: _service.get(Settings.redLetters).enabled$,
-      builder: (context, snapshot) => SliverUsfmView(
-        loadingBuilder: (_) => const SizedBox(),
-        document: widget.document,
-        onFootnoteTapped: (footnote) {
-          _controller = Scaffold.of(context.root).showBottomSheet(
-            (_) => FootnoteBottomSheet(
-              onDismiss: _controller!.close,
-              footnote: footnote,
-            ),
-          );
+      builder: (context, snapshot) => Usfm(
+        data: widget.text ?? '',
+        onSelectionChanged: (verses) {
+          // if (verses.isNotEmpty && _controller == null) {
+          //   _controller = Scaffold.of(context.root).showBottomSheet(
+          //     (_) => VerseBottomSheet(onDismiss: _controller!.close),
+          //     showDragHandle: true,
+          //   );
+          // } else if (verses.isEmpty) {
+          //   // This needs to clear the selection
+          //   _controller?.close();
+          //   _controller = null;
+          // }
         },
-        footnoteBuilder: (context, footnote) => CircleAvatar(
-          radius: 10,
-          backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-          child: Text(footnote.caller, style: TextStyle(fontSize: 10)),
-        ),
         styleSheet: StyleSheet(
           wj: MarkerStyle(
             style: TextStyle(
-              color: snapshot.hasData && snapshot.data == true
+              color: (!snapshot.hasData || snapshot.data!)
                   ? Color.fromARGB(255, 210, 56, 45)
                   : null,
             ),
@@ -232,7 +174,7 @@ class _ReaderState extends State<_Reader> {
             ),
           },
         ),
-        elementBuilders: {
+        builders: {
           'id': NoBuildElementBuilder(),
           'mt1': NoBuildElementBuilder(),
           'toc1': NoBuildElementBuilder(),
@@ -247,16 +189,16 @@ class _ReaderState extends State<_Reader> {
   }
 }
 
-class NoBuildElementBuilder extends UsfmElementWidgetBuilder {
+class NoBuildElementBuilder extends UsfmElementBuilder {
   @override
   bool build() => false;
 }
 
-class ChapterElementBuilder extends UsfmElementWidgetBuilder {
+class ChapterElementBuilder extends UsfmElementBuilder {
   @override
   InlineSpan visitText(
-    BuildContext context,
     usfm.Node text,
+    BuildContext context,
   ) {
     final style = DefaultTextStyle.of(context).style;
 

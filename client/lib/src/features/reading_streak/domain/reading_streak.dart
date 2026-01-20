@@ -4,7 +4,7 @@ part 'reading_streak.freezed.dart';
 part 'reading_streak.g.dart';
 
 @freezed
-abstract class ReadingStreak with _$ReadingStreak {
+class ReadingStreak with _$ReadingStreak {
   const factory ReadingStreak({
     required int count,
     DateTime? lastInteraction,

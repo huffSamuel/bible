@@ -6,8 +6,6 @@ import 'reader_settings_bottom_sheet.dart';
 import 'select_translation_dialog.dart';
 
 class ReaderAppBar extends ConsumerWidget {
-  const ReaderAppBar({super.key});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentBible = ref.watch(currentBibleProvider);
@@ -23,7 +21,6 @@ class ReaderAppBar extends ConsumerWidget {
       forceMaterialTransparency: true,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
-      floating: true,
       snap: true,
       actions: [
         SizedBox(
@@ -42,6 +39,7 @@ class ReaderAppBar extends ConsumerWidget {
         ),
         const SizedBox(width: 8.0),
       ],
+      floating: true,
     );
   }
 }

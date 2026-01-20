@@ -1,5 +1,3 @@
-import 'package:usfm_flutter/usfm_flutter.dart';
-
 import 'current_bible.dart';
 import 'current_book.dart';
 import 'current_chapter.dart';
@@ -22,14 +20,14 @@ class TextRepository {
     required FileSystemService fileSystemService,
   }) : _fileSystemService = fileSystemService;
 
-  Future<UsfmDocument> get(Bible bible, Book book, int chapter) async {
+  Future<String?> get(Bible bible, Book book, int chapter) async {
     final file = await _fileSystemService.getFileHandle([
       'text',
       bible.abbreviation,
       '${book.abbreviation.toUpperCase()}-$chapter.usfm'
     ]);
 
-    return UsfmDocument.fromFile(file);
+    return file.readAsString();
   }
 }
 
@@ -38,7 +36,7 @@ class TextRepository {
   CurrentBook,
   CurrentChapter
 ])
-Future<UsfmDocument?> readerText(Ref ref) async {
+Future<String?> readerText(Ref ref) async {
   final repository = ioc<TextRepository>();
 
   final bible = ref.watch(currentBibleProvider);
@@ -49,5 +47,7 @@ Future<UsfmDocument?> readerText(Ref ref) async {
     return Future.value(null);
   }
 
-  return repository.get(bible, book, chapter);
+  final text = await repository.get(bible, book, chapter);
+
+  return text;
 }
