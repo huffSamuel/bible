@@ -1,19 +1,34 @@
+import 'dart:convert';
 import 'dart:io';
 
+import '../internal/domain/translation_metadata.dart';
 import '../internal/read_usfm.dart';
 import '../internal/safe_file_name.dart';
 
 void createChapterFiles() {
-  final abbreviation = 'asv';
-  final sourcePath = '../data/text/$abbreviation';
-  final destPath = './assets/text/$abbreviation';
+  final source = Directory('../data/text');
+
+  final dirs = source.listSync(followLinks: false).whereType<Directory>();
+
+  for (final dir in dirs) {
+    _createChapterFiles(dir);
+  }
+}
+
+void _createChapterFiles(Directory dir) {
+  final metaFile = File('${dir.path}/meta.json');
+  final meta = TranslationMetadata.fromJson(
+    jsonDecode(metaFile.readAsStringSync())
+  );
+  
+  final destPath = './assets/text/${meta.abbreviation}';
   final target = Directory(destPath);
 
   if (!target.existsSync()) {
     target.createSync(recursive: true);
   }
 
-  final source = readUsfmFiles(sourcePath);
+  final source = readUsfmFiles(dir.path);
 
   for (var i = 0; i < source.length; ++i) {
     final lines = source[i].readAsLinesSync();

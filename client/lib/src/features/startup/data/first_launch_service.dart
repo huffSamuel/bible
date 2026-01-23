@@ -10,12 +10,9 @@ import '../../../common/data/object_box.dart';
 import '../../core/data/async_init_service.dart';
 import '../../core/data/bible.dart';
 
-Future<Map<String, dynamic>> getAssetManifest() async {
-  final manifestJson = await rootBundle.loadString('AssetManifest.json');
-  final manifest = jsonDecode(manifestJson) as Map<String, dynamic>;
-
-  return manifest;
-
+Future<List<String>> getAssetManifest() async {
+  final manifestJson = await AssetManifest.loadFromAssetBundle(rootBundle);
+  return manifestJson.listAssets();
   // final items = <DropdownMenuItem<String>>[];
 
   // for (final entry in manifest.entries) {
@@ -53,11 +50,11 @@ class FirstLaunchService implements AsyncInitService {
   Future<void> _copyFiles(Directory dest) async {
     final assetManifest = await getAssetManifest();
     final translations =
-        assetManifest.entries.where((e) => e.key.startsWith('assets/text'));
-    final textFiles = translations.where((e) => e.key.endsWith('.usfm'));
+        assetManifest.where((e) => e.startsWith('assets/text')).toList();
+    final textFiles = translations.where((e) => e.endsWith('.usfm'));
 
     for (final textFile in textFiles) {
-      final segments = textFile.key.split('/');
+      final segments = textFile.split('/');
       final targetPath =
           path.join(dest.path, segments[segments.length - 2], segments.last);
       final target = File(targetPath);
@@ -70,14 +67,14 @@ class FirstLaunchService implements AsyncInitService {
         await target.create(recursive: true);
       }
 
-      final bytes = await rootBundle.load(textFile.key);
+      final bytes = await rootBundle.load(textFile);
       await target.writeAsBytes(bytes.buffer.asUint8List());
     }
 
-    final metaFiles = translations.where((x) => x.key.endsWith('meta.json'));
+    final metaFiles = translations.where((x) => x.endsWith('meta.json')).toList();
 
     for (final metaEntry in metaFiles) {
-      final meta = await rootBundle.loadString(metaEntry.key);
+      final meta = await rootBundle.loadString(metaEntry);
       final bible = Bible.fromJson(jsonDecode(meta));
 
       final bibleEntity = bible.toEntity();

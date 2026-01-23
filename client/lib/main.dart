@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +7,6 @@ import 'src/features/core/presentation/app_shell.dart';
 import 'src/common/ioc.dart';
 import 'src/features/core/data/app_theme.dart';
 import 'src/features/core/data/theme.dart';
-import 'src/features/core/presentation/eager_initialize.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,16 +25,12 @@ class MyApp extends ConsumerStatefulWidget {
   ConsumerState<MyApp> createState() => _MyAppState();
 }
 
-Color randomColor() =>
-    Color((math.Random().nextDouble() * 0xFFFFFF).toInt()).withOpacity(1.0);
-
 class _MyAppState extends ConsumerState<MyApp> {
   @override
   void initState() {
     super.initState();
   }
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     final mode = ref.watch(appThemeModeProvider);
@@ -48,7 +42,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       themeMode: mode,
       theme: light(colorScheme),
       darkTheme: dark(colorScheme),
-      home: EagerInitialization(child: AppShell()),
+      home: AppShell(),
     );
   }
 }

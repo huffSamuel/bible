@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../reading_streak/presentation/reading_streak_list_tile.dart';
-import '../../verse_of_the_day/presentation/verse_of_the_day_card.dart';
-
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
@@ -21,8 +18,9 @@ class HomeView extends StatelessWidget {
             // )
           ],
         ),
-        SliverToBoxAdapter(child: ReadingStreakListTile()),
-        SliverToBoxAdapter(child: VerseOfTheDayCard())
+        SliverToBoxAdapter(child: Text('Coming soon!'))
+        // SliverToBoxAdapter(child: ReadingStreakListTile()),
+        // SliverToBoxAdapter(child: VerseOfTheDayCard())
       ],
     );
   }

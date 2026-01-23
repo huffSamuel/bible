@@ -55,6 +55,8 @@ flutter:
   assets:
     - assets/text/asv/
     - assets/text/kjv/
+    - assets/text/bsb/
+    - assets/text/bsb/meta.json
     - assets/images/
     - assets/textVersion
   fonts:

@@ -1,5 +1,4 @@
 import 'package:bible/src/common/ioc.dart';
-import 'package:bible/src/features/core/presentation/coming_soon.dart';
 import 'package:bible/src/features/reader/settings/presentation/manage_offline_versions.dart';
 import 'package:bible/src/features/settings/data/settings_service.dart';
 import 'package:flutter/material.dart';

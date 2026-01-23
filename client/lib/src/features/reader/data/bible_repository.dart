@@ -36,11 +36,12 @@ class LocalBibleRepository {
   final ObjectBox _database = ioc();
 
   List<Bible> getAll() {
-    return _database.bibles.getAll().map((x) => Bible.fromEntity(x)).toList();
+    var all = _database.bibles.getAll().map((x) => Bible.fromEntity(x)).toList();
+    return all;
   }
 
   Bible get(String abbreviation) {
-    return getAll().singleWhere(
+    return getAll().firstWhere(
       (x) => x.abbreviation.toLowerCase() == abbreviation.toLowerCase(),
     );
   }

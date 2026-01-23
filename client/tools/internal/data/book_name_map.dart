@@ -24,6 +24,7 @@ final bookNameMap = {
   'Psalms': 'PSA',
   'Proverbs': 'PRO',
   'Ecclesiastes': 'ECC',
+  'Song': 'SNG',
   'Song of Solomon': 'SNG',
   'Song of Songs': 'SNG',
   'Isaiah': 'ISA',
