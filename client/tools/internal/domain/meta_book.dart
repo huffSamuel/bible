@@ -1,5 +1,5 @@
 import 'package:bible/src/common/invariant/invariant.dart';
-import 'package:bible/src/features/core/data/book.dart';
+import 'package:bible/src/features_/core/data/book.dart';
 
 import '../data/book_name_map.dart';
 

@@ -1,6 +1,7 @@
-import 'package:bible/src/common/common/callback.dart';
-import 'package:bible/src/features/core/data/theme.dart';
 import 'package:flutter/material.dart';
+
+import '../../features_/core/data/theme.dart';
+import '../common/callback.dart';
 
 enum SettingListTilePosition {
   first,

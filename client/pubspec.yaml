@@ -5,7 +5,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.5.0
+  sdk: ^3.8.0
 
 dependencies:
   flutter:
@@ -16,25 +16,26 @@ dependencies:
   equatable: ^2.0.5
   line_awesome_flutter: ^3.0.1
   intl: ^0.20.0
-  objectbox: 4.2.0
-  objectbox_flutter_libs: 4.2.0
+  objectbox: 5.1.0
+  objectbox_flutter_libs: 5.1.0
   shared_preferences: ^2.3.3
   path_provider: ^2.1.5
   path: ^1.9.0
-  get_it: ^8.0.2
-  injectable: ^2.5.0
+  get_it: ^8.3.0
+  injectable: ^2.7.0
   usfm:
     path: ../../usfm/usfm
   usfm_flutter:
     path: ../../usfm/usfm_flutter
   freezed_annotation: ^3.0.0
   json_annotation: ^4.9.0
-  flutter_riverpod: ^2.6.1
-  riverpod_annotation: ^2.6.1
+  flutter_riverpod: ^3.0.0
+  riverpod_annotation: ^4.0.0
   font_awesome_flutter: ^10.8.0
   rxdart: ^0.28.0
   rive: ^0.13.20
   wakelock_plus: ^1.3.2
+  logger: ^2.6.2
 
 dev_dependencies:
   flutter_test:
@@ -42,13 +43,12 @@ dev_dependencies:
 
   flutter_lints: ^5.0.0
   build_runner: ^2.4.15
-  objectbox_generator: any
-  injectable_generator: ^2.6.2
+  objectbox_generator: 5.1.0
+  injectable_generator: ^2.9.1
   freezed: ^3.0.0
-  json_serializable: ^6.9.0
-  riverpod_generator: ^2.6.5
-  custom_lint: ^0.7.0
-  riverpod_lint: ^2.6.5
+  json_serializable: ^6.11.0
+  riverpod_generator: ^4.0.0
+  riverpod_lint: ^3.0.0
 
 flutter:
   uses-material-design: true
@@ -56,7 +56,7 @@ flutter:
     - assets/text/asv/
     - assets/text/kjv/
     - assets/text/bsb/
-    - assets/text/bsb/meta.json
+    - assets/text/kjva/
     - assets/images/
     - assets/textVersion
   fonts:

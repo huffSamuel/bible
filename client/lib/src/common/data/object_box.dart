@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:bible/src/features/core/domain/feature_flag.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../objectbox.g.dart';
-import '../../features/core/domain/bible.dart';
+import '../../features_/core/domain/bible.dart';
+import '../../features_/core/domain/feature_flag.dart';
 
 class ObjectBox {
   late final Store store;

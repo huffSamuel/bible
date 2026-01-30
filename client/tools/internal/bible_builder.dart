@@ -1,4 +1,4 @@
-import 'package:bible/src/features/core/data/bible.dart';
+import 'package:bible/src/features_/core/data/bible.dart';
 
 import 'domain/meta_book.dart';
 

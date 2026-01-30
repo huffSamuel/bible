@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
+import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/object_box.dart';
@@ -22,4 +23,6 @@ abstract class RegisterModule {
 
   @preResolve
   Future<ObjectBox> get objectBox => ObjectBox.create();
+
+  Logger get logger => Logger(printer: PrettyPrinter(), level: Level.all);
 }
