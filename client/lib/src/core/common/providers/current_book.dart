@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../core/common/entities/bible.dart';
-import '../../../core/common/entities/book.dart';
+import '../entities/bible.dart';
+import '../entities/book.dart';
 import 'current_bible.dart';
 
 part 'current_book.g.dart';
@@ -17,6 +17,10 @@ class CurrentBookIndex extends _$CurrentBookIndex {
     );
 
     return 0;
+  }
+
+  void select(int index) {
+    state = AsyncData(index);
   }
 
   void _onBibleChanged(Bible? current, Bible? next) {

@@ -1,8 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'current_bible.dart';
-import 'current_book.dart';
-import 'current_chapter.dart';
+import '../../../core/common/providers/current_bible.dart';
+import '../../../core/common/providers/current_book.dart';
+import '../../../core/common/providers/current_chapter.dart';
 
 part 'can_next_chapter.g.dart';
 
@@ -12,7 +12,7 @@ bool canNextChapter(Ref ref) {
   final book = ref.watch(currentBookProvider);
   final bible = ref.watch(currentBibleProvider);
 
-  if (bible == null || !current.hasValue || book == null) {
+  if (bible == null || !current.hasValue || current.value == null || book == null) {
     return false;
   }
 

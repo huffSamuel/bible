@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../presentation/reader_navigation_dialog.dart';
 import 'providers/reader_text.dart';
 
 Future<bool> readerPredicate(BuildContext context, WidgetRef ref) async {
@@ -11,7 +10,8 @@ Future<bool> readerPredicate(BuildContext context, WidgetRef ref) async {
     return Future.value(true);
   }
 
-  final dialogResult = await showReaderNavigationDialog(context);
+  // final dialogResult = await showReaderNavigationDialog(context);
 
-  return dialogResult ?? false;
+  // return dialogResult ?? false;
+  return false;
 }

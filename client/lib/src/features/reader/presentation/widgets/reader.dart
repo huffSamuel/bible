@@ -23,6 +23,10 @@ class _ReaderState extends ConsumerState<Reader> {
     final readerText = ref.watch(readerTextProvider);
     final readerSettings = ref.watch(readerSettingsProvider);
 
+    if (readerText.hasValue && readerText.value == null) {
+      return Container();
+    }
+
     final readerStyle = DefaultTextStyle.of(
       context,
     ).style.merge(readerSettings.textStyle).copyWith(height: 2);

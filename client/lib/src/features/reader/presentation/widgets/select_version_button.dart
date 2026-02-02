@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/extensions/build_context_extension.dart';
-import '../../logic/current_bible.dart';
+import '../../../../core/common/providers/current_bible.dart';
 import '../../../version/presentation/select_version_screen.dart';
 
 class SelectVersionButton extends ConsumerWidget {

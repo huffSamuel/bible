@@ -1,4 +1,8 @@
+import 'package:bible/src/core/common/providers/current_chapter.dart';
+import 'package:bible/src/core/extensions/build_context_extension.dart';
+import 'package:bible/src/features/reader/presentation/select_location_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
 import '../../features/reader/presentation/reader_screen.dart';
@@ -16,8 +20,9 @@ Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
     Routes.home => (c) => HomeScreen(),
     Routes.reader => (c) => ReaderScreen(),
     Routes.settings => (c) => SettingsScreen(),
-    _ => (c) =>
-        ErrorWidget.withDetails(message: 'Implement route: ${settings.name}')
+    _ => (c) => ErrorWidget.withDetails(
+      message: 'Implement route: ${settings.name}',
+    ),
   };
 
   return MaterialPageRoute(builder: builder);
@@ -28,21 +33,17 @@ class _Route {
   final String route;
   final IconData icon;
 
-  _Route({
-    required this.label,
-    required this.route,
-    required this.icon,
-  });
+  _Route({required this.label, required this.route, required this.icon});
 }
 
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   final _routes = [
     _Route(
       route: Routes.home,
@@ -50,19 +51,35 @@ class _AppShellState extends State<AppShell> {
       icon: LineAwesomeIcons.home_solid,
     ),
     _Route(
-        route: Routes.reader,
-        label: 'Bible',
-        icon: LineAwesomeIcons.bible_solid),
+      route: Routes.reader,
+      label: 'Bible',
+      icon: LineAwesomeIcons.bible_solid,
+    ),
     _Route(
-        route: Routes.settings,
-        label: 'Settings',
-        icon: Icons.settings_outlined),
+      route: Routes.settings,
+      label: 'Settings',
+      icon: Icons.settings_outlined,
+    ),
   ];
 
   int _currentIndex = 0;
   final _navigatorKey = GlobalKey<NavigatorState>();
 
-  void _changeIndex(int index) {
+  Future<void> _changeIndex(int index) async {
+    if (_currentIndex == index) {
+      return;
+    }
+
+    if (index == 1 && ref.read(currentChapterIndexProvider).value == null) {
+      final changeIndex = await Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (c) => SelectLocationScreen()));
+
+      if (changeIndex == null || !changeIndex) {
+        return;
+      }
+    }
+
     setState(() {
       _currentIndex = index;
       _navigatorKey.currentState?.pushReplacementNamed(_routes[index].route);
@@ -90,12 +107,13 @@ class _AppShellState extends State<AppShell> {
           onGenerateRoute: _onGenerateRoute,
         ),
         bottomNavigationBar: BottomNavigationBar(
-            currentIndex: _currentIndex,
-            elevation: 0,
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            selectedItemColor: Colors.black,
-            onTap: _changeIndex,
-            items: [..._routes.map(_routeToNavItem)]),
+          currentIndex: _currentIndex,
+          elevation: 0,
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          selectedItemColor: Colors.black,
+          onTap: _changeIndex,
+          items: [..._routes.map(_routeToNavItem)],
+        ),
       ),
     );
   }

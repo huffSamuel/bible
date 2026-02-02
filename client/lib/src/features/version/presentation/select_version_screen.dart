@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/common/data/bible_repository.dart';
-import '../../reader/logic/current_bible.dart';
+import '../../../core/common/providers/current_bible.dart';
 import '../logic/downloaded_bibles.dart';
 import 'widgets/available_bible_list_tile.dart';
 import 'widgets/downloaded_bible_list_tile.dart';

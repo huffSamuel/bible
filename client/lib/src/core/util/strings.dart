@@ -3,4 +3,8 @@ class Strings {
     return (a == null && b == null) ||
         (a != null && b != null && a.toLowerCase() == b.toLowerCase());
   }
+
+  static bool containsIgnoreCase(String str, String pattern) {
+    return str.toLowerCase().contains(pattern.toLowerCase());
+  }
 }

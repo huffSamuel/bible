@@ -1,29 +1,31 @@
 import 'package:bible/src/common/common/callback.dart';
+import 'package:bible/src/core/common/entities/chapter.dart';
 import 'package:flutter/material.dart';
 
 class NumberSelectGrid extends StatelessWidget {
   final Callback<int> onSelected;
-  final int max;
+  final List<Chapter> chapters;
 
-  const NumberSelectGrid({super.key, required this.onSelected, required this.max});
+  const NumberSelectGrid({super.key, required this.onSelected, required this.chapters});
 
   @override
   Widget build(BuildContext context) {
     final spacing = 6;
 
     final maxWidth = MediaQuery.of(context).size.width;
-    final crossAxisCount = ((maxWidth - spacing) / (52 + spacing)).floor();
+    final crossAxisCount = ((maxWidth - spacing) / (64 + spacing)).floor();
 
     return GridView.builder(
+      shrinkWrap: true,
       physics: NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: 6.0,
         mainAxisSpacing: 6.0,
       ),
-      itemCount: max,
+      itemCount: chapters.length,
       itemBuilder: (context, index) => _NumberSelectButton(
-        child: Text(index.toString()),
+        child: Text(chapters[index].name),
         onTap: () => onSelected(index),
       ),
     );

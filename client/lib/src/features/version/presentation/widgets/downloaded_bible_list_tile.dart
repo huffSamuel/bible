@@ -4,7 +4,7 @@ import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
 import '../../../../core/common/data/bible_repository.dart';
 import '../../../../core/util/strings.dart';
-import '../../../reader/logic/current_bible.dart';
+import '../../../../core/common/providers/current_bible.dart';
 import '../../logic/downloaded_bibles.dart';
 
 class DownloadedBibleListTile extends ConsumerWidget {

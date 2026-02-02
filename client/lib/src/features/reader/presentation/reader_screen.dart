@@ -1,9 +1,10 @@
-import 'package:bible/src/features/reader/presentation/widgets/reader.dart';
+import 'package:bible/src/core/extensions/build_context_extension.dart';
+import 'package:bible/src/features/reader/presentation/select_location_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/presentation/placeholder_scrollable.dart';
 import '../logic/reader_text.dart';
+import 'widgets/reader.dart';
 import 'widgets/reader_header.dart';
 import 'widgets/reader_navigation_bar.dart';
 
@@ -71,7 +72,7 @@ class _ReaderViewState extends ConsumerState<ReaderScreen>
               ),
               // PlaceholderScrollable(),
               // TODO: Add attribution/copyright
-              SliverPadding(padding: const EdgeInsets.only(bottom: 24.0)),
+              SliverPadding(padding: const EdgeInsets.only(bottom: 48.0)),
             ],
           ),
         ),

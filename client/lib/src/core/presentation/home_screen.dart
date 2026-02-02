@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'placeholder_scrollable.dart';
+import 'widgets/placeholder_scrollable.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});

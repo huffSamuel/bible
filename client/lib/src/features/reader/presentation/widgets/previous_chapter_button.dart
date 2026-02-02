@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../logic/current_chapter.dart';
+import '../../../../core/common/providers/current_chapter.dart';
 
 class PreviousChapterButton extends ConsumerWidget {
   const PreviousChapterButton({super.key});
@@ -11,7 +11,7 @@ class PreviousChapterButton extends ConsumerWidget {
     final index = ref.watch(currentChapterIndexProvider);
     final currentChapter = ref.read(currentChapterIndexProvider.notifier);
 
-    final onPressed = index.hasValue && index.value! > 0
+    final onPressed = index.hasValue && index.value != null && index.value! > 0
         ? currentChapter.previous
         : null;
 

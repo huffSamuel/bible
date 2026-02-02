@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../core/common/data/bible_repository.dart';
-import '../../../core/common/entities/bible.dart';
+import '../data/bible_repository.dart';
+import '../entities/bible.dart';
 
 part 'current_bible.g.dart';
 

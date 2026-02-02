@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../logic/can_next_chapter.dart';
-import '../../logic/current_chapter.dart';
+import '../../../../core/common/providers/current_chapter.dart';
 
 class NextChapterButton extends ConsumerWidget {
   const NextChapterButton({super.key});
