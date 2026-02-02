@@ -15,6 +15,7 @@ import 'package:logger/logger.dart' as _i974;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 import '../core/common/services/asset_manifest_service.dart' as _i734;
+import '../core/presentation/widgets/dialog_manager.dart' as _i310;
 import '../features_/core/data/app_theme_service.dart' as _i1016;
 import '../features_/reader/data/bible_repository.dart' as _i153;
 import '../features_/reader/data/providers/reader_text.dart' as _i328;
@@ -51,6 +52,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i534.ReadingStreakRepository>(
       () => _i534.ReadingStreakRepository(),
     );
+    gh.singleton<_i310.DialogService>(() => _i310.DialogService());
     gh.lazySingleton<_i734.AssetManifestService>(
       () => _i734.AssetManifestService(),
     );

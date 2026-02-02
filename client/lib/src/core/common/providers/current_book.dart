@@ -9,7 +9,7 @@ part 'current_book.g.dart';
 @Riverpod(keepAlive: true, dependencies: [CurrentBible])
 class CurrentBookIndex extends _$CurrentBookIndex {
   @override
-  Future<int> build() async {
+  Future<int?> build() async {
     ref.listen(
       currentBibleProvider,
       (a, b) => _onBibleChanged(a, b),
@@ -35,7 +35,11 @@ class CurrentBookIndex extends _$CurrentBookIndex {
       return;
     }
 
-    state = AsyncData(ni);
+    if (ni == -1) {
+      state = AsyncData(null);
+    } else {
+      state = AsyncData(ni);
+    }
   }
 }
 
@@ -44,7 +48,7 @@ Book? currentBook(Ref ref) {
   final bible = ref.watch(currentBibleProvider);
   final currentBookIndex = ref.watch(currentBookIndexProvider);
 
-  if (bible == null || !currentBookIndex.hasValue) {
+  if (bible == null || !currentBookIndex.hasValue || currentBookIndex.value == null) {
     return null;
   }
 
