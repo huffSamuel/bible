@@ -16,7 +16,7 @@ class CurrentBookIndex extends _$CurrentBookIndex {
       fireImmediately: true,
     );
 
-    return 0;
+    return null;
   }
 
   void select(int index) {

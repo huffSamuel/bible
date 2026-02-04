@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../common/ioc.dart';
+import '../../ioc.dart';
 import '../../common/services/dialog_service.dart';
 
 class DialogManager extends StatefulWidget {

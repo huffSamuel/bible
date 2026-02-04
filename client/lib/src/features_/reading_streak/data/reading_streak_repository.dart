@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../common/ioc.dart';
+import '../../../core/ioc.dart';
 import '../domain/reading_streak.dart';
 
 const _readingStreak = 'reading_streak';

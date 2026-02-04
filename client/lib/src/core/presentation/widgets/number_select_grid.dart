@@ -1,5 +1,5 @@
-import 'package:bible/src/common/common/callback.dart';
 import 'package:bible/src/core/common/entities/chapter.dart';
+import 'package:bible/src/core/util/callback.dart';
 import 'package:flutter/material.dart';
 
 class NumberSelectGrid extends StatelessWidget {

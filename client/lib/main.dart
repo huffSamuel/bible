@@ -1,14 +1,13 @@
 import 'dart:async';
 
-import 'src/core/common/services/startup.dart';
-import 'src/core/presentation/widgets/dialog_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'src/common/ioc.dart';
+import 'src/core/ioc.dart';
+import 'src/core/common/services/startup.dart';
 import 'src/core/presentation/app_shell.dart';
-import 'src/features_/core/data/app_theme.dart';
-import 'src/features_/core/data/theme.dart';
+import 'src/core/presentation/widgets/dialog_manager.dart';
+import 'src/core/util/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,15 +33,12 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final mode = ref.watch(appThemeModeProvider);
-    final colorScheme = ref.watch(appColorSchemeProvider);
-
     return MaterialApp(
       title: 'Salt & Light',
       debugShowCheckedModeBanner: false,
-      themeMode: mode,
-      theme: light(colorScheme),
-      darkTheme: dark(colorScheme),
+      themeMode: ThemeMode.light,
+      theme: light(null),
+      darkTheme: dark(null),
       home: DialogManager(child: AppShell()),
     );
   }

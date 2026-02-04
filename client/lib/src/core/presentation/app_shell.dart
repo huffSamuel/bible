@@ -1,12 +1,10 @@
-import 'package:bible/src/core/common/providers/current_chapter.dart';
-import 'package:bible/src/core/extensions/build_context_extension.dart';
-import 'package:bible/src/features/reader/presentation/select_location_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:line_awesome_flutter/line_awesome_flutter.dart';
 
-import '../../features/reader/presentation/reader_screen.dart';
+import '../../features/reader/presentation/widgets/reader_navigation_bar.dart';
+import '../../features/reader/reader.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../common/providers/current_chapter.dart';
 import 'home_screen.dart';
 
 class Routes {
@@ -45,15 +43,12 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   final _routes = [
-    _Route(
-      route: Routes.home,
-      label: 'Home',
-      icon: LineAwesomeIcons.home_solid,
-    ),
+    _Route(route: Routes.home, label: 'Home', icon: Icons.home_outlined),
     _Route(
       route: Routes.reader,
       label: 'Bible',
-      icon: LineAwesomeIcons.bible_solid,
+      // icon: LineAwesomeIcons.bible_solid,
+      icon: Icons.chrome_reader_mode_outlined,
     ),
     _Route(
       route: Routes.settings,
@@ -106,13 +101,37 @@ class _AppShellState extends ConsumerState<AppShell> {
           initialRoute: Routes.home,
           onGenerateRoute: _onGenerateRoute,
         ),
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          elevation: 0,
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          selectedItemColor: Colors.black,
-          onTap: _changeIndex,
-          items: [..._routes.map(_routeToNavItem)],
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              color: const Color.fromARGB(255, 201, 200, 200),
+              width: double.infinity,
+              height: 1,
+            ),
+            AnimatedSize(
+              duration: Duration(milliseconds: 300),
+              child: Container(
+                height: _currentIndex == 1 ? null : 0,
+                child: ReaderNavigationBar(),
+              ),
+            ),
+            Theme(
+              data: Theme.of(context).copyWith(
+                splashColor: Colors.transparent,
+                highlightColor: Colors.transparent,
+              ),
+              child: BottomNavigationBar(
+                useLegacyColorScheme: false,
+                currentIndex: _currentIndex,
+                elevation: 0,
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                selectedItemColor: const Color.fromARGB(255, 21, 96, 157),
+                onTap: _changeIndex,
+                items: [..._routes.map(_routeToNavItem)],
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,4 +1,4 @@
-import 'package:bible/src/common/ioc.dart';
+import 'package:bible/src/core/ioc.dart';
 
 abstract class Startup {
   Future<void> init();

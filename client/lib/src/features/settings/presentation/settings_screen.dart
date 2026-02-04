@@ -1,11 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:line_awesome_flutter/line_awesome_flutter.dart';
-
-import '../../../common/utils/enums.dart';
-import '../../../features_/core/data/app_theme.dart';
-import '../../../features_/reader/settings/presentation/reader_settings_view.dart';
-import '../../../features_/settings/presentation/dark_mode_settings_view.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -14,61 +7,35 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomScrollView(
       slivers: [
-        SliverAppBar(title: Text('Settings')),
+        SliverAppBar(title: Text('Settings'), centerTitle: true),
         SliverList.list(
           children: [
-            ListTile(
-              leading: CircleAvatar(
-                child: Icon(Icons.display_settings_outlined),
-              ),
-              title: Text(
+            Padding(
+              padding: EdgeInsets.only(left: 16),
+              child: Text(
                 'Display',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (c) => DisplaySettingsView(),
-                ),
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
             ),
-            ListTile(
-              leading: CircleAvatar(
-                child: Icon(LineAwesomeIcons.book_solid),
+            ListTile(title: Text('Theme'), subtitle: Text('System default')),
+            Padding(
+              padding: EdgeInsets.only(left: 16),
+              child: Text(
+                'Reader',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
-              title: Text('Reader'),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (c) => ReaderSettingsView(),
-                ),
-              ),
-            )
+            ),
+            ListTile(title: Text('Font')),
+            SwitchListTile(
+              title: Text('Red letters'),
+              subtitle: Text('Not available for all versions'),
+              value: true,
+              onChanged: (_) => {},
+            ),
+            ListTile(title: Text('Manage downloads')),
           ],
-        )
+        ),
       ],
-    );
-  }
-}
-
-class DisplaySettingsView extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mode = ref.watch(effectiveThemeModeProvider);
-
-    return Scaffold(
-      appBar: AppBar(title: Text('Display')),
-      body: ListView(
-        children: [
-          ListTile(
-            title: Text('Theme Mode'),
-            subtitle: Text(prettifyEnumName(mode.name)),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => DarkModeSettingsView(),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

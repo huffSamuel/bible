@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../common/ioc.dart';
+import '../../../../core/ioc.dart';
 import '../domain/colors.dart';
 import '../domain/reader_color_scheme.dart';
 import '../domain/scheme_mode.dart';

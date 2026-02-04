@@ -3,7 +3,7 @@ import 'package:logger/logger.dart';
 import 'package:path/path.dart' as path;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../common/ioc.dart';
+import '../../../core/ioc.dart';
 import '../../../core/common/providers/current_bible.dart';
 import '../../../core/common/providers/current_book.dart';
 import '../../../core/common/providers/current_chapter.dart';

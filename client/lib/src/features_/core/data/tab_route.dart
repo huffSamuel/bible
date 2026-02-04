@@ -1,6 +1,6 @@
+import 'package:bible/src/core/util/callback.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../../common/common/callback.dart';
 import '../domain/theme_mode.dart';
 
 class TabRoute {

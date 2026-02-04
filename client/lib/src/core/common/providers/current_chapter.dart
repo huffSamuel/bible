@@ -1,4 +1,4 @@
-import '../../../common/ioc.dart';
+import '../../ioc.dart';
 import '../services/dialog_service.dart';
 import '../../presentation/widgets/dialog_manager.dart';
 import '../../../features/reader/presentation/select_location_screen.dart';
@@ -20,6 +20,10 @@ class CurrentChapterIndex extends _$CurrentChapterIndex {
   }
 
   void _onBookChanged(AsyncValue<int?>? previous, AsyncValue<int?>? next) {
+    if (previous?.value == next?.value) {
+      return;
+    }
+
     if (next == null || !next.hasValue || next.value == null) {
       _promptSelectLocation();
       state = AsyncData(null);

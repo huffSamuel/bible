@@ -6,11 +6,10 @@ import 'previous_chapter_button.dart';
 import 'select_book_button.dart';
 
 class ReaderNavigationBar extends ConsumerWidget {
+  const ReaderNavigationBar({super.key});
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // canNext
-    // canPrevious
-
     final theme = Theme.of(context);
 
     return Container(
